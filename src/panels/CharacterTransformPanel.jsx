@@ -6,6 +6,7 @@ import { takeScaleOf } from "../lowvis/studio/figure.js";
 import { Vector3Row, Slider } from "../ui.jsx";
 import { useCastTransaction } from '../domains/cast.js';
 import SampleMotionsPanel from "./SampleMotionsPanel.jsx";
+import MocapImportPanel from "./MocapImportPanel.jsx";
 
 const NONE = () => () => {}, ZERO = () => 0, two = v => Number(v.toFixed(2));
 // A take is of one body size: on a body of another scale it plays scaled about the character's place, so what it touches
@@ -75,5 +76,6 @@ export default function CharacterTransformPanel({ workflowMode, isCharacterSelec
 				</Foldout>
 		{/* Motion mode: takes that need no agent, so a character can move on the hosted Studio too. */}
 		<SampleMotionsPanel hidden={!isCharacterSelection || workflowMode !== "motion"} activeChar={activeChar} />
+		<MocapImportPanel hidden={!isCharacterSelection || workflowMode !== "motion"} activeChar={activeChar} />
 	</>);
 }
