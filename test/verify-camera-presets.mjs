@@ -23,7 +23,7 @@ const plan = (id, extra = {}) => cinemaPresetPlan(id, { shot, subjects: [A, B], 
 const movesOf = (keys, filmback = FF) => keys.slice(1).map((key, i) => classifyMove(keys[i].framing, key.framing, A, { durationS: (key.frame - keys[i].frame) / 24, ...filmback }).id);
 const derived = (framing, filmback = FF, subject = A) => deriveShot(framing.pos, subject, framing.fovDeg * DEG, subject.height, filmback);
 
-expect("seven presets, each named in en / ko / zh", CINEMA_PRESETS.length === 7 && CINEMA_PRESETS.every((p) => p.name.length === 3 && p.use.length === 3 && p.name.every(Boolean)));
+expect("seven presets, each named in en / ko / zh", CINEMA_PRESETS.length === 7 && CINEMA_PRESETS.every((p) => ["en", "ko", "zh"].every((locale) => p.name[locale] && p.use[locale])));
 
 // --- every preset is the move it is named for
 for (const preset of CINEMA_PRESETS) {

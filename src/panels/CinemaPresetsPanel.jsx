@@ -10,7 +10,7 @@ import { bodyScale } from "../lowvis/studio/figure.js";
 import { CINEMA_PRESETS, HANDHELD_LEVELS, ORBIT_SWEEPS, cinemaPresetPlan } from "../camera-presets-cinema.js";
 import "./cinema-presets.css";
 
-const name = (preset) => ko(...preset.name);
+const name = (preset) => say(preset.name);
 const REFUSALS = {
 	"needs-two": () => ko("Needs two characters: the shoulder and the one we look at", "인물 두 명이 필요해요: 어깨를 빌릴 인물과 바라볼 인물", "需要两个人物：借肩的人物和被看的人物"),
 	"too-close": () => ko("The two characters stand too close for an over-the-shoulder", "두 인물이 너무 가까워 오버더숄더를 만들 수 없어요", "两个人物距离太近，无法过肩"),
@@ -18,7 +18,9 @@ const REFUSALS = {
 	"no-framing": () => ko("Frame the shot first; handheld drifts the shot's own camera", "먼저 샷을 프레이밍하세요. 핸드헬드는 샷 카메라에 흔들림을 얹습니다", "请先为镜头取景；手持会在镜头摄影机上叠加抖动"),
 	"shot-too-short": () => ko("The shot needs at least two frames", "샷이 최소 2프레임이어야 해요", "镜头至少需要两帧"),
 };
-const LEVEL_LABELS = { off: ["Off", "끔", "关"], subtle: ["Subtle", "약하게", "轻微"], medium: ["Medium", "보통", "中等"], strong: ["Strong", "강하게", "强烈"] };
+const LEVEL_LABELS = { off: { en: "Off", ko: "끔", zh: "关" }, subtle: { en: "Subtle", ko: "약하게", zh: "轻微" }, medium: { en: "Medium", ko: "보통", zh: "中等" }, strong: { en: "Strong", ko: "강하게", zh: "强烈" } };
+/** A { en, ko, zh } label in the UI language. */
+const say = (label) => ko(label.en, label.ko, label.zh);
 
 export default function CinemaPresetsPanel({ isCameraSelection, activeShot }) {
 	const { characters, cameraSubjectsAt, shotFramingAtFrame, filmback, runStudioAction, appContext, setToast } = useStudioShell();
@@ -54,7 +56,7 @@ export default function CinemaPresetsPanel({ isCameraSelection, activeShot }) {
 		});
 		if (!runStudioAction("shot.replace", { shots: next })) return;
 		const keys = (planned.keys ?? activeShot.cameraKeys ?? []).length;
-		const label = preset.id === "orbit" ? `${name(preset)} ${options.sweepDeg}°` : preset.id === "handheld" ? `${name(preset)} · ${ko(...LEVEL_LABELS[options.level])}` : name(preset);
+		const label = preset.id === "orbit" ? `${name(preset)} ${options.sweepDeg}°` : preset.id === "handheld" ? `${name(preset)} · ${say(LEVEL_LABELS[options.level])}` : name(preset);
 		setResult({ label, keys, clamped: planned.clamped });
 		setToast(ko(`${label} applied to ${activeShot.name}`, `${activeShot.name}에 ${label} 적용`, `已将${label}应用到 ${activeShot.name}`));
 	}
@@ -69,7 +71,7 @@ export default function CinemaPresetsPanel({ isCameraSelection, activeShot }) {
 						const why = refusal ? REFUSALS[refusal]?.() ?? refusal : null;
 						return (
 							<button type="button" key={preset.id} className="btn" data-cinema-preset={preset.id} aria-disabled={why ? true : undefined}
-								data-disabled-reason={why ?? undefined} title={why ?? ko(...preset.use)} onClick={() => !why && apply(preset)}>
+								data-disabled-reason={why ?? undefined} title={why ?? say(preset.use)} onClick={() => !why && apply(preset)}>
 								{name(preset)}
 							</button>
 						);
@@ -89,7 +91,7 @@ export default function CinemaPresetsPanel({ isCameraSelection, activeShot }) {
 					</Field>
 					<Field label={ko("Handheld", "핸드헬드", "手持")}>
 						<select data-testid="cinema-handheld-level" value={options.level} onChange={(event) => set({ level: event.target.value })}>
-							{["off", ...Object.keys(HANDHELD_LEVELS)].map((level) => <option key={level} value={level}>{ko(...LEVEL_LABELS[level])}</option>)}
+							{["off", ...Object.keys(HANDHELD_LEVELS)].map((level) => <option key={level} value={level}>{say(LEVEL_LABELS[level])}</option>)}
 						</select>
 					</Field>
 					<Field label={ko("Shoulder / whip", "어깨·휩 방향", "肩侧 / 甩向")}>

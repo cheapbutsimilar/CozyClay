@@ -15,15 +15,16 @@ const DEG = Math.PI / 180;
 const WHIP_FRAMES = 8;
 const WHIP_DEG = 70;
 
-/** The presets, in the order the card shows them. name/use: [en, ko, zh]. */
+/** The presets, in the order the card shows them. name/use carry their own en / ko / zh (the zh: token keeps them
+ * out of the locale-zh dictionaries, as lens-presets.js does). */
 export const CINEMA_PRESETS = Object.freeze([
-	Object.freeze({ id: "lowAngle", name: ["Low angle", "로우앵글", "低角度"], use: ["Lens at knee height looking up: the subject towers", "무릎 높이에서 올려다봄: 인물이 크고 강해 보임", "膝盖高度仰拍：人物显得高大"] }),
-	Object.freeze({ id: "highAngle", name: ["High angle", "하이앵글", "高角度"], use: ["Lens above head height looking down, room above the subject", "머리 위에서 내려다봄, 인물 위 여백 확보", "高于头部俯拍，人物上方留白"] }),
-	Object.freeze({ id: "overShoulder", name: ["Over the shoulder", "오버더숄더", "过肩"], use: ["Behind the first subject's shoulder, on the second", "첫 인물의 어깨 너머로 두 번째 인물을 봄", "从第一个人物肩后看向第二个人物"], subjects: 2 }),
-	Object.freeze({ id: "dollyZoom", name: ["Dolly zoom", "돌리 줌", "滑动变焦"], use: ["Distance and lens move against each other; the subject's size holds, the space warps", "거리와 렌즈가 반대로 움직여 인물 크기는 유지, 공간이 일그러짐", "距离与焦距反向变化：人物大小不变，空间扭曲"] }),
-	Object.freeze({ id: "orbit", name: ["Orbit", "오빗", "环绕"], use: ["Circle the subject at a fixed radius", "고정 반경으로 인물 주위를 회전", "以固定半径环绕人物"] }),
-	Object.freeze({ id: "handheld", name: ["Handheld", "핸드헬드", "手持"], use: ["A seeded, repeatable drift on the shot's camera; exports shake the same way", "시드 고정 흔들림을 샷 카메라에 얹음: 내보내기도 똑같이 흔들림", "在镜头摄影机上叠加可复现的种子抖动；导出时同样抖动"] }),
-	Object.freeze({ id: "actionPan", name: ["Action whip pan", "다이나믹 액션 패닝", "动作甩镜"], use: ["A fast whip onto the subject, then hold; motion blur sells it", "빠르게 휩 팬해 인물에 꽂힌 뒤 홀드, 모션 블러로 속도감", "快速甩镜到人物后定住，用动态模糊表现速度"] }),
+	Object.freeze({ id: "lowAngle", name: { en: "Low angle", ko: "로우앵글", zh: "低角度" }, use: { en: "Lens at knee height looking up: the subject towers", ko: "무릎 높이에서 올려다봄: 인물이 크고 강해 보임", zh: "膝盖高度仰拍：人物显得高大" } }),
+	Object.freeze({ id: "highAngle", name: { en: "High angle", ko: "하이앵글", zh: "高角度" }, use: { en: "Lens above head height looking down, room above the subject", ko: "머리 위에서 내려다봄, 인물 위 여백 확보", zh: "高于头部俯拍，人物上方留白" } }),
+	Object.freeze({ id: "overShoulder", name: { en: "Over the shoulder", ko: "오버더숄더", zh: "过肩" }, use: { en: "Behind the first subject's shoulder, on the second", ko: "첫 인물의 어깨 너머로 두 번째 인물을 봄", zh: "从第一个人物肩后看向第二个人物" }, subjects: 2 }),
+	Object.freeze({ id: "dollyZoom", name: { en: "Dolly zoom", ko: "돌리 줌", zh: "滑动变焦" }, use: { en: "Distance and lens move against each other; the subject's size holds, the space warps", ko: "거리와 렌즈가 반대로 움직여 인물 크기는 유지, 공간이 일그러짐", zh: "距离与焦距反向变化：人物大小不变，空间扭曲" } }),
+	Object.freeze({ id: "orbit", name: { en: "Orbit", ko: "오빗", zh: "环绕" }, use: { en: "Circle the subject at a fixed radius", ko: "고정 반경으로 인물 주위를 회전", zh: "以固定半径环绕人物" } }),
+	Object.freeze({ id: "handheld", name: { en: "Handheld", ko: "핸드헬드", zh: "手持" }, use: { en: "A seeded, repeatable drift on the shot's camera; exports shake the same way", ko: "시드 고정 흔들림을 샷 카메라에 얹음: 내보내기도 똑같이 흔들림", zh: "在镜头摄影机上叠加可复现的种子抖动；导出时同样抖动" } }),
+	Object.freeze({ id: "actionPan", name: { en: "Action whip pan", ko: "다이나믹 액션 패닝", zh: "动作甩镜" }, use: { en: "A fast whip onto the subject, then hold; motion blur sells it", ko: "빠르게 휩 팬해 인물에 꽂힌 뒤 홀드, 모션 블러로 속도감", zh: "快速甩镜到人物后定住，用动态模糊表现速度" } }),
 ]);
 
 export const ORBIT_SWEEPS = Object.freeze([90, 180, 360]);
