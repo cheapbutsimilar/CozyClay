@@ -4355,7 +4355,7 @@ export default function App() {
 		projectAssetGraphSignature, assetTrash, deleteUnusedAsset, undoDeletedAsset, deletingAssetId,
 		waypointMode,
 		craneSelectedIndex,
-		addActiveCranePoint, deleteSelectedCranePoint, setCraneSelectedIndex, tlFps, ghostLayers,
+		addActiveCranePoint, deleteSelectedCranePoint, setCraneSelectedIndex, tlFps, ghostLayers, cameraSubjectsAt, shotFramingAtFrame, filmback,
 		pathSpeed, tlPlaying, pendingWaypointFrame, stateBadge, bodyContact,
 		activeShotIdx, railDraw, pathDraw, pathTarget, setPathDraw, setRailDraw,
 		setWorkspaceLayout, timingTokenRef, railCurve, ikAddKeyframe, ikDeleteKeyframe, pathPointIndex, setPathPointIndex,
