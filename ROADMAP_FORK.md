@@ -1,0 +1,333 @@
+# CozyClay 포크 로드맵 — 하이브리드(JS/Three.js + Rust→WASM) 프리비즈 스튜디오
+
+STATUS: 포크 초기 세팅(2026-11-30). 이 문서가 이 포크의 작업 기준선이며, `CLAUDE.md`(작업 규칙)는 **원본 그대로** 둔다.
+이 문서는 규칙이 아니라 **제품 방향과 기능 스펙**을 담는다. 규칙이 충돌하면 `CLAUDE.md`가 우선한다.
+
+| 항목 | 값 |
+|---|---|
+| 포크 | `github.com/cheapbutsimilar/CozyClay` (fork of `HaD0Yun/CozyClay`) |
+| 기준 커밋 | `42f8f7d` — upstream `main`, v3.3.6 (2026-11-29) |
+| 업스트림 | `HaD0Yun/CozyClay`, `main`, 2,751 commits, ★1.9k·포크 213 |
+| 라이선스 | `AGPL-3.0-or-later`. `LICENSE`, `LICENSING.md`, `THIRD_PARTY_NOTICES.md`, `CLA.md`는 **수정·삭제하지 않는다** |
+| 스택 | JavaScript 95.5%, Vite, Three.js r187, React Three Fiber, Node 22.19+ |
+| 원칙 | 업스트림과 계속 합칠 수 있는 구조를 유지한다(포크는 영구 분기하지 않는다) |
+
+> **AGPL 주의**: 이 포크를 서버에서 서비스(네트워크로 UI 제공)하면 AGPL §13에 따라 대응 소스를 제공해야 한다. 포크를 public으로 유지하면 기본은 충족된다. 배포물에 원저작자(Doyun / NomaDamas) 크레딧과 라이선스 고지를 유지한다.
+
+---
+
+## 0. 이 저장소에서 일하는 에이전트에게
+
+1. `CLAUDE.md`의 규칙(브랜치, 이슈, PR, 테스트, 250줄 래칫, knip, 커밋 서명 금지)을 먼저 따른다.
+2. 이 저장소는 **포크**다. PR은 `HaD0Yun/CozyClay`가 아니라 **이 포크의 `main`** 으로 연다. `upstream` 원격은 fetch 전용으로만 쓴다.
+3. 작업은 아래 **A1~A8** 중 하나의 이슈 단위로 자른다. 한 PR이 두 축을 건드리면 쪼갠다.
+4. 1번 구현 전에 §1(현재 구조)을 실제 코드로 확인한다. 이 문서의 "현재" 서술은 v3.3.6 기준이며, 코드와 다르면 코드가 사실이다.
+5. 새 UI 문자열은 전부 `ko(en, koText, zhText)`를 통과시킨다(`src/locale.js`). 중국어는 `src/locale-zh.js` 사전에 키를 추가한다.
+6. 애매하면 이 문서를 고치는 PR을 먼저 열고, 구현은 그 결정 뒤에 한다.
+
+---
+
+## 1. 지금 저장소에 있는 것 (v3.3.6 실측)
+
+### 1.1 진입점과 스택
+
+| 경로 | 하는 일 |
+|---|---|
+| `src/App.jsx` | 스튜디오 셸. 뷰포트·타임라인·패널·도메인 훅 배선 |
+| `src/main.jsx`, `index.html`, `vite.config.js` | Vite 진입점, `/app/` 스튜디오 라우트 |
+| `src/shell/` | 상단바(`TopBar.jsx`), 메뉴바(`MenuBar.jsx`), Export 메뉴 조각들(`AiReferenceMenuItem.jsx`, `ExportMoreItems.jsx`, `ExportAspectChoice.jsx`), 상태바 |
+| `src/panels/` | 프로젝트·오브젝트·카메라 등 인스펙터 패널 |
+| `src/domains/`, `src/store/`, `src/bus-*.js`, `src/command-bus.js` | 도메인 상태·undo·에이전트 명령 버스 |
+| `src/studio-agent-*.js`, `bin/agent/` | 스튜디오 내 에이전트(모델 로그인/모션 작성자) 경로 |
+| `mcp/` | MCP 서버(stdio + `--http 5183` Streamable HTTP), 27개 툴, 라이브 허브 `ws://127.0.0.1:5184` |
+| `bin/` | `cozyclay.mjs`(CLI), `live-endpoint.mjs`, `mcp-runtime.mjs`, `agent/` |
+| `native/pose-rs/` | Rust→WASM 크레이트(현재 `pose()` 본 편집 1종) |
+| `test/` | 444개 항목, `node tools/run-tests.mjs` 매니페스트, `test/verify-*.mjs` 관례 |
+| `tools/` | 빌드·린트·QA(`qa-browser.mjs`)·테스트 선택기(`select-tests.mjs`) |
+| `docs/` | `studio-ui-ia.md`(UI IA 결정 기록), `v3-plan.md`(모션 컴파일러 설계), `agent-cli.md`, `motion-api-v3.1.md`, `privacy.md` |
+
+### 1.2 모션
+
+- 두 엔진: Studio 에이전트 기본 경로는 `motion` 도구 + `src/lowvis/`(결정적 엔진, 17관절), 레거시 정밀 경로는 `src/motion3/compiler/`(Mixamo X/Y-bot 65본, PCHIP 채널, IK, 손가락 프리셋). (`CLAUDE.md`, `docs/v3-plan.md`)
+- `src/motion3/compiler/channels.js`: 채널별 PCHIP. **`step` 키를 이미 지원**한다("a step key holds the previous value right up to its frame"). → A5의 토대.
+- `src/motion3/rigs/retarget.js`: 컴파일된 take를 캐릭터 원본 스켈레톤에 옮기는 리타게팅(바인드 오프셋·축 변환 포함). `src/motion3/rigs/templates/mixamo.json`에 Mixamo 본 템플릿.
+- `src/poser/retarget.js`: 월드 포즈 → 본 트랜스폼 쓰기/읽기(순수 데이터).
+- `src/character-import.js`, `src/scene-fbx.js`(`FBXLoader`로 **메시** 파싱), `src/imported-character.jsx`, `src/mesh-sniff.js`: 파일 가져오기 계열. **스켈레탈 애니메이션 클립 가져오기는 아직 없다.**
+- `tools/motionbricks/bvh.mjs`: BVH 파서가 **도구 쪽에만** 있다. 앱에는 없다.
+
+### 1.3 카메라
+
+- `src/camera-move.js`: 순수 수학. `CAMERA_PRESETS`(현재 2종: `mocapLocomotion`, `mocapInteraction`), A/B 프레이밍 보간, `EASES`(easeInOut/linear/easeIn/easeOut), 기하로 무브 이름을 판정하는 로직. three.js를 import하지 않는 순수 모듈.
+- `src/camera-block.js`, `camera-follow.js`, `camera-travel.js`, `camera-rail-*.js`, `use-shot-camera-tracks.js`, `shot-hand-framing.js`: 키·레일·팔로우·손 조작.
+- `src/shot-lens.js`(`shotWithLens`), `src/shot.js`(`focalMmToFov`/`fovToFocalMm`, `shotAspectRatio`), `src/shot-guides.js`(가이드 모드 `off/thirds/golden/center/safe`, 정규화 0..100 좌표), `src/shot-prompt.js`(초점거리→`wide/normal/long` 렌즈 워드).
+- `src/stage-startup-defaults.js`: `SHOT_ASPECT_PRESETS` = **16:9, 2.39:1, 9:16, 1:1, 4:3, 12:7, fal 480P** 이미 존재.
+- `src/shell/ExportAspectChoice.jsx`: Export 메뉴에서 출력 비율 선택.
+
+### 1.4 Export
+
+- `src/shell/MenuBar.jsx` Export 메뉴: `mp4`, 뎁스 mp4, `depth + normal` 정지 패스, `Keyframe pack (zip)`, `AI video reference (zip)`, 스토리보드, OTIO 컷리스트. (Alt를 누르면 전체 포맷)
+- `src/render-passes.js`: 컨디셔닝 플레이트 **depth·normal** 생성(같은 캡처 리그, 머티리얼 오버라이드 후 즉시 원복). `PASS_KINDS = ["depth","normal"]`.
+- `src/keyframe-pack.js`: 샷 1개를 폴더로 묶은 ZIP(첫/끝 프레임, 모션 클립, 카메라 상태, 프롬프트, README).
+- `src/ai-reference-export.js`: 블러/모자이크 레퍼런스 영상 + 프롬프트 ZIP.
+- `src/export-workspace.js`, `src/export-attempt.js`, `src/zip-store.js`: Export 생명주기·ZIP.
+- `src/otio.js`, `src/usd-camera.js`: 컷리스트·USD 카메라.
+
+### 1.5 에이전트·MCP 연결
+
+- `mcp/server.mjs` + `mcp/tool-handlers.mjs`: 27개 툴, 에디터 없이도 동작하는 인메모리 경로와 라이브 경로.
+- `src/live-control.js`: 라이브 허브 포트 해석(`VITE_COZYCLAY_LIVE_PORT`, 기본 5184).
+- `src/shell/TopBar.jsx`: MCP 상태 칩은 **숨겨져 있다**(#570에서 UI에서 제거, `data-live-workspace` 훅만 유지). 즉 사용자가 보는 연결 UI는 현재 없다.
+- 포크에서 중요: npm 패키지 이름 `cozyclay`는 업스트림 소유다. 우리 포크에서는 `npx cozyclay` 가 **업스트림**을 받는다. 연결 안내는 `npx github:cheapbutsimilar/CozyClay mcp` 또는 로컬 경로를 써야 한다.
+
+### 1.6 WASM
+
+- `native/pose-rs/src/lib.rs`(377줄): `pose()`의 본 편집(팔꿈치/무릎 clamp, 서브트리 회전)을 JS와 **비트 단위로 동일하게** 옮긴 크레이트. `src/motion3/compiler/pose-wasm.js`가 로드.
+- 빌드: `npm run build:pose-wasm` → `src/motion3/compiler/pose-rs.wasm` (**이 산출물은 커밋된다**). Rust `wasm32-unknown-unknown` 툴체인 필요.
+- 규칙: wasm은 JS와 결과가 같아야 하고(비트 동일 또는 명시 허용 오차), 실패 시 JS로 폴백한다.
+
+### 1.7 테스트·린트
+
+- `npm test` = `npm run build` + `node tools/run-tests.mjs`. 단일: `node test/verify-<이름>.mjs`.
+- `npm run lint` = knip + `tools/check-loc.mjs`(파일 250줄 래칫) + eslint 래칫. 기준선은 `tools/*-baseline.json`, **기준선을 올려 PR을 통과시키지 않는다**.
+- PR CI는 변경 파일에 닿는 테스트만 고른다(`tools/select-tests.mjs`). `package*.json`, `vite.config.js`, `tools/run-tests*` 등을 건드리면 전체가 돈다.
+
+---
+
+## 2. 아키텍처 원칙 — 하이브리드 유지·강화
+
+```
+[UI / 3D 씬 / 타임라인 / Export]   JavaScript + Three.js + React + Vite   ← 유지. 즉시 반복 개발이 이 제품의 속도다.
+            │  순수 데이터 계약(JSON, Float32Array, take/clip 스키마)
+[수학·포즈·IK·리타게팅·프레임 연산]  Rust → WebAssembly (native/*-rs)      ← 확장. 핫패스만.
+```
+
+**경계 규칙**
+
+1. **UI·렌더 경로는 JS에 둔다.** three.js 렌더링, React 상태, DOM, 캡처 리그를 Rust로 옮기지 않는다.
+2. **수학 모듈은 three.js를 import하지 않는다.** Node에서 그대로 테스트되어야 한다(`camera-move.js`, `timeline-fps.js`가 이 규칙의 선례). 데이터는 평범한 객체/배열로 주고받는다.
+3. **wasm 계약**: 입력/출력은 연속 배열(Float32Array 등)과 정수 핸들만. JS 래퍼(`*-wasm.js`)가 폴백과 버전 확인을 담당하고, 호출부는 wasm을 몰라야 한다.
+4. **빌드 산출물은 커밋**(기존 `pose-rs.wasm` 관례). `npm run build:*` 스크립트를 같은 PR에 추가한다.
+5. **성능 이득이 측정으로 증명된 것만** wasm으로 옮긴다. `tools/bench/`에 JS vs wasm 시간 비교를 남긴다.
+
+**wasm 이관 후보(우선순위)**
+
+| 순위 | 대상 | 근거 |
+|---|---|---|
+| 1 | 채널 PCHIP 샘플링·`sample-at` 프레임 평가 | 모든 재생/내보내기 프레임이 지나감 |
+| 2 | 2본 IK·리타게팅 베이크 | 모캡 클립 전체 프레임 재계산 |
+| 3 | BVH/FBX 클립 리샘플·트림·블렌딩 | A1에서 프레임 수천 개 단위 |
+| 4 | 접촉·발 미끄러짐 측정(QA 수치) | 모캡 품질 판정 |
+
+렌더(depth/normal 래스터)는 GPU 작업이므로 제외.
+
+---
+
+## 3. 기능 축 A1~A8
+
+각 축은 **현재 / 만들 것 / 진입점 / 완료 기준** 순서다. 완료 기준은 테스트 파일명까지 정한다.
+
+### A1. 모캡 임포트 & 리타게팅
+
+**현재**: FBX 메시 가져오기만 있음(`scene-fbx.js`, `FBXLoader`). 리타게팅 인프라는 `motion3/rigs/retarget.js` + `poser/retarget.js` + `mixamo.json`. BVH 파서는 `tools/motionbricks/bvh.mjs`에만.
+
+**만들 것**
+
+- `src/mocap/` 신규 디렉터리(전부 three 비의존 순수 모듈 + 얇은 로더 어댑터):
+  - `bvh.js` — `tools/motionbricks/bvh.mjs`를 앱 모듈로 승격(도구 쪽은 재노출만). 채널/프레임/rest 포즈 파싱, 단위·Y-up 정규화.
+  - `fbx-anim.js` — `FBXLoader` 결과의 `animations`(AnimationClip)에서 본별 쿼터니언/위치 트랙 추출, `THREE.AnimationClip` → 내부 `MocapClip` 변환. `glb-anim.js` — `GLTFLoader`의 `animations` 동일 처리.
+  - `mocap-clip.js` — 공통 스키마 `cozyclay.mocap.v1 { name, fps, frameCount, bones:[{name,parent,restQ,restP}], rot:Float32Array, hips:Float32Array, scale, upAxis }`.
+  - `bone-map.js` — 휴리스틱 본 매핑(이름 정규화: `mixamorig:Hips`/`Hips`/`hip_01`, 좌우 접두사, 표준 휴머노이드 20개 코어 본) + **프리셋 JSON**(`mixamo`, `uthana`, `hunyuan-motion`, `quickmagic`, `plask`, `deepmotion`) + 사용자 저장 매핑.
+  - `retarget-mocap.js` — `MocapClip` → X Bot 65본 take. 기존 `retargetPlan`/`retargetPose` 재사용, 스케일·rest 차이 보정.
+  - `ground-snap.js` — 발바닥 본(ToeBase/ToeEnd)의 월드 Y를 지면에 클램프하는 루트 보정. 발 미끄러짐 수치(프레임당 접지점 이동 m) 리포트.
+  - `trim-blend.js` — 클립 구간 트림, 두 클립 크로스페이드(가중치 블렌드), 루프 접합.
+- 가져오기 UX: Content/Asset shelf 드래그앤드롭(`src/asset-drop.js`, `src/asset-shelf.js` 관례) → 클립 타일 → 캐릭터 트랙에 take로 설치. 진행률·실패 사유 표시(파일이 크면 파싱을 `requestIdleCallback`/워커로).
+- 테스트 픽스처: `test/fixtures/mocap/`에 소형 BVH 1개(직접 생성), FBX 1개(애니메이션 포함 최소 리그), GLB 1개.
+
+**진입점**: Asset shelf → Import motion, 캐릭터 Motion 패널 → "모캡 클립" 목록.
+
+**완료 기준**: `test/verify-mocap-bvh.mjs`, `test/verify-mocap-retarget.mjs`, `test/verify-mocap-ground-snap.mjs` 통과. 골반 위치 오차 < 2cm, 발 미끄러짐 0.05 m/frame 이하(테스트 픽스처 기준). 브라우저 QA 스크린샷 PR 첨부.
+
+**위험**: FBX 단위(cm)·업축(Z-up)·rest 포즈 차이, blendshape/face 트랙 혼입, 대용량 파일 파싱 블로킹. AI 모캡 서비스의 실제 본 네이밍은 문서가 아니라 **샘플 파일로** 검증한다(없으면 프리셋은 휴리스틱 + 수동 매핑으로 시작).
+
+### A2. 시네마틱 카메라 프리셋
+
+**현재**: `CAMERA_PRESETS` 2종(모캡용), A/B 보간·이징·무브 이름 판정은 이미 있다.
+
+**만들 것**: `src/camera-presets-cinema.js`(순수) — 프리셋 정의 + `presetFramings(id, subject, filmback)`.
+
+| 프리셋 | 파라미터 | 구현 요점 |
+|---|---|---|
+| 로우앵글 | 높이 0.5–0.9m, 상향 pitch, 24–35mm | 피사체 중심 위를 조준 |
+| 하이앵글 | 높이 3–5m, 하향, 35mm | 상단 여백 확보 |
+| 오버더숄더(OTS) | 앞 피사체 어깨 뒤 0.6–0.9m, 옆 0.35m, 50–85mm | 두 캐릭터 관계 필요 → `studio-relations.js`로 상대 위치·시선 축 계산 |
+| 돌리 줌(버티고) | 거리 d(t)와 FOV(t) 역보정 | 피사체 화면 점유율 고정(오차 <3%), 카메라 키마다 FOV 커브 |
+| 오빗 | 방위각 스윕(90/180/360°), 반경 고정 | 기존 `decompose` 좌표계 사용 |
+| 핸드헬드 | 시드 고정 결정적 노이즈(회전 0.2–0.8°, 위치 1–3cm) | 재현 가능해야 Export가 같다 |
+| 다이나믹 액션 패닝 | 빠른 팬/휩, 모션 블러 힌트 문자열 동봉 | 무브 이름 판정과 프롬프트에 반영 |
+
+- 공통: 프리셋 적용 시 키 2개(A/B)와 이징을 자동 생성하고, 사용자가 이후 자유롭게 조정. FOV 커브는 `shotWithLens`와 같은 필름백 계산을 쓴다.
+- UI: Shot Camera 카드 + 뷰포트 카메라 바에 프리셋 아이콘 그리드(현 `ViewportToolbar.jsx`의 프리셋 select 확장).
+
+**완료 기준**: `test/verify-camera-presets.mjs`(프리셋별 프레이밍·점유율·시드 재현성), 돌리 줌 점유율 편차 <3% 테스트, 무브 이름 판정과 프리셋 이름 일치. 브라우저 QA 스크린샷.
+
+### A3. MCP 원클릭 연결
+
+**현재**: MCP 서버·라이브 허브는 완성, **연결 UI는 숨겨져 있다**.
+
+**만들 것**: `src/panels/ConnectPanel.jsx`(+ Settings/Help 진입) — 클라이언트 탭과 복사 버튼.
+
+| 클라이언트 | 복사할 명령 |
+|---|---|
+| Claude Code | `claude mcp add cozyclay -- npx -y github:cheapbutsimilar/CozyClay mcp` |
+| Claude Desktop | `claude_desktop_config.json` 조각 |
+| Codex | `codex mcp add cozyclay -- npx -y github:cheapbutsimilar/CozyClay mcp` |
+| Cursor | `cursor://anysphere.cursor-deeplink/mcp/install?name=cozyclay&config=<base64>` |
+
+- 상태 점검: 라이브 허브 연결 여부, 툴 개수, 서버 버전, 마지막 핸드셰이크 시각을 1회 조회(폴링 금지). 허브에 `GET /health`(JSON)를 추가하고 `src/live-control.js`에 조회 함수를 둔다.
+- 연결 가이드: 스튜디오가 떠 있는 상태에서 "에이전트가 지금 이 창을 조작할 수 있음"을 문장으로 보여 주고, 끊김 시 원인(포트 점유, 허브 미기동, 에디터 없음)을 구분해 안내.
+- **포크 사실 고지**: npm `cozyclay`는 업스트림이므로, `npx cozyclay mcp`를 쓰면 이 포크가 아니라 업스트림이 실행된다. UI 문구를 포크 경로로 고정한다.
+
+**완료 기준**: `test/verify-connect-panel.mjs`(명령 문자열·딥링크 base64·상태 3분기), `test/verify-live-health.mjs`. 실제 Claude Code에서 `add` 후 `tools/list` 27개 확인 로그를 PR에 남긴다.
+
+### A4. 시댄스 인풋 원클릭 Export (샷 팩)
+
+**현재**: mp4·뎁스·노멀·키프레임 팩·AI 레퍼런스가 **각각** 있다. 한 번에 묶는 항목은 없다.
+
+**만들 것**: `src/seedance-pack.js` + Export 메뉴 항목 `Seedance shot pack (zip)`.
+
+```
+<shot>/ 
+  rgb/first.png, rgb/last.png
+  rgb/clip.mp4            (샷 구간, 스텝 설정 반영)
+  depth/0001.png …        (또는 depth.mp4)
+  normal/0001.png …
+  silhouette/0001.png …   (캐릭터·오브젝트만 흰색, 배경 검정 = 마스크)
+  camera_prompt.txt       (A7 생성기 출력)
+  shot.json               (카메라 키·렌즈·비율·프레임 범위·모델 타깃)
+  README.md               (각 파일 용도, 모델별 권장 입력)
+```
+
+- 실루엣 패스: 머티리얼 오버라이드(무조건 흰색) + 배경 검정으로 `render-passes.js`와 같은 캡처 리그에서 뽑는다. `PASS_KINDS`에 `silhouette`를 추가하되 기존 호출부 계약은 유지.
+- 용량: 패스 프레임 수 상한(기본 240프레임)·해상도 선택을 README와 `shot.json`에 기록. 초과 시 경고.
+
+**완료 기준**: `test/verify-seedance-pack.mjs`(ZIP 엔트리 목록·이름·매니페스트), `test/verify-render-passes.mjs` 확장(실루엣 픽셀 검증). Export 1회로 전부 생성되는 브라우저 QA.
+
+### A5. 콤마(1·2·3콤마) 스텝 프리뷰 & Export
+
+**현재**: 타임라인은 24fps 고정(`timeline-fps.js`), 컴파일러 채널에 `step` 키 지원은 있으나 **재생/출력 단위의 스텝 모드는 없다**.
+
+**만들 것**: `src/stepping.js`(순수).
+
+```js
+// 1콤마 = 매 프레임, 2콤마 = 2프레임 홀드(12fps), 3콤마 = 3프레임 홀드(8fps)
+export const STEP_MODES = { "1": 1, "2": 2, "3": 3 };
+export const steppedFrame = (f, hold) => Math.floor(f / hold) * hold;   // 포즈를 잡는 프레임
+```
+
+- 프리뷰: 재생 시 캐릭터/오브젝트 take 샘플 프레임을 `steppedFrame`으로 양자화. 카메라는 별도 토글(카메라까지 계단으로 할지) — 기본은 **캐릭터만**, 카메라는 연속(선택 시 카메라도 계단).
+- 키 포즈 홀드: 컴파일러 `step` 채널과 같은 의미로, 키 포즈 사이를 계단 유지(보간 끔)하는 옵션.
+- Export: `hold`배 프레임 복제로 굽는다. 2콤마 48프레임 → 24포즈. `mp4`·`depth mp4`·OTIO fps 일관성 유지(출력 fps는 24 그대로, 내용만 계단).
+- UI: 타임라인 좌측 재생 바에 `1·2·3콤마` 세그먼트 토글 + 단축키(예: `Shift+1/2/3`), 상태 저장.
+
+**완료 기준**: `test/verify-stepping.mjs`(프레임 매핑·복제·경계), `test/verify-otio.mjs` 유지, 샘플 샷 2콤마 mp4의 프레임 수·포즈 반복 검증.
+
+### A6. 렌즈·비율 가이드 프리셋
+
+**현재**: 비율 프리셋(16:9·2.39:1·9:16·1:1·4:3·12:7·fal480P)과 가이드(삼분할·황금분할·중앙·세이프)는 **이미 있다**. 없는 것은 **원클릭 렌즈 버튼**과 손이 닿는 위치의 UI.
+
+**만들 것**
+
+- `src/lens-presets.js`: `18mm 광각 액션`, `35mm 스탠다드`, `85mm 인물 망원`(+선택 `50mm`, `135mm`). 포컬 기준으로 필름백별 FOV를 계산해 `shotWithLens`로 현재 샷 전체(또는 키 1개)에 적용. 프리셋 이름·용도 툴팁.
+- 비율: `SHOT_ASPECT_PRESETS` 키를 원클릭 세그먼트(16:9 / 2.39:1 / 9:16)로 노출하고, 크롭 시 가이드·Export·샷 프레임이 동시에 바뀌는지 확인.
+- 가이드: 삼분할 토글을 뷰포트 바에 직접 노출(`shot-guides.js`의 `GUIDE_MODES` 재사용, 새 좌표계 발명 금지).
+
+**완료 기준**: `test/verify-lens-presets.mjs`(렌즈→FOV→보고값 왕복), `test/verify-shot-guides.mjs` 확장(9:16·2.39:1에서 정규화 좌표 정확), 3개 비율 × 3개 렌즈 브라우저 QA.
+
+### A7. 시댄스 카메라 프롬프트 자동 생성
+
+**현재**: `shot-prompt.js`가 렌즈 워드를 만들고, `camera-move.js`·`ai-reference-export.js`가 카메라 세그먼트를 분류한다. **시댄스용 영문 프롬프트 문장 생성기는 없다.**
+
+**만들 것**: `src/camera-prompt.js`(순수) — `describeCamera(shot, keys, filmback, subject)` → `{ text, json }`.
+
+- 입력: 카메라 키(위치·yaw·pitch·fov), 렌즈, 샷 비율, 피사체 점유율, 이동 분류(정적/푸시인/풀아웃/팬/틸트/오빗/트래킹/핸드헬드/돌리줌).
+- 출력 예: `low-angle medium shot, 35mm, slow push-in over 2.5s, subject fills 40% of frame height, slight handheld drift` + 같은 내용의 구조화 JSON(모델별 템플릿용).
+- 규칙: **실제로 하지 않은 무브를 쓰지 않는다**(기존 "prompt claims push-in only when the camera actually pushes in" 원칙 계승). 숫자는 반올림 규칙을 고정(렌즈 1mm, 각도 1°, 초 0.1s).
+- 배선: A4 샷 팩의 `camera_prompt.txt`, 기존 `AI video reference` README에도 같은 문장을 재사용.
+
+**완료 기준**: `test/verify-camera-prompt.mjs` — 8개 무브 케이스 스냅샷(`정적/푸시인/풀아웃/팬/틸트/오빗/트래킹/돌리줌`), 금지어(하지 않은 무브) 미포함 검사, 한국어 UI에는 영어 프롬프트 그대로(모델 입력용) + 한국어 설명 병기.
+
+### A8. 샷 레시피(`.json`) 저장/불러오기
+
+**현재**: 프로젝트 저장/불러오기와 카메라 상태는 있으나, **샷 1개 단위 레시피** 개념은 없다.
+
+**만들 것**: `src/shot-recipe.js`(순수) + 스키마 `cozyclay.recipe.v1`.
+
+```jsonc
+{
+  "schema": "cozyclay.recipe.v1",
+  "name": "로우앵글 푸시인 35mm",
+  "camera": { "keys": [/* framing + lens */], "easing": "easeInOut", "lens": { "focalMm": 35 }, "aspect": "2.39:1", "guides": "thirds" },
+  "lights": { "key": { /* 조명 세팅 */ } },
+  "motion": { "kind": "clip-ref", "id": "mocap:walk-01", "hash": "…" },   // 1차는 참조. 없으면 카메라만 적용
+  "prompts": { "camera": "…" },
+  "presets": { "cameraPreset": "lowAngle" }
+}
+```
+
+- 저장: Shot Camera 카드의 `Save recipe` → 파일 저장 + made shelf 타일 등록. 불러오기: `Apply recipe` (현재 샷에 덮어쓰기 / 새 샷으로 만들기 선택).
+- 검증: 알 수 없는 필드는 보존(앞으로의 확장), 스키마 위반은 필드 경로와 함께 거부. 버전 마이그레이션 훅(`migrate(recipe)`).
+- id 충돌: 다른 프로젝트에 적용할 때 캐릭터·오브젝트 id는 이름 기반 리매핑.
+
+**완료 기준**: `test/verify-shot-recipe.mjs` — 왕복(직렬화→역직렬화→샷 비교 동등), 손상 파일 거부, 리매핑, 구버전 마이그레이션.
+
+---
+
+## 4. 마일스톤과 PR 순서 (제안)
+
+| 마일스톤 | 내용 | 이유 |
+|---|---|---|
+| **M0** | 포크 정비: 이 문서, `README` 포크 표기, `upstream` 원격(fetch 전용), 버전 `3.3.6-fork.0`, GitHub Pages 워크플로 정리 | 기준선 고정 |
+| **M1** | A8 샷 레시피 → A6 렌즈/비율 | 작고 독립적. 카메라·샷 구조를 먼저 손에 익힌다 |
+| **M2** | A5 콤마 스텝 프리뷰/Export | 사쿠가 리듬의 핵심, 순수 모듈이라 테스트 쉬움 |
+| **M3** | A2 시네마틱 카메라 프리셋 | A7 프롬프트의 입력을 풍부하게 |
+| **M4** | A7 카메라 프롬프트 → A4 시댄스 샷 팩 | Export 한 방 경험 완성 |
+| **M5** | A1 모캡 임포트·리타게팅 | 가장 큰 작업. M1~M4의 take/샷 구조가 안정된 뒤 |
+| **M6** | A3 MCP 원클릭 연결 | 독립적, 언제든 가능(작업 분산용) |
+| **M7** | WASM 가속(PCHIP→IK/리타겟→모캡) | M5의 모캡 파이프라인이 실제 병목을 드러낸 뒤 측정 기반으로 |
+
+각 마일스톤은 **이슈 1개 = PR 1개**로 쪼개고, PR 본문에 (1) 무엇이 바뀌었나 (2) 테스트 (3) 브라우저 QA 증거 (4) 포크 사실에 비추어 업스트림과 충돌할 부분을 적는다.
+
+---
+
+## 5. 완료 정의 (Definition of Done)
+
+- [ ] `node tools/run-tests.mjs` 통과, 새 동작에는 `test/verify-*.mjs` 존재
+- [ ] `npm run lint` 통과(250줄 래칫·knip·eslint, 기준선 상향 금지)
+- [ ] UI 문자열 `ko()` 경유, 중국어 키 추가
+- [ ] UI 변경은 브라우저 QA 스크린샷 PR 첨부
+- [ ] 새 wasm은 `npm run build:*` 재현 + 산출물 커밋 + JS 폴백
+- [ ] `LICENSE`·`LICENSING.md`·`THIRD_PARTY_NOTICES*`·저작자 크레딧 무변경
+- [ ] 커밋 메시지에 도구 서명 금지
+
+---
+
+## 6. 미결정 (구현 전에 사람이 정할 것)
+
+1. **시댄스 실제 인풋 스펙**: Seedance 2.5가 받는 패스 조합·해상도·프레임 상한·프롬프트 문법. 현재 `seedance-camera-control/index.html`, `greybox-to-video/index.html` 가이드 기준으로만 설계했다.
+2. **AI 모캡 서비스 실물 샘플**: Uthana/Hunyuan Motion/QuickMagic/Plask/DeepMotion의 실제 익스포트 본 네이밍·포맷. 샘플 파일 없이는 프리셋이 휴리스틱이다.
+3. **모캡 클립 보관 위치**: 프로젝트에 임베드(용량 큼) vs 참조(깨짐 위험). A8과 같은 결정이 필요.
+4. **업스트림 동기화 주기**: 주 1회 `git fetch upstream && git merge upstream/main`인지, 릴리스(v3.x) 단위인지. 포크가 무거워지면 병합 비용이 급증한다.
+5. **npm 배포 여부**: 포크를 npm에 올릴지(이름 충돌 회피: `@cheapbutsimilar/cozyclay`), 아니면 GitHub 경로·로컬 클론만 쓸지.
+
+---
+
+## 7. 업스트림 동기화 규칙
+
+```sh
+git remote add upstream https://github.com/HaD0Yun/CozyClay.git   # fetch 전용
+git remote set-url --push upstream DISABLED
+git fetch upstream main && git merge upstream/main               # 포크 main에서
+```
+
+- 충돌이 잦은 파일(`CLAUDE.md`, `README*.md`, `package.json`)은 **우리 쪽 수정을 최소화**한다. 포크 고유 문서는 새 파일(`ROADMAP_FORK.md`, `docs/fork/*`)로 둔다.
+- 업스트림 코드를 고칠 때는 "업스트림에도 쓸 만한 일반화"인지 먼저 판단한다. 그렇다면 우리 포크에만 넣지 말고 이슈에 표시해 둔다(추후 업스트림 PR 후보).
