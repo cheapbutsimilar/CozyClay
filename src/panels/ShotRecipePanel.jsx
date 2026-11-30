@@ -105,15 +105,14 @@ export default function ShotRecipePanel({ isCameraSelection, activeShot }) {
 			)}
 			{recipe && (
 				<div data-testid="recipe-loaded">
-					<div className="readout v2-details-readout">
-						<span><small>{ko("Recipe", "레시피")}</small> {recipe.name}</span>
-						<span><small>{ko("Length", "길이")}</small> {recipe.camera.durationFrames}f · {recipe.camera.keys.length} {ko("keys", "키")}</span>
-						{recipe.camera.lens && <span><small>{ko("Lens", "렌즈")}</small> {Math.round(recipe.camera.lens.focalMm)} mm</span>}
-						{recipe.camera.aspect && <span><small>{ko("Aspect", "비율")}</small> {recipe.camera.aspect}</span>}
-					</div>
+					<p className="inspector-hint v2-details-hint" data-testid="recipe-summary">
+						<strong>{recipe.name}</strong> · {recipe.camera.durationFrames}f · {recipe.camera.keys.length} {ko("keys", "키")}
+						{recipe.camera.lens ? ` · ${Math.round(recipe.camera.lens.focalMm)} mm` : ""}{recipe.camera.aspect ? ` · ${recipe.camera.aspect}` : ""}
+					</p>
 					{RECIPE_PARTS.map((part) => (
-						<label key={part} className="inspector-check">
-							<input type="checkbox" data-recipe-part={part} checked={parts.has(part)} onChange={() => togglePart(part)} /> {PART_LABELS[part]()}
+						<label key={part} className="check details-toggle-row">
+							<span>{PART_LABELS[part]()}</span>
+							<input type="checkbox" data-recipe-part={part} checked={parts.has(part)} onChange={() => togglePart(part)} />
 						</label>
 					))}
 					<div className="v2-details-grid-2">
