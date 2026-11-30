@@ -1,0 +1,34 @@
+/* Lens & frame card (LensFramePanel.jsx, fork A6): three primes side by side, each a name over its result.
+   The glass shell sizes every Details .btn with a 6-part selector (.app[data-shell="glass"] ... .v2-details-section .btn);
+   these rules sit one part above it ([data-lens-preset]) instead of using !important. */
+.lens-preset-row {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 6px;
+	margin-bottom: 6px;
+}
+.app .v2-details-section.v2-details-section .lens-preset-row.lens-preset-row .btn[data-lens-preset] {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 1px;
+	height: auto;
+	min-height: 40px;
+	padding: 5px 4px;
+	min-width: 0;
+	line-height: 1.2;
+}
+.lens-preset-row .btn small {
+	font-size: 10.5px;
+	opacity: 0.72;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	max-width: 100%;
+}
+.app .v2-details-section.v2-details-section .lens-preset-row.lens-preset-row .btn[data-lens-preset][aria-pressed="true"] {
+	background: var(--accent-soft, rgba(47, 111, 237, 0.14));
+	box-shadow: inset 0 0 0 1.5px var(--accent, #2f6fed);
+	color: var(--text-1, inherit);
+}

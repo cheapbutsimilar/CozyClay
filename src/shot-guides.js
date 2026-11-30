@@ -73,6 +73,16 @@ export function guideGeometry(mode) {
 	}
 }
 
+/**
+ * The normalized frame (0..100 on both axes) laid into an SVG viewBox that carries the shot aspect: the box is
+ * `spanX` × 100, so `preserveAspectRatio="xMidYMid meet"` letterboxes it exactly like the framed render.
+ * `sx` maps a normalized x to the box; y needs no mapping. One rule for every aspect (9:16, 2.39:1, ...).
+ */
+export function guideFrame(aspect) {
+	const spanX = 100 * (Number.isFinite(aspect) && aspect > 0 ? aspect : 1);
+	return { spanX, sx: (value) => (value / 100) * spanX };
+}
+
 export function readStoredGuideMode(storage) {
 	try {
 		return normalizeGuideMode(storage?.getItem(GUIDE_STORAGE_KEY));

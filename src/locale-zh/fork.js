@@ -16,4 +16,8 @@ export const ZH_FORK = {
 	"Apply to this shot": "应用到此镜头",
 	"Apply as new shot": "作为新镜头应用",
 	"Undo takes the shot and the stage back as two steps.": "撤销会分两步恢复镜头和舞台。",
+	// A6 lens & frame (panels/LensFramePanel.jsx); preset names and uses carry their own zh in lens-presets.js
+	"Lens & frame": "镜头与画幅",
+	"Lens presets": "镜头预设",
+	"Rule of thirds": "三分法参考线",
 };

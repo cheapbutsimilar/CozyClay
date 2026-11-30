@@ -10,10 +10,9 @@
 import { createCameraBlock } from "./camera-block.js";
 import { focalMmToFov, shotAspectRatio } from "./shot.js";
 import { STUDIO_ELEMENTS, isSettableElement } from "./studio-elements.js";
-
 // The editor lens range (domains/shots.js cameraPatch, shot.setLens).
-const EDITOR_FOV_MIN = 14;
-const EDITOR_FOV_MAX = 90;
+import { EDITOR_FOV_MAX, EDITOR_FOV_MIN } from "./lens-presets.js";
+
 const DEG = 180 / Math.PI;
 const LIGHTING_KEYS = new Set(STUDIO_ELEMENTS.filter((row) => row.path.startsWith("stage.lighting.") && isSettableElement(row)).map((row) => row.path.slice("stage.lighting.".length)));
 const KEY_LIGHT_KEYS = new Set(STUDIO_ELEMENTS.filter((row) => row.path.startsWith("stage.keyLight.") && isSettableElement(row)).map((row) => row.path.slice("stage.keyLight.".length)));

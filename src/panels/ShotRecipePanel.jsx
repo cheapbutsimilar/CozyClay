@@ -29,14 +29,15 @@ function noteText(note) {
 }
 
 export default function ShotRecipePanel({ isCameraSelection, activeShot }) {
-	const { runStudioAction, characters, sceneObjects, keyLight, lighting, guideMode, shotAspectKey, filmback, cameraPresetId,
+	const { runStudioAction, characters, sceneObjects, keyLight, lighting, guideMode, shotAspectKey, shot: sceneShot, cameraPresetId,
 		activeChar, motion, appContext, setToast } = useStudioShell();
 	const fileRef = useRef(null);
 	const [name, setName] = useState("");
 	const [loaded, setLoaded] = useState(null);
 	const [parts, setParts] = useState(() => new Set(RECIPE_PARTS));
 	const [notes, setNotes] = useState([]);
-	const stage = { shotAspect: shotAspectKey, sensorId: filmback?.sensorId, keyLight, lighting, cameraPresetId };
+	// the sensor as the shot readout derives it (the shell snapshot has no filmback of its own)
+	const stage = { shotAspect: shotAspectKey, sensorId: sceneShot?.sensorId, keyLight, lighting, cameraPresetId };
 	const motionOf = (entry) => (entry.id === activeChar?.id ? motion : entry.sessionMotion) ?? null;
 	const cast = { characters, objects: sceneObjects, motionOf };
 
