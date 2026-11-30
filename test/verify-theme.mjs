@@ -20,7 +20,7 @@ const room = readFileSync(new URL("../src/room.jsx", import.meta.url), "utf8");
 const look = readFileSync(new URL("../src/stage-lighting.js", import.meta.url), "utf8");
 const theme = readFileSync(new URL("../src/theme.js", import.meta.url), "utf8");
 
-expect("header brand is Cozy Clay", app.includes("Cozy <span>Clay</span>"));
+expect("header brand is CozyClay2 Director", app.includes("CozyClay2 <span>Director</span>"));
 expect("browser title names the studio", /<title>[^<]*Cozy\s?Clay[^<]*<\/title>/.test(html));
 expect("IBM Plex Sans is the only active studio UI family", css.includes('@font-face {\n\tfont-family: "IBM Plex Sans";') && !css.includes("font-family:Inter"));
 expect("display and UI roles both use IBM Plex Sans", css.includes("--display: var(--sans)") && css.includes('--sans: "IBM Plex Sans"'));

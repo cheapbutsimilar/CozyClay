@@ -1,141 +1,144 @@
-<p align="center">
-  <img src="docs/images/cozyclay-logo.png" alt="CozyClay" width="340">
-</p>
+<h1 align="center">CozyClay2-Director</h1>
 
 <p align="center">
   <a href="README.md">English</a> ·
   <b>한국어</b> ·
-  <a href="README.ja.md">日本語</a> ·
-  <a href="README.zh-CN.md">简体中文</a> ·
-  <a href="README.zh-TW.md">繁體中文</a> ·
-  <a href="README.es.md">Español</a> ·
-  <a href="README.fr.md">Français</a> ·
-  <a href="README.de.md">Deutsch</a> ·
-  <a href="README.pt-BR.md">Português (BR)</a> ·
-  <a href="README.ru.md">Русский</a>
+  <a href="README.zh-CN.md">简体中文</a>
 </p>
 
 <p align="center">
-  <b>먼저 장면을 만들고, 그다음에 영상으로.</b><br>
-  <em>브라우저 탭에서 쓰는 오픈소스 프리비즈. 세트를 짜고, 출연진을 움직이고, 카메라를 자르고, 그 샷을 AI 영상 모델에 넘깁니다.</em>
+  <b>영상 생성에 돈을 쓰기 전에, 샷부터 디렉팅하세요.</b><br>
+  <em>AI 영상을 위한 브라우저 프리비즈: 장면을 블로킹하고, 모캡을 불러오고, 카메라를 잡은 뒤, 모델이 따라올 수 있는 샷 팩을 넘깁니다.</em>
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-blue"></a>
-  <a href="https://www.npmjs.com/package/cozyclay"><img alt="npm" src="https://img.shields.io/npm/v/cozyclay"></a>
   <img alt="Node 22.19+" src="https://img.shields.io/badge/node-22.19%2B-brightgreen">
-  <a href="https://github.com/HaD0Yun/CozyClay/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/HaD0Yun/CozyClay?style=flat"></a>
-  <a href="https://discord.gg/Hp9V5wwgjF"><img alt="Discord" src="https://img.shields.io/badge/discord-join-5865F2?logo=discord&logoColor=white"></a>
+  <a href="https://github.com/HaD0Yun/CozyClay"><img alt="Fork of CozyClay" src="https://img.shields.io/badge/fork%20of-CozyClay-8a6d3b"></a>
 </p>
 
 <p align="center">
-  <a href="https://cozyclay.org/#try">브라우저에서 써보기</a> ·
-  <a href="#빠른-시작">빠른 시작</a> ·
-  <a href="INSTALL_FOR_AGENTS.md">AI 에이전트용 안내</a> ·
-  <a href="CHANGELOG.md">변경 내역</a> ·
-  <a href="https://discord.gg/Hp9V5wwgjF">Discord</a>
+  <img src="docs/media/director/hero.gif" alt="BVH 걷기·점프 테이크를 샷 카메라로 보는 화면. 오빗 프리셋이 인물 주위를 돈다" width="900">
 </p>
+<p align="center"><sub>BVH 모캡 테이크(제자리걸음, 점프, 착지)를 샷 카메라로 본 화면. 오빗 시네마틱 프리셋이 80프레임 동안 인물 주위를 돕니다.</sub></p>
 
-<table>
-  <tr>
-    <td width="50%"><video src="https://github.com/user-attachments/assets/00f28c2f-e8e2-43eb-b253-b6c2436e1818" controls muted width="100%"></video></td>
-    <td width="50%"><video src="https://github.com/user-attachments/assets/4c9b1e29-4803-435c-8305-f2c899fb1c2c" controls muted width="100%"></video></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>위: CozyClay에서 짠 그레이박스. 아래: 그것으로 만든 AI 영상.</sub></td>
-    <td align="center"><sub>같은 방식의 파쿠르 점프. 블로킹이 타이밍과 카메라를 그대로 붙잡아 줍니다.</sub></td>
-  </tr>
-</table>
-
-## 왜 필요한가
-
-AI 영상은 한 번 뽑을 때마다 돈이 들고, 한 번 빗나가면 다시 내야 합니다. 텍스트 프롬프트 하나로는 장면 전체를 담을 수 없습니다. 누가 어디에 서는지, 어떻게 움직이는지, 카메라가 어디 있는지, 언제 컷이 바뀌는지를요.
-
-CozyClay에서는 이런 결정을 3D에서 먼저, 싼 값에 내립니다. 그러면 영상 모델은 첫 프레임, 그레이박스 참고 클립, 실제 화면 구성을 설명한 프롬프트로 샷을 받습니다. 추측하지 않고 블로킹을 따라갑니다.
+CozyClay2-Director는 [CozyClay](https://github.com/HaD0Yun/CozyClay)(Doyun, NomaDamas)의 포크입니다. CozyClay 스튜디오를
+그대로 두고, "장면 블로킹이 끝났다"와 "AI 영상 모델이 렌더한다" 사이에 감독에게 필요한 도구를 더했습니다. 바꾸기 싼
+3D에서 샷을 한 번 정하고, 모델이 그 샷을 따라오는 데 필요한 것을 내보냅니다.
 
 ```mermaid
 flowchart LR
-  S["Stage<br/>set + cast"] --> M["Motion<br/>written + built"] --> C["Camera<br/>shots + cuts"] --> E["Export<br/>frame · clip · prompt"] --> V["AI video model"]
+  A["배치<br/>세트 + 인물"] --> B["모션<br/>BVH 모캡 · 에이전트"] --> C["카메라<br/>시네마틱 프리셋 · 렌즈"] --> D["디렉팅<br/>콤마 스텝 · 카메라 프롬프트 · 레시피"] --> E["시댄스 샷 팩<br/>ZIP 하나"] --> F["AI 영상 모델"]
 ```
+
+## 이 포크가 더한 것
+
+| | 기능 | 위치 |
+|---|---|---|
+| 🎞️ | **시댄스 샷 팩(ZIP).** 플레이헤드 아래 샷을 ZIP 하나로 내보냅니다. 같은 프레임의 RGB·뎁스·노멀 mp4, 첫·끝 PNG, 카메라 프롬프트(.txt, .json), 샷 레시피, `camera.json`, 매니페스트와 사용법 README가 들어갑니다. | 파일 › 내보내기 › 시댄스 샷 팩 (zip) |
+| 🗣️ | **시댄스 카메라 프롬프트.** 샷의 실제 카메라 무브, 렌즈, 비율, 길이를 Seedance 2.5 프롬프트로 씁니다. "텍스트만" 모드와, 카메라를 글로 반복하지 않는 "레퍼런스 클립" 모드가 있습니다. 복사, .txt 저장, 모든 샷 한 번에 내보내기를 지원합니다. | 카메라 › 세부 정보 › 카메라 프롬프트, 파일 › 내보내기 › 카메라 프롬프트 (txt) |
+| 🎥 | **시네마틱 카메라 프리셋 7종.** 로우앵글, 하이앵글, 오버더숄더, 돌리 줌, 오빗, 핸드헬드, 다이나믹 액션 패닝. 프리셋은 샷의 카메라 키를 씁니다(실행 취소 한 번). 핸드헬드는 시드로 고정한 흔들림이라 같은 샷은 언제 내보내도 같은 프레임이 나옵니다. | 카메라 › 세부 정보 › 시네마틱 프리셋 |
+| ⏱️ | **1·2·3콤마 스텝.** 1콤마·2콤마·3콤마(초당 24·12·8포즈) 또는 키 포즈 홀드로 미리 보고 내보냅니다. 손 애니메이션 같은 리듬이 나오고, mp4와 샷 팩 내보내기도 이 리듬을 따릅니다. | 타임라인 재생 컨트롤, 프레임 숫자 옆 |
+| 📄 | **샷 레시피(.json).** 샷의 카메라 무브, 렌즈, 프레임, 조명을 파일 하나(`cozyclay.recipe.v1`)로 저장하고, 다른 샷이나 새 샷에 적용합니다. 잘못된 파일은 이유와 함께 거절합니다. | 카메라 › 세부 정보 › 샷 레시피 |
+| 🕺 | **BVH 모캡 가져오기.** `.bvh` 파일을 X Bot / Y Bot 리그에 리타게팅하고, 24 fps로 다시 샘플링하고, 클립 전체를 한 번만 바닥에 맞춥니다(그래서 점프는 점프로 남습니다). 넣기 전에 요약과 발 미끄러짐 수치를 보여 줍니다. Mixamo 이름은 그대로 연결되고, CMU·Rokoko 같은 이름은 휴리스틱으로 연결됩니다. A-포즈 파일도 T-포즈 리그에 맞게 들어가고, cm/m 단위나 바라보는 방향이 달라도 같은 테이크가 됩니다. | 모션 모드 › 인물 선택 › 모캡 가져오기 (.bvh) |
+
+이 밖에 **렌즈·프레임 프리셋**(18 / 35 / 85 mm. 에디터 범위 끝으로 맞추고 실제 적용값을 보여 줌)과 3분할 가이드가 있습니다
+(카메라 › 세부 정보 › 렌즈·프레임).
+
+<table>
+  <tr>
+    <td width="33%"><img src="docs/media/director/export-ko.png" alt="파일 › 내보내기 메뉴의 시댄스 샷 팩"></td>
+    <td width="33%"><img src="docs/media/director/prompt-ko.png" alt="카메라 프롬프트 카드"></td>
+    <td width="33%"><img src="docs/media/director/cinema-ko.png" alt="시네마틱 프리셋 카드"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>파일 › 내보내기의 시댄스 샷 팩</sub></td>
+    <td align="center"><sub>카메라 프롬프트, 텍스트만 모드</sub></td>
+    <td align="center"><sub>시네마틱 프리셋: 오빗 180° 적용</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/media/director/stepping-ko.png" alt="스텝 메뉴: 1·2·3콤마, 키 포즈 홀드"></td>
+    <td><img src="docs/media/director/recipe-ko.png" alt="샷 레시피 카드"></td>
+    <td><img src="docs/media/director/mocap-ko.png" alt="모캡 가져오기 카드와 요약"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>1·2·3콤마 스텝</sub></td>
+    <td align="center"><sub>샷 레시피 저장·불러오기</sub></td>
+    <td align="center"><sub>BVH 모캡 가져오기: 요약, 트림, 바닥 맞추기</sub></td>
+  </tr>
+</table>
+
+<p align="center"><img src="docs/media/director/studio.png" alt="모캡 테이크 56프레임을 샷 카메라로 보는 스튜디오" width="900"></p>
+
+새로 더한 UI는 모두 영어, 한국어, 중국어(간체)를 지원합니다.
 
 ## 빠른 시작
 
+이 포크는 npm에 없습니다. **`npx cozyclay`는 이 포크가 아니라 업스트림 CozyClay를 설치합니다.** 클론해서 실행하세요.
+
 ```bash
-npx cozyclay
+git clone https://github.com/cheapbutsimilar/CozyClay2-Director.git && cd CozyClay2-Director
+npm install
+npm run dev     # http://127.0.0.1:5180/app/
 ```
 
-설치는 이게 전부입니다. Node.js 22.19 이상과 Chromium 계열 브라우저가 필요합니다. GPU, Python, 모델 다운로드는 필요 없습니다. 스튜디오는 `http://127.0.0.1:5180/app/`에서 열립니다.
+Node.js 22.19 이상과 Chromium 계열 브라우저가 필요합니다. GPU, Python, 모델 다운로드는 필요 없습니다.
 
-**업데이트.**
+포크 기능을 5분 안에 둘러보는 순서:
 
-- `npx cozyclay`는 실행할 때마다 최신 릴리스를 가져옵니다.
-- `npm install -g cozyclay`로 설치했다면, 새 릴리스가 나왔을 때 스튜디오 상단 바에 **Update** 칩이 뜹니다. **Update now**가 설치하고, **Restart now**가 같은 터미널에서 새 버전을 다시 시작합니다.
-- Windows에서는 칩이 복사할 명령을 보여 줍니다. 원클릭 업데이트는 의도적으로 꺼 두었습니다.
-- 터미널에서는 `cclay update`가 같은 일을 합니다.
-- 한 번만 확인을 끄려면 `--no-update-check` 또는 `COZYCLAY_NO_UPDATE_CHECK=1`을 씁니다. 계속 끄려면 `cclay update --off`, 다시 켜려면 `cclay update --on`입니다.
+1. **모션** 모드 → *Character 1* 선택 → **모캡 가져오기 (.bvh)** → `test/fixtures/mocap/walk.bvh` 불러오기 → **이 인물에 넣기**.
+2. 타임라인의 카메라 컷 레인에 샷을 추가합니다. **카메라** 모드에서 카메라를 고르고 **시네마틱 프리셋**의 **오빗**을 누릅니다.
+3. 재생 컨트롤에서 **2콤마**를 고르고 Space로 리듬을 봅니다.
+4. 샷의 **카메라 프롬프트**를 읽고, 무브를 다시 쓰려면 **샷 레시피**로 저장합니다.
+5. **파일 › 내보내기 › 시댄스 샷 팩 (zip)**. `rgb/clip.mp4`와 `camera_prompt.txt`를 영상 모델에 넘깁니다.
 
-> **AI 에이전트에게 설치를 맡기시나요?** 이 저장소 링크를 건네세요. 안내는
-> [`INSTALL_FOR_AGENTS.md`](INSTALL_FOR_AGENTS.md)에 있습니다.
+> 터미널과 스튜디오의 업데이트 알림은 npm의 **업스트림** CozyClay 릴리스를 가리킵니다. 포크 설치에서는
+> `--no-update-check`로 시작하거나 `COZYCLAY_NO_UPDATE_CHECK=1`을 설정하세요. 자세한 내용은 [`docs/fork/rebrand.md`](docs/fork/rebrand.md).
 
-## 할 수 있는 일
+## AI로 디렉팅하기
+
+CozyClay의 연결 방식은 그대로 동작합니다. 스튜디오 안의 **에이전트 패널**(`Cmd/Ctrl+B`), **MCP 서버**, `cclay live` 터미널
+브리지입니다. 이 포크의 MCP 서버를 쓰려면 클라이언트가 클론 경로를 가리키게 하세요. 처음 실행할 때 MCP 의존성을 설치합니다.
+
+```json
+{ "mcpServers": { "cozyclay": { "command": "node", "args": ["/path/to/CozyClay2-Director/bin/cozyclay.mjs", "mcp"] } } }
+```
+
+명령 이름(`cozyclay`, `cclay`), MCP 서버 이름, 파일 형식은 바꾸지 않았습니다. 그래서 기존 CozyClay 프로젝트, 설정, 에이전트 안내가
+그대로 동작합니다.
+
+## 바탕이 되는 CozyClay 기능
 
 | | |
 | --- | --- |
-| **Stage** | 프리미티브로 세트를 짜고 점 조명, 스포트 조명, 방향 조명을 놓습니다. 큐브 인형으로 그려지는 리그 캐릭터를 넣거나, 팔다리를 움직일 필요가 없으면 캡슐 대역을 씁니다. 3D 에디터처럼 시점을 날려 다닙니다. |
-| **Move** | Agent 패널에서 동작을 말로 설명합니다. 두 번째 모델인 모션 작성자가 모션 스펙을 쓰고, 결정적 엔진이 모든 프레임을 만들면서 발 미끄러짐, 접촉, 균형, 소품 안으로 들어간 몸을 잽니다. 작성자는 테이크가 들어가기 전에 그 수치와 결과의 컨택트 시트를 읽습니다. 모션은 소품도 움직일 수 있습니다. 달리기와 점프는 캡처한 사람의 움직임을 따르고, 앉기·일어서기·꿇기에서는 두 다리가 따로 움직이며, 장면에 묶고 걸치고 쥐고 놓을 수 있는 줄을 둘 수 있습니다. Agent 패널에서 모델에 로그인해야 합니다. |
-| **Shoot** | 타임라인에 샷을 올리고, 탑뷰에서 달리 레일을 그리고, 렌즈로 들여다봅니다. 레일 카메라를 손으로 돌리고 따라갈 인물을 고릅니다. 각 샷은 목표 영상 모델의 한계를 알고 있습니다. 샷 카메라는 똑바로 아래나 위를 볼 수 있고, 카메라 키마다 움직임의 가감속을 고를 수 있습니다. |
-| **Export** | 키프레임 팩(첫·마지막 프레임, 그레이박스 클립, 카메라, 프롬프트), AI 영상 레퍼런스 zip(모자이크와 블러를 입힌 레퍼런스 영상과 프롬프트), mp4, 깊이·노말 패스, 컨택트 시트, OTIO 컷 리스트. |
-| **Look** | 툰 룩(검은 선과 2단 명암의 평평한 그림)이 뷰포트와 모든 캡처·내보내기에 기본으로 켜져 있습니다. 뷰포트 툴바의 **표시**에서 끕니다. |
-| **Undo anything** | 에이전트가 한 변경을 포함해 모든 편집이 실행 취소 한 단계입니다. |
+| **배치** | 기본 도형으로 세트를 짓고, 조명을 놓고, 리그 인물(큐브 피규어)이나 캡슐 대역을 세우고, 3D 에디터처럼 시점을 움직입니다. |
+| **움직임** | 에이전트 패널에 동작을 말하면, 모션 작성 모델이 스펙을 쓰고 결정적 엔진이 모든 프레임을 만들고 측정합니다. 또는 BVH 모캡을 불러옵니다(위). |
+| **촬영** | 타임라인의 샷, 탑뷰의 돌리 레일, 렌즈로 보기, 이징 카메라 키, 모델별 샷 제한. |
+| **내보내기** | 키프레임 팩, AI 영상 레퍼런스 zip, mp4, 뎁스·노멀 패스, 콘택트 시트, OTIO 컷 리스트, 그리고 이 포크의 시댄스 샷 팩과 카메라 프롬프트. |
+| **무엇이든 실행 취소** | 에이전트의 수정, 프리셋, 레시피를 포함한 모든 편집을 되돌릴 수 있습니다. |
 
-## AI로 연출하기
+전체 소개는 업스트림 README에 있습니다: [HaD0Yun/CozyClay](https://github.com/HaD0Yun/CozyClay#readme).
 
-같은 장면을 세 곳에서, 뷰포트를 보면서 실시간으로 조종할 수 있습니다.
-
-| 방식 | 시작 | 용도 |
-| --- | --- | --- |
-| **Agent panel** | `Cmd/Ctrl+B` | 스튜디오 안 채팅. ChatGPT로 로그인하거나 본인 키(Anthropic, OpenAI, Gemini, MiniMax, OpenRouter, CLIProxyAPI)를 씁니다. |
-| **MCP server** | `npx -y cozyclay mcp` | Claude Desktop, Claude Code, Cursor 등 모든 MCP 클라이언트. |
-| **Terminal** | `cclay live status --wait` | 실행 중인 스튜디오를 조종하는 코딩 에이전트. 입출력은 JSON. |
-
-```json
-{ "mcpServers": { "cozyclay": { "command": "npx", "args": ["-y", "cozyclay", "mcp"] } } }
-```
-
-## 소스에서 실행
+## 개발
 
 ```bash
-git clone https://github.com/HaD0Yun/CozyClay.git && cd CozyClay
-npm install
-npm run dev     # http://127.0.0.1:5180/app/
-npm test
+npm test          # 빌드 후 테스트
+npm run lint      # knip, 250줄 파일 래칫, eslint (기준선: tools/*-baseline.json)
 ```
 
-기여 규칙은 [`AGENTS.md`](AGENTS.md)에 있습니다. 풀 리퀘스트는 `main`으로 여세요.
-
-## 문서
-
 | 문서 | 내용 |
 | --- | --- |
-| [`INSTALL_FOR_AGENTS.md`](INSTALL_FOR_AGENTS.md) | AI 에이전트를 위해 쓴 설치·실행·연결 안내 |
-| [`docs/motion3-agent-guide.md`](docs/motion3-agent-guide.md) | 이전 모션 엔진(MCP, `cclay live`, `COZYCLAY_MOTION_ENGINE=old`)의 모션 스펙, 컴파일, QA |
-| [`docs/agent-cli.md`](docs/agent-cli.md) | `cclay live`, 모델 제공자, 세션 |
-| [`mcp/README.md`](mcp/README.md) | MCP 도구와 라이브 프로토콜 |
-| [`docs/studio-ui-ia.md`](docs/studio-ui-ia.md) | 모든 컨트롤과 그 위치 |
-| [`docs/privacy.md`](docs/privacy.md) | 익명 텔레메트리와 끄는 방법(`cclay telemetry off`) |
-| [`AGENTS.md`](AGENTS.md) | 기여 규칙 |
+| [`ROADMAP_FORK.md`](ROADMAP_FORK.md) | 포크의 기능 축 A1–A8, 마일스톤, 미결정 사항(§6) |
+| [`docs/fork/plan.md`](docs/fork/plan.md) | 축을 PR 단위로 나눈 계획 |
+| [`docs/fork/rebrand.md`](docs/fork/rebrand.md) | CozyClay2-Director 이름으로 바꾼 것과 호환성 때문에 그대로 둔 것 |
+| [`CLAUDE.md`](CLAUDE.md), [`AGENTS.md`](AGENTS.md) | 작업·기여 규칙(업스트림) |
+| [`INSTALL_FOR_AGENTS.md`](INSTALL_FOR_AGENTS.md), [`mcp/README.md`](mcp/README.md), [`docs/agent-cli.md`](docs/agent-cli.md) | 에이전트, MCP, `cclay live` 안내(업스트림) |
 
-## 가이드
+포크 기능의 버그는 [이슈](https://github.com/cheapbutsimilar/CozyClay2-Director/issues)로 알려 주세요.
 
-| 문서 | 내용 |
-| --- | --- |
-| [Greybox to AI video](https://cozyclay.org/greybox-to-video/) | 왜 회색 블록아웃이 영상 모델에 가장 믿을 만한 입력인지, 그리고 블로킹 후 생성하는 흐름 |
-| [Previs software compared](https://cozyclay.org/previs-software/) | 무료·오픈소스·브라우저 기반 프리비즈 도구 비교 |
-| [Seedance 2.5 camera control](https://cozyclay.org/seedance-camera-control/) | 레퍼런스 클립으로 매 테이크 같은 카메라 얻기 |
-| [Camera control for AI video](https://cozyclay.org/ai-camera-control/) | 카메라 프롬프트가 흔들리는 이유와 모델이 실제로 받아들이는 것 |
+## 라이선스와 크레딧
 
-버그를 찾았거나 원하는 기능이 있나요? [이슈를 열어 주세요](https://github.com/HaD0Yun/CozyClay/issues).
-
-## License
-
-AGPL-3.0-or-later. [`LICENSE`](LICENSE), [`LICENSING.md`](LICENSING.md), [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)를 보세요. 만든 사람: [Doyun](https://github.com/HaD0Yun), [NomaDamas](https://github.com/NomaDamas) 소속.
+AGPL-3.0-or-later. [`LICENSE`](LICENSE), [`LICENSING.md`](LICENSING.md),
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)를 보세요. CozyClay는 [NomaDamas](https://github.com/NomaDamas)의
+[Doyun](https://github.com/HaD0Yun)이 만들었습니다. CozyClay2-Director는 그 크레딧과 라이선스 고지를 유지하는 포크입니다.
+수정본을 네트워크로 제공하면 AGPL §13에 따라 그 소스를 제공해야 합니다. 스튜디오의 **Source code (AGPL)** 링크는 이 저장소를 가리킵니다.

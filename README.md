@@ -1,159 +1,147 @@
-<p align="center">
-  <img src="docs/images/cozyclay-logo.png" alt="CozyClay" width="340">
-</p>
+<h1 align="center">CozyClay2-Director</h1>
 
 <p align="center">
   <b>English</b> ·
   <a href="README.ko.md">한국어</a> ·
-  <a href="README.ja.md">日本語</a> ·
-  <a href="README.zh-CN.md">简体中文</a> ·
-  <a href="README.zh-TW.md">繁體中文</a> ·
-  <a href="README.es.md">Español</a> ·
-  <a href="README.fr.md">Français</a> ·
-  <a href="README.de.md">Deutsch</a> ·
-  <a href="README.pt-BR.md">Português (BR)</a> ·
-  <a href="README.ru.md">Русский</a>
+  <a href="README.zh-CN.md">简体中文</a>
 </p>
 
 <p align="center">
-  <b>Make the scene first. Then make it a video.</b><br>
-  <em>Open source previs in a browser tab: block the set, move the cast, cut the camera, hand the shot to an AI video model.</em>
+  <b>Direct the shot before you pay for the video.</b><br>
+  <em>Browser previs for AI video: block the scene, bring in mocap, frame the camera, then hand the model a shot pack it can follow.</em>
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-blue"></a>
-  <a href="https://www.npmjs.com/package/cozyclay"><img alt="npm" src="https://img.shields.io/npm/v/cozyclay"></a>
   <img alt="Node 22.19+" src="https://img.shields.io/badge/node-22.19%2B-brightgreen">
-  <a href="https://github.com/HaD0Yun/CozyClay/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/HaD0Yun/CozyClay?style=flat"></a>
-  <a href="https://discord.gg/Hp9V5wwgjF"><img alt="Discord" src="https://img.shields.io/badge/discord-join-5865F2?logo=discord&logoColor=white"></a>
+  <a href="https://github.com/HaD0Yun/CozyClay"><img alt="Fork of CozyClay" src="https://img.shields.io/badge/fork%20of-CozyClay-8a6d3b"></a>
 </p>
 
 <p align="center">
-  <a href="https://cozyclay.org/#try">Try it in the browser</a> ·
-  <a href="#quick-start">Quick start</a> ·
-  <a href="INSTALL_FOR_AGENTS.md">Guide for AI agents</a> ·
-  <a href="#docs">Docs</a> ·
-  <a href="CHANGELOG.md">Changelog</a> ·
-  <a href="https://discord.gg/Hp9V5wwgjF">Discord</a>
+  <img src="docs/media/director/hero.gif" alt="A BVH walk-and-jump take on a cube figure, seen through the shot camera while the Orbit preset circles it" width="900">
 </p>
+<p align="center"><sub>A BVH mocap take (march, jump, land) seen through the shot camera. The Orbit cinematic preset circles the subject over 80 frames.</sub></p>
 
-<table>
-  <tr>
-    <td width="50%"><video src="https://github.com/user-attachments/assets/00f28c2f-e8e2-43eb-b253-b6c2436e1818" controls muted width="100%"></video></td>
-    <td width="50%"><video src="https://github.com/user-attachments/assets/4c9b1e29-4803-435c-8305-f2c899fb1c2c" controls muted width="100%"></video></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>Top: the greybox blocked in CozyClay. Bottom: the AI video made from it.</sub></td>
-    <td align="center"><sub>Same idea, a parkour jump: the blocking holds the timing and the camera.</sub></td>
-  </tr>
-</table>
-
-## Why
-
-AI video costs money per take, and one miss means paying again. A text prompt cannot hold a
-whole scene: where everyone stands, how they move, where the camera is, when it cuts.
-
-CozyClay lets you make those decisions first, in 3D, where they are cheap to change. Then the video
-model gets the shot as a first frame, a greybox reference clip and a prompt that describes the
-real framing. It follows the blocking instead of guessing.
+CozyClay2-Director is a fork of [CozyClay](https://github.com/HaD0Yun/CozyClay) (Doyun, NomaDamas). It keeps the
+whole CozyClay studio and adds the pieces a director needs between "the scene is blocked" and "the AI video model
+renders it". You decide the shot once, in 3D, where changes are cheap. Then you export what the model needs to
+follow it.
 
 ```mermaid
 flowchart LR
-  S["Stage<br/>set + cast"] --> M["Motion<br/>written + built"] --> C["Camera<br/>shots + cuts"] --> E["Export<br/>frame · clip · prompt"] --> V["AI video model"]
+  A["Stage<br/>set + cast"] --> B["Motion<br/>BVH mocap · agent"] --> C["Camera<br/>cinematic presets · lens"] --> D["Direct<br/>stepping · camera prompt · recipe"] --> E["Seedance shot pack<br/>one ZIP"] --> F["AI video model"]
 ```
+
+## What this fork adds
+
+| | Feature | Where |
+|---|---|---|
+| 🎞️ | **Seedance shot pack (ZIP).** One click exports the shot under the playhead as one ZIP: RGB, depth and normal mp4 on the same frames; first and last PNG; the camera prompt (.txt and .json); the shot recipe; `camera.json`; a manifest and a README that says how to use each file. | File › Export › Seedance shot pack (zip) |
+| 🗣️ | **Seedance camera prompt.** The shot's real camera move, lens, aspect and length, written as a Seedance 2.5 prompt. It has two modes: text only, and "with reference clip", which does not repeat the camera in words. Copy it, save it as .txt, or export every shot at once. | Camera › Details › Camera prompt; File › Export › Camera prompts (txt) |
+| 🎥 | **7 cinematic camera presets.** Low angle, High angle, Over the shoulder, Dolly zoom, Orbit, Handheld, Action whip pan. A preset writes the shot's camera keys (one undo). Handheld adds a seeded drift, so the same shot exports the same frames every time. | Camera › Details › Cinematic presets |
+| ⏱️ | **1s / 2s / 3s stepping.** Preview and export on ones, twos or threes (24, 12 or 8 poses a second), or hold each key pose, for a hand-animated rhythm. The mp4 and shot-pack exports follow it. | Timeline transport, next to the frame counter |
+| 📄 | **Shot recipes (.json).** Save a shot's camera move, lens, frame and lights as one file (`cozyclay.recipe.v1`), then lay it on another shot or a new one. A bad file is refused with the reason. | Camera › Details › Shot recipe |
+| 🕺 | **BVH mocap import.** Load a `.bvh` file. It is retargeted onto the X Bot / Y Bot rig, resampled to 24 fps and snapped to the floor once for the whole clip, so a jump stays a jump. Before you install, the card shows a summary and how much the feet slide. Mixamo names map exactly; CMU, Rokoko and similar names go through a heuristic. A-pose files land on the T-pose rig, and cm or m units and either facing give the same take. | Motion mode › select a character › Mocap import (.bvh) |
+
+It also adds **lens and frame presets** (18 / 35 / 85 mm, clamped to the editor range with the applied value shown) and a
+rule-of-thirds overlay (Camera › Details › Lens & frame).
+
+<table>
+  <tr>
+    <td width="33%"><img src="docs/media/director/export-en.png" alt="File › Export with Seedance shot pack (zip)"></td>
+    <td width="33%"><img src="docs/media/director/prompt-en.png" alt="Camera prompt card"></td>
+    <td width="33%"><img src="docs/media/director/cinema-en.png" alt="Cinematic presets card"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Seedance shot pack in File › Export</sub></td>
+    <td align="center"><sub>Camera prompt, text-only mode</sub></td>
+    <td align="center"><sub>Cinematic presets: Orbit 180° applied</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/media/director/stepping-en.png" alt="Stepping menu: 1s, 2s, 3s, key-pose hold"></td>
+    <td><img src="docs/media/director/recipe-en.png" alt="Shot recipe card"></td>
+    <td><img src="docs/media/director/mocap-en.png" alt="Mocap import card with summary"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>1s / 2s / 3s stepping</sub></td>
+    <td align="center"><sub>Shot recipe save and load</sub></td>
+    <td align="center"><sub>BVH mocap import: summary, trim, floor snap</sub></td>
+  </tr>
+</table>
+
+<p align="center"><img src="docs/media/director/studio.png" alt="The studio looking through the shot camera at frame 56 of the mocap take" width="900"></p>
+
+Every new control is in English, Korean and Simplified Chinese.
 
 ## Quick start
 
+This fork is not on npm. **`npx cozyclay` installs upstream CozyClay, not this fork.** Run it from a clone:
+
 ```bash
-npx cozyclay
+git clone https://github.com/cheapbutsimilar/CozyClay2-Director.git && cd CozyClay2-Director
+npm install
+npm run dev     # http://127.0.0.1:5180/app/
 ```
 
-That is the whole install. You need Node.js 22.19 or newer and a Chromium browser. You do not need
-a GPU, Python or a model download. The studio opens at `http://127.0.0.1:5180/app/`.
+You need Node.js 22.19 or newer and a Chromium browser. You do not need a GPU, Python or a model download.
 
-**Updating.**
+A five-minute path through the fork's features:
 
-- When a release is out, the terminal prints one line and the studio shows an **Update** chip in the top bar (a source clone gets the line only). They name the step that fits how you installed and started CozyClay:
+1. **Motion** mode → select *Character 1* → **Mocap import (.bvh)** → load `test/fixtures/mocap/walk.bvh` → **Install on this character**.
+2. In the timeline's Camera Cuts lane, add a shot. In **Camera** mode select the camera, then pick **Orbit** under **Cinematic presets**.
+3. Set **2s** stepping in the transport, then press Space to watch the rhythm.
+4. Read the shot's **Camera prompt**, and save a **Shot recipe** to reuse the move.
+5. Run **File › Export › Seedance shot pack (zip)**. Give `rgb/clip.mp4` and `camera_prompt.txt` to the video model.
 
-  | Installed with | Step |
-  |---|---|
-  | `npx cozyclay` | Quit it and run `npx cozyclay@latest` |
-  | `npm install -g cozyclay` | **Update now** in the chip, or `npm install -g cozyclay@latest` |
-  | `npm install cozyclay` in a project | `npm update cozyclay` in that project |
-  | the installer or the desktop app | Close CozyClay and open it again |
-  | the store package | Update it in the store |
-  | a source clone | `git pull` |
-  | anything else | Start it again the way you installed it, with `cozyclay@latest` |
-
-- After `npm install -g cozyclay`, **Update now** asks the registry for the newest release and installs it. **Restart now** starts the new version in the same terminal. If CozyClay cannot restart from the studio, the chip says so and names the command.
-- On Windows the chip shows the command to copy instead. One-click update stays off there by design.
-- `cclay update` installs the newest release globally from the terminal.
-- Turn the check off for one launch with `--no-update-check` or `COZYCLAY_NO_UPDATE_CHECK=1`. Turn it off for good with `cclay update --off`, and back on with `cclay update --on`.
-
-> **Asking an AI agent to set it up?** Give it this repository link. Its instructions are in
-> [`INSTALL_FOR_AGENTS.md`](INSTALL_FOR_AGENTS.md).
-
-## What you can do
-
-| | |
-| --- | --- |
-| **Stage** | Build the set from primitives and place point, spot and directional lights. Add rig characters, drawn as cube figures, or capsule stand-ins when nobody needs to move a limb. Fly the view like a 3D editor. |
-| **Move** | Describe the action in the Agent panel. A second model, the motion writer, writes a motion spec, and a deterministic engine makes every frame and measures foot slide, contacts, balance and bodies inside props. The writer reads those numbers and contact sheets of the result before the take goes in. A motion can move props too. Runs and jumps follow captured human motion, sitting down, standing up and kneeling move the two legs apart, and a scene can hold a rope that is tied, draped, held and let go. It needs a model sign-in in the Agent panel. |
-| **Shoot** | Put shots on a timeline, draw dolly rails in the Top-View, look through the lens. Turn a rail camera by hand and pick who it follows. Each shot knows the limits of the video model you target. A shot camera can look straight down or straight up, and each camera key can choose how its move is eased. |
-| **Export** | Keyframe pack (first and last frame, greybox clip, camera, prompt), AI video reference zip (a mosaic-and-blur reference video and a prompt), mp4, depth and normal passes, contact sheet, OTIO cut list. |
-| **Look** | The toon look (flat two-tone shading with black lines) is on by default in the viewport and in every capture and export. Turn it off under **Show** in the viewport toolbar. |
-| **Undo anything** | Every edit, including each change the agent makes, is one undo step. |
+> The update notice in the terminal and the studio refers to **upstream** CozyClay releases on npm. In a fork
+> install, start with `--no-update-check` or set `COZYCLAY_NO_UPDATE_CHECK=1`. See [`docs/fork/rebrand.md`](docs/fork/rebrand.md).
 
 ## Direct it with AI
 
-The same scene can be driven from three places, live, while you watch the viewport.
-
-| Surface | Start | For |
-| --- | --- | --- |
-| **Agent panel** | `Cmd/Ctrl+B` in the studio | Chat with the agent inside the studio. Sign in with ChatGPT or use your own API key: Anthropic, OpenAI, Gemini, MiniMax, OpenRouter or CLIProxyAPI. |
-| **MCP server** | `npx -y cozyclay mcp` | Claude Desktop, Claude Code, Cursor or any MCP client. |
-| **Terminal** | `cclay live status --wait` | Coding agents that drive a running studio, JSON in and out. |
+Everything from CozyClay still works: the in-studio **Agent panel** (`Cmd/Ctrl+B`), the **MCP server** and the
+`cclay live` terminal bridge. To run this fork's MCP server, point your client at the clone. The first run installs
+its MCP dependencies.
 
 ```json
-{ "mcpServers": { "cozyclay": { "command": "npx", "args": ["-y", "cozyclay", "mcp"] } } }
+{ "mcpServers": { "cozyclay": { "command": "node", "args": ["/path/to/CozyClay2-Director/bin/cozyclay.mjs", "mcp"] } } }
 ```
 
-## From source
+The command names (`cozyclay`, `cclay`), the MCP server name and the file formats are unchanged, so CozyClay projects,
+settings and agent instructions keep working.
+
+## What CozyClay gives you underneath
+
+| | |
+| --- | --- |
+| **Stage** | Build the set from primitives, place lights, add rig characters (cube figures) or capsule stand-ins, and fly the view like a 3D editor. |
+| **Move** | Ask the Agent panel for an action: a motion writer model writes the spec and a deterministic engine builds and measures every frame. Or bring in BVH mocap (above). |
+| **Shoot** | Shots on a timeline, dolly rails in the Top-View, look through the lens, eased camera keys, per-model shot limits. |
+| **Export** | Keyframe pack, AI video reference zip, mp4, depth and normal passes, contact sheet, OTIO cut list, and the fork's Seedance shot pack and camera prompts. |
+| **Undo anything** | Every edit, including each agent change and each preset or recipe, is undoable. |
+
+The upstream README has the full tour: [HaD0Yun/CozyClay](https://github.com/HaD0Yun/CozyClay#readme).
+
+## Develop
 
 ```bash
-git clone https://github.com/HaD0Yun/CozyClay.git && cd CozyClay
-npm install
-npm run dev     # http://127.0.0.1:5180/app/
-npm test
+npm test          # build, then the test suite
+npm run lint      # knip, the 250-line file ratchet, eslint (baselines in tools/*-baseline.json)
 ```
 
-Contribution rules are in [`AGENTS.md`](AGENTS.md). Open pull requests against `main`. First-time contributors sign the [CLA](CLA.md) by commenting on their pull request.
-
-## Docs
-
 | Read | For |
 | --- | --- |
-| [`INSTALL_FOR_AGENTS.md`](INSTALL_FOR_AGENTS.md) | Install, run and connect, written for AI agents |
-| [`docs/motion3-agent-guide.md`](docs/motion3-agent-guide.md) | The old motion engine (MCP, `cclay live`, `COZYCLAY_MOTION_ENGINE=old`): motion specs, compile and QA |
-| [`docs/agent-cli.md`](docs/agent-cli.md) | `cclay live`, model providers, sessions |
-| [`mcp/README.md`](mcp/README.md) | MCP tools and the live protocol |
-| [`docs/studio-ui-ia.md`](docs/studio-ui-ia.md) | Every control and where it lives |
-| [`docs/privacy.md`](docs/privacy.md) | Anonymous telemetry and how to turn it off (`cclay telemetry off`) |
-| [`AGENTS.md`](AGENTS.md) | Contribution rules |
+| [`ROADMAP_FORK.md`](ROADMAP_FORK.md) | The fork's feature axes A1–A8, milestones and open decisions (§6) |
+| [`docs/fork/plan.md`](docs/fork/plan.md) | How the axes were cut into PRs |
+| [`docs/fork/rebrand.md`](docs/fork/rebrand.md) | What the CozyClay2-Director name changed, and what stayed for compatibility |
+| [`CLAUDE.md`](CLAUDE.md), [`AGENTS.md`](AGENTS.md) | Working and contribution rules (from upstream) |
+| [`INSTALL_FOR_AGENTS.md`](INSTALL_FOR_AGENTS.md), [`mcp/README.md`](mcp/README.md), [`docs/agent-cli.md`](docs/agent-cli.md) | Upstream guides for agents, MCP and `cclay live` |
 
-## Guides
+Found a bug in a fork feature? [Open an issue](https://github.com/cheapbutsimilar/CozyClay2-Director/issues).
 
-| Read | For |
-| --- | --- |
-| [Greybox to AI video](https://cozyclay.org/greybox-to-video/) | Why a grey blockout is the most reliable input for a video model, and the block-then-generate loop |
-| [Previs software compared](https://cozyclay.org/previs-software/) | Free, open source and browser-based previs tools side by side |
-| [Seedance 2.5 camera control](https://cozyclay.org/seedance-camera-control/) | Getting the same camera on every take with a reference clip |
-| [Camera control for AI video](https://cozyclay.org/ai-camera-control/) | Why camera prompts drift and what the models actually accept |
-
-Found a bug or want a feature? [Open an issue](https://github.com/HaD0Yun/CozyClay/issues).
-
-## License
+## License and credits
 
 AGPL-3.0-or-later. See [`LICENSE`](LICENSE), [`LICENSING.md`](LICENSING.md) and
-[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). Made by [Doyun](https://github.com/HaD0Yun) at
-[NomaDamas](https://github.com/NomaDamas).
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). CozyClay is made by [Doyun](https://github.com/HaD0Yun) at
+[NomaDamas](https://github.com/NomaDamas). CozyClay2-Director is a fork that keeps those credits and licence notices.
+If you serve a modified version over a network, AGPL §13 asks you to offer its source. The studio's **Source code (AGPL)**
+link points to this repository.
