@@ -1,6 +1,7 @@
 import { placementAt } from "./root-path.js";
 import { shotAtFrame } from "./cuts.js";
 import { sampleAt } from "./sample-at.js";
+import { heldFrame } from "./stepping-store.js";
 import { bodyScale } from "./lowvis/studio/figure.js";
 
 /**
@@ -18,7 +19,7 @@ export function characterGizmoView({ selected, characters, activeCharacterId, ac
 		const placement = placementAt(entry, frame, { shotAt: (at) => shotAtFrame(shots, at) });
 		return { position: [placement.x, entry.y ?? 0, placement.z], rot: placement.rot, offset: [0, 0] };
 	}
-	const at = placementAt(entry, frame, { takeRoot: sampleAt({ frameCount: clip.frames, motion: clip }, null, frame).subject });
+	const at = placementAt(entry, frame, { takeRoot: sampleAt({ frameCount: clip.frames, motion: clip }, null, heldFrame(frame, clip)).subject });
 	const body = takeBodyOffset(clip, frame, at.rot ?? 0, bodyScale(entry));
 	const x = at.x + body[0], z = at.z + body[1];
 	return { position: [x, entry.y ?? 0, z], rot: at.rot, offset: [x - entry.x, z - entry.z] };
