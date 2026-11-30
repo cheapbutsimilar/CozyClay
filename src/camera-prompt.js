@@ -33,7 +33,7 @@ const article = (word) => (/^[aeiou]/i.test(word) ? `an ${word}` : `a ${word}`);
  * @param {Array<{ startFrame: number, endFrame: number, move: object }>} [input.segments] classifyMove results in time order
  * @param {{ start: number, end?: number }} input.focalMm  exact focal lengths at the first and last framing
  */
-export function cameraPromptFacts({ shot, fps = 24, aspect = "16:9", opening, closing = opening, segments = [], focalMm }) {
+export function cameraPromptFacts({ shot, fps = 24, aspect = "16:9", opening, closing = opening, segments = [], focalMm, handheld = null }) {
 	const startMm = mm(focalMm?.start);
 	const endMm = mm(focalMm?.end ?? focalMm?.start);
 	const moves = segments
@@ -45,6 +45,7 @@ export function cameraPromptFacts({ shot, fps = 24, aspect = "16:9", opening, cl
 			tempo: segment.move.tempo || null,
 			startS: round1((segment.startFrame - shot.startFrame) / fps),
 			endS: round1((segment.endFrame - shot.startFrame) / fps),
+			...whip(segment, fps),
 		}));
 	return {
 		shot: typeof shot.name === "string" && shot.name.trim() ? shot.name.trim() : "Shot",
@@ -54,7 +55,26 @@ export function cameraPromptFacts({ shot, fps = 24, aspect = "16:9", opening, cl
 		opening: { size: opening.sizeLabel, level: opening.levelLabel, view: opening.viewShort, viewPhrase: opening.viewPhrase },
 		closing: { size: closing.sizeLabel },
 		moves,
+		...(handheld?.rotDeg || handheld?.posM ? { handheld: { rotDeg: handheld.rotDeg ?? 0, posM: handheld.posM ?? 0 } } : {}),
 	};
+}
+
+// A pan that turns faster than this reads as a whip: the head is flung, not panned, and the frame blurs (A2 action pan).
+const WHIP_DEG_PER_S = 150;
+function whip(segment, fps) {
+	const { id, deltas } = segment.move;
+	if (!/^pan-/.test(id) || !deltas) return {};
+	const seconds = (segment.endFrame - segment.startFrame) / fps;
+	if (!(seconds > 0) || Math.abs(deltas.dYawDeg) / seconds < WHIP_DEG_PER_S) return {};
+	const side = id.slice(4);
+	return { whip: true, label: "Whip pan", phrase: `a whip pan to the ${side}, fast enough to motion-blur the frame` };
+}
+
+/** The handheld sentence: how much the operator's hands move the frame, in words and numbers. */
+function handheldSentence(handheld) {
+	if (!handheld) return "";
+	const feel = handheld.rotDeg <= 0.35 ? "a subtle" : handheld.rotDeg <= 0.6 ? "a noticeable" : "a strong";
+	return ` Handheld: ${feel} handheld drift (about ${handheld.rotDeg.toFixed(1)} degrees and ${Math.round(handheld.posM * 100)} cm), no stabiliser.`;
 }
 
 function cameraSentence(facts) {
@@ -88,7 +108,7 @@ export function buildCameraPrompt(facts, mode = "text") {
 	const ends = facts.moves.length && (facts.closing.size !== facts.opening.size || (endMm && endMm !== startMm))
 		? ` Ends on ${article(facts.closing.size)}${endMm ? `, ${endMm}mm` : ""}.`
 		: "";
-	return { text: `${frame} ${opening} ${cameraSentence(facts)}${ends}`, warnings };
+	return { text: `${frame} ${opening} ${cameraSentence(facts)}${ends}${handheldSentence(facts.handheld)}`, warnings };
 }
 
 /** Both prompts and the facts as one record (the .json a person or a pipeline can read back). */

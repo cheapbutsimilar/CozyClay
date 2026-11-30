@@ -10,6 +10,7 @@ import CameraTransformPanel from "./CameraTransformPanel.jsx";
 import { CameraFollowControls, RailAimFeelControls } from "./CameraRailControls.jsx";
 import ShotRecipePanel from "./ShotRecipePanel.jsx";
 import LensFramePanel from "./LensFramePanel.jsx";
+import CinemaPresetsPanel from "./CinemaPresetsPanel.jsx";
 import CameraPromptPanel from "./CameraPromptPanel.jsx";
 
 export default function CameraPanel({ isCameraSelection, shot: sceneShot, moveSequence, cameraKeys, activeShot }) {
@@ -115,6 +116,7 @@ export default function CameraPanel({ isCameraSelection, shot: sceneShot, moveSe
 						</Field>
 					</Foldout>
 <LensFramePanel isCameraSelection={isCameraSelection} />
+<CinemaPresetsPanel isCameraSelection={isCameraSelection} activeShot={activeShot} />
 <CameraPromptPanel isCameraSelection={isCameraSelection} activeShot={activeShot} />
 <ShotRecipePanel isCameraSelection={isCameraSelection} activeShot={activeShot} />
 	</>);
