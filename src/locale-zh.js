@@ -10,8 +10,11 @@ import { ZH_SHELL } from "./locale-zh/shell.js"; import { ZH_CHIPS } from "./loc
 import { ZH_TIMELINE } from "./locale-zh/timeline.js"; import { ZH_TUTORIAL } from "./locale-zh/tutorial.js";
 import { ZH_WORKFLOW } from "./locale-zh/workflow.js";
 import { ZH_WORKSPACE } from "./locale-zh/workspace.js";
+import { ZH_FORK } from "./locale-zh/fork.js";
 
 export const ZH = Object.freeze({
+	// fork strings first, so an upstream entry for the same English always wins
+	...ZH_FORK,
 	...ZH_APP,
 	...ZH_DOMAINS,
 	...ZH_LABELS,
