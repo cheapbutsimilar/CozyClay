@@ -205,7 +205,7 @@ const NODE_FILES = ["test/motion3/verify-motion3-pocket.mjs", "test/motion3/veri
 	"test/verify-speed-envelope.mjs",
 	"test/verify-project-resources.mjs",
 	"test/verify-workflow-resources.mjs",
-	"test/verify-resource-status.mjs", "test/verify-route-sketch.mjs", "test/verify-shot-recipe.mjs", "test/verify-lens-presets.mjs", "test/verify-camera-prompt.mjs", "test/verify-stepping.mjs", "test/verify-camera-presets.mjs",
+	"test/verify-resource-status.mjs", "test/verify-route-sketch.mjs", "test/verify-shot-recipe.mjs", "test/verify-lens-presets.mjs", "test/verify-camera-prompt.mjs", "test/verify-stepping.mjs", "test/verify-camera-presets.mjs", "test/verify-seedance-pack.mjs",
 ];
 
 const BROWSER_FILES = [
