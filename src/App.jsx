@@ -217,7 +217,7 @@ import { exportOffscreenVideo } from "./offscreen-export.js";
 import { characterRowExists, characterRowId, parseRigNodeId } from "./hierarchy-model.js";
 import { timelineContentExtent } from "./timeline-extent.js";
 import {
-	guideGeometry,
+	guideFrame, guideGeometry,
 	readStoredGuideMode,
 	writeStoredGuideMode,
 } from "./shot-guides.js";
@@ -300,8 +300,7 @@ function ShotGuideOverlay({ mode, aspect, className = "" }) {
 	// The viewBox carries the shot aspect and "meet" centers it, so the SVG
 	// letterboxes itself exactly like the framed render underneath — the same
 	// fit rule, computed by the same engine, with no JS measurement.
-	const spanX = 100 * (aspect || 1);
-	const sx = (value) => (value / 100) * spanX;
+	const { spanX, sx } = guideFrame(aspect);
 	return (
 		<div className={"shot-guides " + className} aria-hidden="true" data-guide-mode={mode}>
 			<svg viewBox={`0 0 ${spanX} 100`} preserveAspectRatio="xMidYMid meet">

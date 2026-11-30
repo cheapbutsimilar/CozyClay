@@ -9,6 +9,7 @@ import { bodyScale } from "../lowvis/studio/figure.js";
 import CameraTransformPanel from "./CameraTransformPanel.jsx";
 import { CameraFollowControls, RailAimFeelControls } from "./CameraRailControls.jsx";
 import ShotRecipePanel from "./ShotRecipePanel.jsx";
+import LensFramePanel from "./LensFramePanel.jsx";
 
 export default function CameraPanel({ isCameraSelection, shot: sceneShot, moveSequence, cameraKeys, activeShot }) {
 	const { run } = useBus();
@@ -112,6 +113,7 @@ export default function CameraPanel({ isCameraSelection, shot: sceneShot, moveSe
 							</select>
 						</Field>
 					</Foldout>
+<LensFramePanel isCameraSelection={isCameraSelection} />
 <ShotRecipePanel isCameraSelection={isCameraSelection} activeShot={activeShot} />
 	</>);
 }

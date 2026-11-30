@@ -5,6 +5,7 @@ import {
 	GUIDE_MODES,
 	GUIDE_LABELS,
 	GUIDE_STORAGE_KEY,
+	guideFrame,
 	guideGeometry,
 	nextGuideMode,
 	normalizeGuideMode,
@@ -46,6 +47,22 @@ assert.deepEqual(
 );
 
 assert.deepEqual(guideGeometry("off"), { lines: [], rects: [] });
+
+// --- the normalized frame in an aspect's viewBox (App ShotGuideOverlay) -----
+// The box is spanX x 100; "meet" letterboxes it like the framed render, so a
+// third of the frame must land on a third of spanX for tall and scope frames.
+for (const [label, aspect] of [["9:16", 9 / 16], ["2.39:1", 2.39], ["16:9", 16 / 9]]) {
+	const { spanX, sx } = guideFrame(aspect);
+	assert.ok(Math.abs(spanX / 100 - aspect) < 1e-12, `${label}: the viewBox carries the shot aspect`);
+	const verticals = thirds.lines.filter((l) => l.x1 === l.x2).map((l) => sx(l.x1) / spanX);
+	assert.ok(Math.abs(verticals[0] - 1 / 3) < 1e-12 && Math.abs(verticals[1] - 2 / 3) < 1e-12, `${label}: vertical thirds at 1/3 and 2/3 of the frame width`);
+	const horizontals = thirds.lines.filter((l) => l.y1 === l.y2).map((l) => l.y1 / 100);
+	assert.ok(Math.abs(horizontals[0] - 1 / 3) < 1e-12 && Math.abs(horizontals[1] - 2 / 3) < 1e-12, `${label}: horizontal thirds at 1/3 and 2/3 of the frame height`);
+	assert.equal(sx(0), 0, `${label}: the left edge stays at 0`);
+	assert.ok(Math.abs(sx(100) - spanX) < 1e-12, `${label}: the right edge reaches the box edge`);
+}
+assert.equal(guideFrame(undefined).spanX, 100, "an unknown aspect falls back to square");
+assert.equal(guideFrame(0).spanX, 100, "a zero aspect falls back to square");
 assert.deepEqual(guideGeometry("nonsense"), { lines: [], rects: [] });
 
 // --- persistence ----------------------------------------------------------
