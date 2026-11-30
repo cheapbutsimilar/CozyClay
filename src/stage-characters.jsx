@@ -10,6 +10,7 @@ import { applyPartColours } from "./part-colours.js";
 import { applyHipsOffset, applyPose, primeBindPose } from "./poses.js";
 import { REST_BONES } from "./stage-startup-defaults.js";
 import { buildRigModel } from "./rig-model.js";
+import { heldFrame, useStepMode } from "./stepping-store.js";
 import { playbackFrame, usePlaybackSnapshot } from "./motion/playback-frame-store.js";
 import { placementAt } from "./root-path.js";
 import { shotAtFrame } from "./cuts.js";
@@ -35,9 +36,10 @@ export const PlaybackCharacter = memo(function PlaybackCharacter({
 	...props
 }) {
 	const frame = usePlaybackSnapshot(playbackFrame);
+	useStepMode(); // a new step mode moves the body to its held pose
 	const placement = placementAt(entry, frame, {
 		shotAt: (at) => shotAtFrame(shots, at),
-		takeRoot: clip ? sampleAt({ frameCount: clip.frames, motion: clip }, null, frame).subject : null,
+		takeRoot: clip ? sampleAt({ frameCount: clip.frames, motion: clip }, null, heldFrame(frame, clip)).subject : null,
 	});
 	return (
 		<Character

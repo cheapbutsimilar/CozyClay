@@ -1,4 +1,5 @@
 import { advancePlaybackFrame, registerPlaybackFrameApplier } from "../motion/playback-frame-store.js";
+import { heldFrame } from "../stepping-store.js";
 
 function createPlaybackApplier(appContext, motion, poseOtherCastMembers, ikEvaluate, blendFrames) {
 	return (frame) => {
@@ -9,7 +10,7 @@ function createPlaybackApplier(appContext, motion, poseOtherCastMembers, ikEvalu
 		poseOtherCastMembers(frame);
 		const state = appContext.shared.ikStateRef.current;
 		if (!appContext.shared.posing && state?.chains && (appContext.shared.ikMode || state.keys.size > 0)) {
-			ikEvaluate(state.chains, state, frame, state.fkJoints, motion ? blendFrames : 0);
+			ikEvaluate(state.chains, state, heldFrame(frame, motion), state.fkJoints, motion ? blendFrames : 0);
 		}
 	};
 }

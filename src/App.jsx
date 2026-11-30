@@ -85,7 +85,7 @@ import StageSceneProbe from "./stage-scene-probe.jsx";
 import { createDocumentMirrors } from "./document-mirrors.js";
 import { buildRail, simplifyStroke } from "./camera-follow.js";
 import { useShotCameraTracks, useShotSubjects } from "./use-shot-camera-tracks.js";
-import { subjectsCenter } from "./shot-subjects.js";
+import { subjectsCenter } from "./shot-subjects.js"; import { heldFrame, useStepMode } from "./stepping-store.js";
 import { ObjectCarrier, SetProps } from "./props.jsx";
 import {
 	CUTOUT_KIND,
@@ -344,14 +344,14 @@ const CAMERA_PITCH_LIMIT = Math.PI / 2;
 function poseMemberAtFrame(rig, clip, ikState, frame, blendFrames = 0, pose = null) {
 	if (!rig) return;
 	if (clip) {
-		const sampled = sampleAt({ frameCount: clip.frames, motion: clip }, null, frame);
+		const sampled = sampleAt({ frameCount: clip.frames, motion: clip }, null, heldFrame(frame, clip));
 		applyTakeFrame(rig, clip, sampled.motionFrame);
 	} else if (pose) {
 		applyPose(rig, pose);
 		applyHipsOffset(rig, pose.rootY ?? 0);
 	}
 	if (ikState && ikState.keys.size > 0 && ikState.chains && ikState.rig === rig) {
-		ikEvaluate(ikState.chains, ikState, frame, ikState.fkJoints, clip ? blendFrames : 0);
+		ikEvaluate(ikState.chains, ikState, heldFrame(frame, clip), ikState.fkJoints, clip ? blendFrames : 0);
 	}
 }
 
@@ -553,7 +553,7 @@ export default function App() {
 		writeStoredGridView(globalThis.localStorage, gridView);
 	}, [gridView]);
 	// The toon look (stage-finish-view.jsx): a viewer preference like the grid; viewport, captures and exports follow it.
-	const [toonLook, setToonLook] = useToonLook();
+	const [toonLook, setToonLook] = useToonLook(); const stepMode = useStepMode(); // the held-pose rhythm (fork A5) re-poses the cast
 
 	const [camGlide, setCamGlide] = useState(null);
 	const filmback = useMemo(
@@ -2499,7 +2499,7 @@ export default function App() {
 		const clip = entry.id === activeChar.id ? motion : entry.sessionMotion;
 		const placement = placementAt(entry, tlFrame, {
 			shotAt: frame => shotAtFrame(shots, frame),
-			takeRoot: clip ? sampleAt({ frameCount: clip.frames, motion: clip }, null, tlFrame).subject : null,
+			takeRoot: clip ? sampleAt({ frameCount: clip.frames, motion: clip }, null, heldFrame(tlFrame, clip)).subject : null,
 		});
 		return [{
 			id: entry.id,
@@ -2521,7 +2521,7 @@ export default function App() {
 			pickId,
 			parent: entry.parent ?? null,
 		}];
-	}), [characters, activeChar.id, motion, shots, tlFrame, partColoursEnabled, partColoursMode]);
+	}), [characters, activeChar.id, motion, shots, tlFrame, partColoursEnabled, partColoursMode, stepMode]);
 	// Where the selection gizmo stands: same driving rules as the render,
 	// for the active (selected) cast member only. Gated on the HIERARCHY
 	// selection, not the sticky active layer — the layer stays on the last
@@ -2805,7 +2805,7 @@ export default function App() {
 				: (entry.id === activeChar.id ? ikStateRef.current : ikStatesRef.current.get(entry.id));
 			const placement = placementAt(entry, frame, {
 				shotAt: at => shotAtFrame(context?.shots ?? shots, at),
-				takeRoot: clip ? sampleAt({ frameCount: clip.frames, motion: clip }, null, frame).subject : null,
+				takeRoot: clip ? sampleAt({ frameCount: clip.frames, motion: clip }, null, heldFrame(frame, clip)).subject : null,
 			});
 			poseMemberAtFrame(rigs[entry.id], clip, state, frame, IK_CORRECTION_BLEND_FRAMES, placement.pose ?? null);
 		}
@@ -2874,7 +2874,7 @@ export default function App() {
 				const clip = entry.id === (context?.activeId ?? activeChar.id) ? (context ? context.motion : motion) : entry.sessionMotion;
 				const placement = placementAt(entry, frame, {
 					shotAt: at => shotAtFrame(context?.shots ?? shots, at),
-					takeRoot: clip ? sampleAt({ frameCount: clip.frames, motion: clip }, null, frame).subject : null,
+					takeRoot: clip ? sampleAt({ frameCount: clip.frames, motion: clip }, null, heldFrame(frame, clip)).subject : null,
 				});
 				node.position.set(placement.x, entry.y ?? 0, placement.z);
 				node.rotation.y = proxyYaw(placement.rot, placement.posture);
@@ -3384,7 +3384,7 @@ export default function App() {
 		if (activeCapabilities.rig) poseMemberAtFrame(rigs[activeChar.id], motion, null, tlFrame);
 		poseOtherCastMembers(tlFrame);
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [characters, activeChar.id, motion, rigs, tlFrame, ikTick]);
+	}, [characters, activeChar.id, motion, rigs, tlFrame, ikTick, stepMode]);
 
 	// The shared timeline spans the longest CURRENT content on the production
 	// clock. Recomputing both directions matters: deleting a character or
@@ -3432,9 +3432,9 @@ export default function App() {
 		if (motion) poseMemberAtFrame(activeRig, motion, null, tlFrame);
 		const layer = pendingIkEdit?.characterId === activeChar.id ? pendingIkEdit.candidate : ikStateRef.current;
 		if (ikMode || layer.keys.size > 0) {
-			ikEvaluate(ikChains, layer, tlFrame, ikFkJoints, motion ? IK_CORRECTION_BLEND_FRAMES : 0);
+			ikEvaluate(ikChains, layer, heldFrame(tlFrame, motion), ikFkJoints, motion ? IK_CORRECTION_BLEND_FRAMES : 0);
 		}
-	}, [ikMode, ikChains, activeRig, motion, posing, tlFrame, ikTick, ikFkJoints, pendingIkEdit, activeChar.id]);
+	}, [ikMode, ikChains, activeRig, motion, posing, tlFrame, ikTick, ikFkJoints, pendingIkEdit, activeChar.id, stepMode]);
 
 	// Re-seat the handles on the keyed pose when the FRAME changes with IK
 	// on — scrubbing to frame 39 shows that frame's interpolated pose AND
