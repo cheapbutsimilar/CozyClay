@@ -1,0 +1,73 @@
+// Export > Seedance shot pack (ROADMAP_FORK.md A4): render the shot under the playhead three ways through the existing
+// export pipeline and save one ZIP (seedance-pack.js). Nothing here renders on its own:
+// - the keyframe pack (App buildShotKeyframePack) gives the beauty clip, the first and last frames and camera.json;
+// - exportShotVideo (runShotExport) with passKind "depth" / "normal" gives the passes, frame for frame through the same rig;
+// - the A7 prompt record and the A8 recipe come from the shot as it is.
+// Each render takes the shared export lock and shows its own progress in the status bar; the A5 pose rhythm and the A2
+// handheld drift apply to all three, because they live where every frame is sampled.
+import { ko } from "../locale.js";
+import { saveExport } from "../export-workspace.js";
+import { SHOT_ASPECT_PRESETS } from "../stage-startup-defaults.js";
+import { buildSeedancePack } from "../seedance-pack.js";
+import { captureRecipe } from "../shot-recipe.js";
+import { stepMode } from "../stepping-store.js";
+import { shotCameraPromptRecord } from "./camera-prompt-export.js";
+
+const bytesOf = async (blob) => new Uint8Array(await blob.arrayBuffer());
+const extOf = (mimeType) => (mimeType === "video/webm" ? "webm" : "mp4");
+const named = (entries, suffix) => entries.find((entry) => entry.name.endsWith(suffix)) ?? null;
+
+/**
+ * Build and save the pack of the shot under the playhead.
+ * @param {object} shell  the studio shell snapshot (studio-shell-context.js)
+ * @param {(stage: string) => void} [onStage]  "frames" | "depth" | "normal" | "archive"
+ * @returns {Promise<{ name: string, files: number, manifest: object }|null>} null when there is nothing to pack
+ */
+export async function exportSeedancePack(shell, onStage = () => {}) {
+	const live = shell.appContext.live.state;
+	if (!live.shots?.length) {
+		shell.setToast(ko("Add a shot before exporting a Seedance shot pack", "시댄스 샷 팩을 내보내려면 샷을 추가하세요", "导出 Seedance 镜头包前请先添加镜头"));
+		return null;
+	}
+	const index = live.shotIndexForPack(null), shot = live.shots[index];
+	// the prompt needs a camera to read: refuse before anything renders
+	const promptRecord = shotCameraPromptRecord(shell, shot);
+	if (!promptRecord) {
+		shell.setToast(ko("Key the shot's camera first (the pack's prompt describes it)", "먼저 샷 카메라에 키를 넣으세요 (팩의 프롬프트가 카메라를 설명합니다)", "请先为镜头摄影机设置关键帧（镜头包的提示词会描述它）"));
+		return null;
+	}
+	// exportShotVideo with a shotId renders exactly that shot's frames (domains/shots.js), behind the shared export lock
+	const pass = (passKind) => live.exportShotVideo({ shotId: shot.id, download: false, passKind, ...(passKind === "depth" ? { depthCurve: "log" } : {}) });
+	onStage("frames");
+	const keyframe = await live.buildShotKeyframePack(shot, index);
+	if (!keyframe) return null;
+	onStage("depth");
+	const depth = await pass("depth");
+	onStage("normal");
+	const normal = await pass("normal");
+	if (!depth?.blob || !normal?.blob) return null;
+	onStage("archive");
+	const clip = named(keyframe.entries, "/clip.mp4") ?? named(keyframe.entries, "/clip.webm");
+	const cameraEntry = named(keyframe.entries, "/camera.json");
+	const output = SHOT_ASPECT_PRESETS[shell.shotAspectKey] ?? SHOT_ASPECT_PRESETS["16:9"];
+	const motionOf = (entry) => (entry.id === shell.activeChar?.id ? shell.motion : entry.sessionMotion) ?? null;
+	const recipe = captureRecipe({
+		shot, name: shot.name, guideMode: shell.guideMode, characters: shell.characters, objects: shell.sceneObjects, motionOf,
+		stage: { shotAspect: shell.shotAspectKey, sensorId: shell.shot?.sensorId, keyLight: shell.keyLight, lighting: shell.lighting, cameraPresetId: shell.cameraPresetId },
+	});
+	const pack = buildSeedancePack({
+		shot, index, fps: shell.tlFps || 24, aspect: shell.shotAspectKey ?? "16:9",
+		size: { width: Math.floor(output.width / 2) * 2, height: Math.floor(output.height / 2) * 2 },
+		rgb: {
+			first: named(keyframe.entries, "/first.png").data,
+			last: named(keyframe.entries, "/last.png")?.data ?? null,
+			clip: { data: clip.data, ext: clip.name.endsWith(".webm") ? "webm" : "mp4" },
+		},
+		depth: { data: await bytesOf(depth.blob), ext: extOf(depth.mimeType) },
+		normal: { data: await bytesOf(normal.blob), ext: extOf(normal.mimeType) },
+		camera: cameraEntry ? JSON.parse(typeof cameraEntry.data === "string" ? cameraEntry.data : new TextDecoder().decode(cameraEntry.data)) : {},
+		promptRecord, recipe, stepMode: stepMode(),
+	});
+	await saveExport(new Blob([pack.bytes], { type: "application/zip" }), pack.name);
+	return { name: pack.name, files: pack.entries.length, manifest: pack.manifest };
+}
