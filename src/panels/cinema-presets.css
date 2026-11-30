@@ -1,0 +1,26 @@
+/* Cinematic presets card (CinemaPresetsPanel.jsx, fork A2). The glass shell sizes every Details .btn with a 6-part
+   selector; these sit one part above it ([data-cinema-preset]) instead of using !important. */
+.cinema-preset-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 6px;
+	margin-bottom: 8px;
+}
+.app .v2-details-section.v2-details-section .cinema-preset-grid.cinema-preset-grid .btn[data-cinema-preset] {
+	height: auto;
+	min-height: 30px;
+	padding: 4px 6px;
+	line-height: 1.25;
+	white-space: normal;
+	text-align: center;
+}
+.app .v2-details-section.v2-details-section .cinema-preset-grid.cinema-preset-grid .btn[data-cinema-preset][aria-disabled="true"] {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+.cinema-preset-options {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 2px;
+	margin-bottom: 6px;
+}

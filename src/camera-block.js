@@ -1,5 +1,6 @@
 import { createTiming, timingIsFlat } from "./speed-envelope.js";
 import { cloneRailHead, craneMarkTurn } from "./camera-rail-head.js";
+import { normalizeHandheld } from "./camera-handheld.js";
 
 // Pure Camera Block model. A shot owns one complete camera instruction, like
 // the camera card clipped to a single strip of film.
@@ -133,7 +134,14 @@ export function createCameraBlock(input = {}) {
 		craneHeight,
 		dollyTiming: timingIsFlat(dollyTiming) ? null : dollyTiming,
 		...railShotFields(value, cameraRail),
+		...handheldField(value.handheld),
 	};
+}
+
+/** A seeded handheld drift on the shot camera (camera-handheld.js); absent when there is none, so untouched shots stay byte-stable. */
+export function handheldField(value) {
+	const handheld = normalizeHandheld(value);
+	return handheld ? { handheld } : {};
 }
 
 /** Camera Blocks must never share nested settings across shots. */

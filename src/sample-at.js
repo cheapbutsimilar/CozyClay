@@ -4,6 +4,7 @@
 import { createCameraBlock } from "./camera-block.js";
 import { railCameraOwner, resolveRailSchedule, isRailUsable, RAIL_OWNER_KEYS, RAIL_OWNER_RAIL, RAIL_SCHEDULE_TOO_SHORT } from "./camera-rail-schedule.js";
 import { cameraMoveAt } from "./camera-move.js";
+import { withHandheld } from "./camera-handheld.js";
 import { DEFAULT_SENSOR_FORMAT, SENSOR_FORMATS, fovToFocalMm } from "./shot.js";
 
 const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
@@ -145,6 +146,8 @@ export function sampleAt(scene, shot, frame) {
 		} else {
 			camera = cameraOnTrack(source.cameraTrack, sampledFrame, source);
 		}
+		// a seeded handheld drift rides whatever the camera does, counted from the shot's own first frame (camera-handheld.js)
+		if (camera && block.handheld) camera = withHandheld(camera, block.handheld, sampledFrame - (Number.isFinite(shot.startFrame) ? shot.startFrame : 0));
 	}
 	const motionFrames = source.motion?.frames;
 	const roundedFrame = Math.round(sampledFrame);

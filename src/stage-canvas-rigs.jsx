@@ -162,7 +162,7 @@ export function MoveRig({ playing, following, followFrame, frameRef, fps, keys, 
 			// camera pose stays put and FlyControls regain ownership, so we do not
 			// invent a second cut to an arbitrary "free camera" preset.
 			const shot = following ? shotAtFrame(shots, frame) : { cameraKeys: keys };
-			const sampledShot = shot ? { ...shot, camera: { mode: "keys" } } : null;
+			const sampledShot = shot ? { ...shot, camera: { mode: "keys", ...(shot.camera?.handheld ? { handheld: shot.camera.handheld } : {}) } } : null; // keys only, plus the shot's handheld drift (fork A2)
 			const f = sampleAt(scene, sampledShot, frame).camera;
 			if (!f) return null;
 			cam.position.set(f.pos.x, f.pos.y, f.pos.z);

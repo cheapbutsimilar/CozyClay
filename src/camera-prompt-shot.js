@@ -49,5 +49,6 @@ export function shotCameraPromptFacts({ shotFramingAtFrame, cameraSubjectsAt, fi
 		closing: derive(lastFraming, frames.at(-1)),
 		segments,
 		focalMm: { start: fovToFocalMm(first.fovDeg * DEG, filmback.sensorId, filmback.aspectRatio), end: fovToFocalMm(lastFraming.fovDeg * DEG, filmback.sensorId, filmback.aspectRatio) },
+		handheld: shot.camera?.handheld ?? null,
 	});
 }
