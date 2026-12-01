@@ -83,8 +83,14 @@ export function bvhWorld(bvh, frame = null) {
 		for (const channel of joint.channels) {
 			const value = row ? row[k] : 0;
 			k += 1;
-			if (channel.endsWith("position")) offset["XYZ".indexOf(channel[0])] = row ? value : joint.offset["XYZ".indexOf(channel[0])];
-			else local = qMul(local, qAxisAngle(AXES[channel[0]], value * DEG));
+			if (channel.endsWith("position")) {
+				// A translation channel never drops the rest OFFSET. On the root its values are the joint's place itself
+				// (Mixamo, CMU and Rokoko all write them so, the rest standing at its OFFSET), so they replace it; on any
+				// other joint they are a shift on the OFFSET, so a written zero leaves the joint on its bone vector instead
+				// of collapsing it onto its parent.
+				const axis = "XYZ".indexOf(channel[0]);
+				if (row) offset[axis] = joint.parent < 0 ? value : joint.offset[axis] + value;
+			} else local = qMul(local, qAxisAngle(AXES[channel[0]], value * DEG));
 		}
 		if (joint.parent < 0) {
 			quats[index] = local;

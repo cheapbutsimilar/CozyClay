@@ -5,7 +5,9 @@
 //   60-89 a jump 40 cm forward: the hips rise 30 cm and both feet leave the floor;
 //   90-99 standing still where it landed.
 // names "mixamo" (the default, Mixamo's own joint names) or "cmu" (CMU-style names: LHipJoint, LowerBack, ...);
-// facing +1 (+Z) or -1 (-Z, the whole body turned round). `node tools/mocap/make-walk-bvh.mjs` rewrites the fixture.
+// facing +1 (+Z) or -1 (-Z, the whole body turned round); turn 0, 90, 180 or 270 (the body turned that far about +Y:
+// offsets, the root path and every rotation turn with it, so the clip is the same motion seen from another side).
+// `node tools/mocap/make-walk-bvh.mjs` rewrites the fixture.
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -25,7 +27,22 @@ const BONES = [
 	["LU", "Hips", [9, -5, 0]], ["LL", "LU", [0, -42, 0]], ["LFt", "LL", [0, -40, 0]], ["LT", "LFt", [0, -8, 12], [0, 0, 6]],
 	["RU", "Hips", [-9, -5, 0]], ["RL", "RU", [0, -42, 0]], ["RFt", "RL", [0, -40, 0]], ["RT", "RFt", [0, -8, 12], [0, 0, 6]],
 ];
-const FRAMES = 100, ROOT = ["Xposition", "Yposition", "Zposition", "Zrotation", "Xrotation", "Yrotation"], JOINT = ["Zrotation", "Xrotation", "Yrotation"];
+const FRAMES = 100;
+// a body turned about +Y by a multiple of 90 degrees: a point turns with it, and a rotation about Z or X becomes one about
+// the turned axis (Z -> X -> -Z -> -X), a rotation about Y staying where it is
+const SPIN = {
+	0: ([x, y, z]) => [x, y, z],
+	90: ([x, y, z]) => [z, y, -x],
+	180: ([x, y, z]) => [-x, y, -z],
+	270: ([x, y, z]) => [-z, y, x],
+};
+// [Z, X, Y] degrees in, the turn of each axis out
+const SPUN_ROT = {
+	0: ([a, b, c]) => ({ X: b, Z: a, Y: c }),
+	90: ([a, b, c]) => ({ X: a, Z: -b, Y: c }),
+	180: ([a, b, c]) => ({ X: -b, Z: -a, Y: c }),
+	270: ([a, b, c]) => ({ X: -a, Z: b, Y: c }),
+};
 
 /** Joint rotations (degrees, [z, x, y]) and the root position at frame f, for a body facing +Z. */
 function pose(f) {
@@ -44,15 +61,21 @@ function pose(f) {
 }
 
 /** The clip as BVH text. */
-export function makeWalkBvh({ names = "mixamo", facing = 1 } = {}) {
-	const name = NAMES[names], flip = (v) => (facing < 0 ? [-v[0], v[1], -v[2]] : v), fmt = (v) => v.map((x) => +x.toFixed(4)).join(" ");
+export function makeWalkBvh({ names = "mixamo", facing = 1, turn = 0 } = {}) {
+	const name = NAMES[names], total = ((facing < 0 ? 180 : 0) + turn) % 360;
+	if (!SPIN[total] || !SPIN[turn]) throw new Error(`turn must be 0, 90, 180 or 270, not ${turn}`);
+	const spin = SPIN[total], spinned = SPUN_ROT[total], fmt = (v) => v.map((x) => +x.toFixed(4)).join(" ");
+	// a turned body's channels are read in X, Z, Y order; the unturned fixture keeps its Z, X, Y declaration
+	const axes = turn === 0 ? ["Z", "X", "Y"] : ["X", "Z", "Y"];
+	const jointChannels = axes.map((axis) => `${axis}rotation`), rootChannels = ["Xposition", "Yposition", "Zposition", ...jointChannels];
+	const direction = (triple) => { const turned = spinned(triple); return axes.map((axis) => turned[axis]); };
 	const lines = ["HIERARCHY"];
 	const children = (key) => BONES.filter(([, parent]) => parent === key);
 	const write = ([key, parent, offset, end], depth) => {
 		const pad = "\t".repeat(depth);
-		lines.push(`${pad}${parent ? "JOINT" : "ROOT"} ${name[key]}`, `${pad}{`, `${pad}\tOFFSET ${fmt(flip(offset))}`, `${pad}\tCHANNELS ${parent ? 3 : 6} ${(parent ? JOINT : ROOT).join(" ")}`);
+		lines.push(`${pad}${parent ? "JOINT" : "ROOT"} ${name[key]}`, `${pad}{`, `${pad}\tOFFSET ${fmt(spin(offset))}`, `${pad}\tCHANNELS ${parent ? 3 : 6} ${(parent ? jointChannels : rootChannels).join(" ")}`);
 		for (const child of children(key)) write(child, depth + 1);
-		if (end) lines.push(`${pad}\tEnd Site`, `${pad}\t{`, `${pad}\t\tOFFSET ${fmt(flip(end))}`, `${pad}\t}`);
+		if (end) lines.push(`${pad}\tEnd Site`, `${pad}\t{`, `${pad}\t\tOFFSET ${fmt(spin(end))}`, `${pad}\t}`);
 		lines.push(`${pad}}`);
 	};
 	write(BONES[0], 0);
@@ -63,9 +86,7 @@ export function makeWalkBvh({ names = "mixamo", facing = 1 } = {}) {
 	walk("Hips");
 	for (let f = 0; f < FRAMES; f += 1) {
 		const { rot, root } = pose(f), values = [];
-		// turned round: X and Z flip, so rotations about X and Z flip sign, rotations about Y do not
-		const turn = ([z, x, y]) => (facing < 0 ? [-z, -x, y] : [z, x, y]);
-		for (const key of order) values.push(...(key === "Hips" ? [...flip(root), ...turn(rot.Hips)] : turn(rot[key])));
+		for (const key of order) values.push(...(key === "Hips" ? [...spin(root), ...direction(rot.Hips)] : direction(rot[key])));
 		lines.push(fmt(values));
 	}
 	return `${lines.join("\n")}\n`;

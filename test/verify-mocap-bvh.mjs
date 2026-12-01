@@ -33,6 +33,29 @@ expect("a frame: the standing foot stays where it was", near(at(lift, "RightToeB
 const air = bvhWorld(bvh, 75);
 expect("root position channels move the whole body (the jump)", at(air, "Hips")[1] > 115 && at(air, "Hips")[2] > 15);
 expect("frames clamp to the clip", near(bvhWorld(bvh, 500).positions[0], bvhWorld(bvh, 99).positions[0]));
+// translation channels on a joint below the root: its values shift the joint's OFFSET, so a written zero leaves the joint
+// on its bone vector. The fixture cannot show this, its only root translates and its root values repeat the OFFSET.
+const shin = parseBvh(`HIERARCHY
+ROOT Hips
+{
+	OFFSET 0 95 0
+	CHANNELS 6 Xposition Yposition Zposition Zrotation Xrotation Yrotation
+	JOINT LeftLeg
+	{
+		OFFSET 0 -40 0
+		CHANNELS 6 Xposition Yposition Zposition Zrotation Xrotation Yrotation
+	}
+}
+MOTION
+Frames: 2
+Frame Time: 0.0333333
+0 95 0 0 0 0 0 0 0 0 0 0
+0 95 0 0 0 0 0 5 0 0 0 0
+`);
+const below = (world) => world.positions[1].map((v, i) => +(v - world.positions[0][i]).toFixed(6));
+expect("a child's position channels of zero keep its OFFSET", below(bvhWorld(shin, 0)).join() === "0,-40,0", below(bvhWorld(shin, 0)).join());
+expect("a child's written position moves it by that much from its OFFSET", below(bvhWorld(shin, 1)).join() === "0,-35,0", below(bvhWorld(shin, 1)).join());
+expect("the root's position values are its place itself, not a shift on its OFFSET", near(bvhWorld(shin, 0).positions[0], [0, 95, 0]));
 
 // --- errors name the line
 const error = (source) => { try { parseBvh(source); return null; } catch (e) { return e; } };

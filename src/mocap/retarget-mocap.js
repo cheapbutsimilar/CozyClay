@@ -24,6 +24,8 @@ const ALIGN = { LeftShoulder: "LeftArm", LeftArm: "LeftForeArm", LeftForeArm: "L
 const horizontal = (v) => vNormalize([v[0], 0, v[2]]);
 /** The way a body faces at rest: across its hips (left minus right) crossed with up. */
 const facingOf = (left, right) => { const l = vSub(left, right); return horizontal([-l[2], 0, l[0]]); }; // (left - right) x up
+/** The turn about +Y that takes `from` onto `to` (an angle, radians), the sign from (from x to) . up. */
+const yawBetween = (from, to) => Math.atan2(from[2] * to[0] - from[0] * to[2], from[0] * to[0] + from[2] * to[2]);
 
 /**
  * @param {ReturnType<import("./bvh.js").parseBvh>} bvh
@@ -41,8 +43,9 @@ export function retargetBvh(bvh, rig, { preset = "heuristic", trim = null } = {}
 	// facing: turn the source about +Y so its rest faces the rig's
 	const rigPos = (name) => rig.bones[byName[name]].worldPos.map((v) => v * CM);
 	const srcFacing = facingOf(srcAt("LeftUpLeg"), srcAt("RightUpLeg")), rigFacing = facingOf(rigPos("LeftUpLeg"), rigPos("RightUpLeg"));
-	const yaw = Math.atan2(srcFacing[0] * rigFacing[2] - srcFacing[2] * rigFacing[0], srcFacing[0] * rigFacing[0] + srcFacing[2] * rigFacing[2]);
-	const fix = qAxisAngle([0, 1, 0], yaw), fixInv = qConj(fix);
+	// the source onto the rig, not the other way round: a quarter-turn source (+X facing) must come back -90, and the
+	// 180-degree case alone cannot tell the two signs apart
+	const fix = qAxisAngle([0, 1, 0], yawBetween(srcFacing, rigFacing)), fixInv = qConj(fix);
 	// size: hip height over the lowest rest joint, the file's against the rig's
 	const floor = Math.min(...rest.positions.map((p) => p[1]));
 	const rigFloor = Math.min(...rig.bones.map((bone) => bone.worldPos[1] * CM));

@@ -67,6 +67,9 @@ expect("an unmapped bone keeps the rig's rest turn", [0, 1, 2, 3].every((k) => M
 const same = (a, b) => a.rot.every((v, i) => Math.abs(v - b.rot[i]) < 1e-4) && a.hips.every((v, i) => Math.abs(v - b.hips[i]) < 1e-4);
 expect("CMU names give the same take", same(retargetBvh(cmu, xBot).take, take));
 expect("a file facing -Z gives the same take (turned to the rig's facing)", same(retargetBvh(parseBvh(makeWalkBvh({ facing: -1 })), xBot).take, take));
+// a quarter turn tells the two signs of the facing correction apart: -Z alone is 180 degrees, where both agree
+expect("a quarter-turn source (90 degrees about Y) gives the same take", same(retargetBvh(parseBvh(makeWalkBvh({ turn: 90 })), xBot).take, take));
+expect("a source turned 270 degrees gives the same take", same(retargetBvh(parseBvh(makeWalkBvh({ turn: 270 })), xBot).take, take));
 const metres = parseBvh(makeWalkBvh().replace(/OFFSET ([-\d. ]+)/g, (all, v) => `OFFSET ${v.trim().split(" ").map((x) => +(x / 100).toFixed(6)).join(" ")}`).replace(/\nMOTION[\s\S]*$/, (motion) => motion.replace(/^(-?[\d.]+) (-?[\d.]+) (-?[\d.]+) /gm, (all, x, y, z) => `${x / 100} ${y / 100} ${z / 100} `)));
 expect("a file in metres gives the same take", same(retargetBvh(metres, xBot).take, take));
 expect("the jump moves the rig forward along its own facing (+Z)", take.hips[79 * 3 + 2] > 0.4 && Math.abs(take.hips[79 * 3]) < 1e-6);
