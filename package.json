@@ -15,6 +15,8 @@
     "dev:ui": "vite",
     "build": "vite build && node tools/prune-dist.mjs && node tools/sitemap.mjs && node tools/github-stars.mjs",
     "build:pose-wasm": "cargo build --release --manifest-path native/pose-rs/Cargo.toml --target wasm32-unknown-unknown && cp native/pose-rs/target/wasm32-unknown-unknown/release/pose_rs.wasm src/motion3/compiler/pose-rs.wasm",
+    "build:body-wasm": "cargo build --release --manifest-path native/body-rs/Cargo.toml --target wasm32-unknown-unknown && cp native/body-rs/target/wasm32-unknown-unknown/release/body_rs.wasm src/motion3/body-rs.wasm",
+    "bench:body": "node tools/bench/body-distance.mjs",
     "lint": "node tools/check-knip.mjs && node tools/check-loc.mjs && node tools/check-eslint.mjs",
     "lint:update": "node tools/check-knip.mjs --update && node tools/check-loc.mjs --update && node tools/check-eslint.mjs --update",
     "test": "npm run build && node tools/run-tests.mjs",

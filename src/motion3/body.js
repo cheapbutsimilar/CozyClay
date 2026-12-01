@@ -4,6 +4,7 @@
 // spheres on its bone axis (limbProbes); bodyDistance is the nearest skin of every other bone but
 // the limb's own neighbours (SKIP), so an arm reads the torso, the head, the legs and the other arm.
 import { add, sub, scale, apply, len, dot, clamp } from "./compiler/math.js";
+import { bodyWasmReady, bodyDistanceWasm, bodyDistancesWasm } from "./body-wasm.js";
 
 // The fits are ~0.5 MB of base64 grids, most of the editor's first-load JavaScript were they imported: each
 // is an asset file instead, read the first time a compile needs it. Node reads it from disk; a worker (or the
@@ -114,8 +115,17 @@ function centresAt(body, s) {
  * wrist target's keepOut reads the body before the arms' IK moves them) calls it, so later reads see where the bones are. */
 export const forgetCentres = s => { centres.delete(s); };
 
-/** Signed distance (m) from p to the skin of every bone not in `skip`, with the bone it came from. */
+/** Signed distance (m) from p to the skin of every bone not in `skip`, with the bone it came from: on the WebAssembly
+ * module (body-wasm.js) once it is ready, the JS reference below otherwise (the same doubles either way). */
 export function bodyDistance(body, s, p, skip = null) {
+	return (bodyWasmReady() && bodyDistanceWasm(body, s, centresAt(body, s), p, skip)) || bodyDistanceJs(body, s, p, skip);
+}
+
+/** bodyDistance at each of points pts, in one call to the module when it is ready. */
+const bodyDistances = (body, s, pts, skip) => (bodyWasmReady() && bodyDistancesWasm(body, s, centresAt(body, s), pts, skip)) || pts.map(p => bodyDistanceJs(body, s, p, skip));
+
+/** bodyDistance in JS: the fallback, and the reference the module is held to. */
+export function bodyDistanceJs(body, s, p, skip = null) {
 	let best = FAR, bone = -1;
 	const c = centresAt(body, s), grids = body.grids;
 	// written out (no arrays per grid): the same arithmetic as len(sub(p, c)) and apply(T(R), sub(p, P)), so the same doubles
@@ -131,10 +141,11 @@ export function bodyDistance(body, s, p, skip = null) {
 
 /** Unit direction out of the skin at p (central differences of bodyDistance). */
 export function bodyNormal(body, s, p, skip = null, h = 0.01) {
-	const g = [0, 1, 2].map(k => {
+	const at = bodyDistances(body, s, [0, 1, 2].flatMap(k => {
 		const e = [0, 0, 0]; e[k] = h;
-		return bodyDistance(body, s, add(p, e), skip).d - bodyDistance(body, s, sub(p, e), skip).d;
-	});
+		return [add(p, e), sub(p, e)];
+	}), skip);
+	const g = [0, 1, 2].map(k => at[2 * k].d - at[2 * k + 1].d);
 	const l = len(g);
 	return l > 1e-9 ? scale(g, 1 / l) : null;
 }
@@ -192,20 +203,18 @@ export function wristBody(sk) {
  * a planner trying an elbow), 0 when clear. */
 export function segmentDepth(body, sk, s, b, A, B) {
 	let worst = 0;
-	const root = rootOf(sk.names[b]);
-	for (const [t, r] of body.radii[b] ?? []) {
-		if (t < root) continue;
-		const { d, bone } = bodyDistance(body, s, add(A, scale(sub(B, A), t)), body.skip.get(b));
-		if (bone >= 0) worst = Math.max(worst, r - d);
-	}
+	const root = rootOf(sk.names[b]), stations = (body.radii[b] ?? []).filter(([t]) => !(t < root));
+	const hits = bodyDistances(body, s, stations.map(([t]) => add(A, scale(sub(B, A), t))), body.skip.get(b));
+	stations.forEach(([, r], i) => { if (hits[i].bone >= 0) worst = Math.max(worst, r - hits[i].d); });
 	return worst;
 }
 
 /** How far (m) limb bone b's skin goes into the rest of the body at state s (0 when clear), where, and into which bone. */
 export function limbDepth(body, sk, s, b) {
 	let worst = { depth: 0, p: null, into: -1 };
-	for (const probe of limbProbes(body, sk, s, b)) {
-		const { d, bone } = bodyDistance(body, s, probe.p, body.skip.get(b));
+	const probes = limbProbes(body, sk, s, b), hits = bodyDistances(body, s, probes.map(probe => probe.p), body.skip.get(b));
+	for (const [i, probe] of probes.entries()) {
+		const { d, bone } = hits[i];
 		const depth = probe.r - d;
 		if (bone >= 0 && depth > worst.depth) worst = { depth, p: probe.p, into: bone, r: probe.r };
 	}
