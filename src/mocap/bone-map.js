@@ -1,7 +1,8 @@
 // Map a mocap file's joints onto the Studio rig's core humanoid joints (ROADMAP_FORK.md A1). Pure.
-// Names are normalised first (rig prefixes such as "mixamorig:" or "Bip01", side markers, case and separators), then
-// matched against a synonym table; a spine of any length is spread over Spine / Spine1 / Spine2. Fingers and the other
-// bones a file may carry stay unmapped: they keep the rig's rest pose.
+// Names are normalised first (rig prefixes such as "mixamorig:", "mixamorig1:" or "Bip01", also without the colon
+// three's loaders drop, "mixamorigHips"; side markers, case and separators), then matched against a synonym table; a
+// spine of any length is spread over Spine / Spine1 / Spine2. Fingers and the other bones a file may carry stay
+// unmapped: they keep the rig's rest pose.
 // Presets: "mixamo" (Mixamo's own names, exact) and "heuristic" (CMU, Rokoko, Unity-humanoid and similar names). The AI
 // mocap services (Uthana, Hunyuan Motion, QuickMagic, Plask, DeepMotion) have no preset of their own yet: their real
 // export names need sample files to be confirmed (ROADMAP_FORK.md §6-14), so they go through "heuristic".
@@ -34,14 +35,14 @@ const SIDED = { shoulder: "Shoulder", arm: "Arm", forearm: "ForeArm", hand: "Han
 export function normalizeBoneName(name) {
 	return String(name ?? "")
 		.replace(/^.*[:|]/, "")
-		.replace(/^(mixamorig|bip0?1|cc_base_|j_bip_[clr]_|def[-_]|b_)[_\s.-]?/i, "")
+		.replace(/^(mixamorig\d*|bip0?1|cc_base_|j_bip_[clr]_|def[-_]|b_)[_\s.-]?/i, "")
 		.toLowerCase()
 		.replace(/[^a-z0-9]/g, "");
 }
 
 /** { side: "Left"|"Right"|null, rest: the name without its side marker } of a raw joint name. */
 export function sideOf(name) {
-	const raw = String(name ?? "").replace(/^.*[:|]/, "").replace(/^(mixamorig|bip0?1)[_\s.-]?/i, "");
+	const raw = String(name ?? "").replace(/^.*[:|]/, "").replace(/^(mixamorig\d*|bip0?1)[_\s.-]?/i, "");
 	// one-letter markers are case-sensitive ("LHip", "l_arm", "arm.L"), or "leg" would read as a left "eg"
 	const tests = [[/^left/i, "Left"], [/^right/i, "Right"], [/^[Ll](?=[_.\s-])|^L(?=[A-Z])/, "Left"], [/^[Rr](?=[_.\s-])|^R(?=[A-Z])/, "Right"],
 		[/[_.\s-][Ll]$/, "Left"], [/[_.\s-][Rr]$/, "Right"], [/left$/i, "Left"], [/right$/i, "Right"]];
@@ -66,7 +67,7 @@ export function mapBones(joints, { preset = "heuristic" } = {}) {
 	const map = {};
 	if (preset === "mixamo") {
 		joints.forEach((joint, index) => {
-			const name = String(joint.name).replace(/^mixamorig[:_]?/i, "");
+			const name = String(joint.name).replace(/^.*:/, "").replace(/^mixamorig\d*_?/i, "");
 			if ((CORE_JOINTS.includes(name) || OPTIONAL.includes(name)) && map[name] === undefined) map[name] = index;
 		});
 	} else {

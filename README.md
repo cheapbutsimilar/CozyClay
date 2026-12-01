@@ -41,7 +41,7 @@ flowchart LR
 | 🎥 | **7 cinematic camera presets.** Low angle, High angle, Over the shoulder, Dolly zoom, Orbit, Handheld, Action whip pan. A preset writes the shot's camera keys (one undo). Handheld adds a seeded drift, so the same shot exports the same frames every time. | Camera › Details › Cinematic presets |
 | ⏱️ | **1s / 2s / 3s stepping.** Preview and export on ones, twos or threes (24, 12 or 8 poses a second), or hold each key pose, for a hand-animated rhythm. The mp4 and shot-pack exports follow it. | Timeline transport, next to the frame counter |
 | 📄 | **Shot recipes (.json).** Save a shot's camera move, lens, frame and lights as one file (`cozyclay.recipe.v1`), then lay it on another shot or a new one. A bad file is refused with the reason. | Camera › Details › Shot recipe |
-| 🕺 | **BVH mocap import.** Load a `.bvh` file. It is retargeted onto the X Bot / Y Bot rig, resampled to 24 fps and snapped to the floor once for the whole clip, so a jump stays a jump. Before you install, the card shows a summary and how much the feet slide. Mixamo names map exactly; CMU, Rokoko and similar names go through a heuristic. A-pose files land on the T-pose rig, and cm or m units and either facing give the same take. | Motion mode › select a character › Mocap import (.bvh) |
+| 🕺 | **Mocap import (BVH, FBX, GLB).** Load or drop a `.bvh`, `.fbx` or `.glb` animation (pick the clip when a file has several). It is retargeted onto the X Bot / Y Bot rig, resampled to 24 fps and snapped to the floor once for the whole clip, so a jump stays a jump. Before you install, the card shows a summary and how much the feet slide. Mixamo names map exactly; CMU, Rokoko and similar names go through a heuristic. A-pose files land on the T-pose rig, and cm or m units and either facing give the same take. | Motion mode › select a character › Mocap import (.bvh .fbx .glb) |
 
 It also adds **lens and frame presets** (18 / 35 / 85 mm, clamped to the editor range with the applied value shown) and a
 rule-of-thirds overlay (Camera › Details › Lens & frame).
@@ -87,7 +87,7 @@ You need Node.js 22.19 or newer and a Chromium browser. You do not need a GPU, P
 
 A five-minute path through the fork's features:
 
-1. **Motion** mode → select *Character 1* → **Mocap import (.bvh)** → load `test/fixtures/mocap/walk.bvh` → **Install on this character**.
+1. **Motion** mode → select *Character 1* → **Mocap import (.bvh .fbx .glb)** → load `test/fixtures/mocap/walk.bvh` (or `walk.fbx` / `walk.glb`) → **Install on this character**.
 2. In the timeline's Camera Cuts lane, add a shot. In **Camera** mode select the camera, then pick **Orbit** under **Cinematic presets**.
 3. Set **2s** stepping in the transport, then press Space to watch the rhythm.
 4. Read the shot's **Camera prompt**, and save a **Shot recipe** to reuse the move.

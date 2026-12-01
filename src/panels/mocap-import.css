@@ -5,3 +5,6 @@
 .mocap-summary dd[data-slide-ok="false"] { color: var(--warn, #c77700); }
 .mocap-trim { display: flex; gap: 10px; font-size: 12px; }
 .mocap-trim input { width: 64px; }
+.mocap-import[data-over] { outline: 1px dashed var(--accent, #6aa0ff); outline-offset: 4px; border-radius: 6px; }
+.mocap-clip { display: flex; gap: 8px; align-items: center; font-size: 12px; }
+.mocap-clip select { flex: 1; min-width: 0; }
