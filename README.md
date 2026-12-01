@@ -18,9 +18,9 @@
 </p>
 
 <p align="center">
-  <img src="docs/media/director/hero.gif" alt="A BVH walk-and-jump take on a cube figure, seen through the shot camera while the Orbit preset circles it" width="900">
+  <img src="docs/media/director/hero.gif" alt="A BVH walk take on an X Bot, seen through a 2.39:1 shot camera while the Orbit preset circles the subject, with the Cinematic presets card and the timeline around it" width="1000">
 </p>
-<p align="center"><sub>A BVH mocap take (march, jump, land) seen through the shot camera. The Orbit cinematic preset circles the subject over 80 frames.</sub></p>
+<p align="center"><sub>An 80-frame BVH mocap take on the X Bot, seen through the shot camera. The Orbit preset circles it 180° in a 2.39:1 shot; the take, the three camera keys and the presets that wrote them are all in the frame.</sub></p>
 
 CozyClay2-Director is a fork of [CozyClay](https://github.com/HaD0Yun/CozyClay) (Doyun, NomaDamas). It keeps the
 whole CozyClay studio and adds the pieces a director needs between "the scene is blocked" and "the AI video model
@@ -31,6 +31,21 @@ follow it.
 flowchart LR
   A["Stage<br/>set + cast"] --> B["Motion<br/>BVH mocap · agent"] --> C["Camera<br/>cinematic presets · lens"] --> D["Direct<br/>stepping · camera prompt · recipe"] --> E["Seedance shot pack<br/>one ZIP"] --> F["AI video model"]
 ```
+
+## The shot, in four ways
+
+<p align="center">
+  <img src="docs/media/director/pass-strip.png" alt="One frame of the same shot as an RGB plate, a depth pass, a normal pass and the Seedance 2.5 camera prompt, next to the files the shot pack holds" width="1000">
+</p>
+
+One frame from the shot camera, exported four ways. The beauty pass is the previs itself; the depth and normal
+passes are what a video model reads for geometry; the camera prompt is the move written in words. **File › Export ›
+Seedance shot pack (zip)** renders all of them for the shot under the playhead, in one ZIP, with the first and last
+frames, the shot recipe and a manifest that says what each file is for.
+
+<p align="center">
+  <img src="docs/media/director/export-menu.png" alt="File › Export open on the aspect choices, with Seedance shot pack (zip) in the list" width="900">
+</p>
 
 ## What this fork adds
 
@@ -46,32 +61,40 @@ flowchart LR
 It also adds **lens and frame presets** (18 / 35 / 85 mm, clamped to the editor range with the applied value shown) and a
 rule-of-thirds overlay (Camera › Details › Lens & frame).
 
-<table>
-  <tr>
-    <td width="33%"><img src="docs/media/director/export-en.png" alt="File › Export with Seedance shot pack (zip)"></td>
-    <td width="33%"><img src="docs/media/director/prompt-en.png" alt="Camera prompt card"></td>
-    <td width="33%"><img src="docs/media/director/cinema-en.png" alt="Cinematic presets card"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>Seedance shot pack in File › Export</sub></td>
-    <td align="center"><sub>Camera prompt, text-only mode</sub></td>
-    <td align="center"><sub>Cinematic presets: Orbit 180° applied</sub></td>
-  </tr>
-  <tr>
-    <td><img src="docs/media/director/stepping-en.png" alt="Stepping menu: 1s, 2s, 3s, key-pose hold"></td>
-    <td><img src="docs/media/director/recipe-en.png" alt="Shot recipe card"></td>
-    <td><img src="docs/media/director/mocap-en.png" alt="Mocap import card with summary"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>1s / 2s / 3s stepping</sub></td>
-    <td align="center"><sub>Shot recipe save and load</sub></td>
-    <td align="center"><sub>BVH mocap import: summary, trim, floor snap</sub></td>
-  </tr>
-</table>
+## Cinematic camera presets
 
-<p align="center"><img src="docs/media/director/studio.png" alt="The studio looking through the shot camera at frame 56 of the mocap take" width="900"></p>
+<p align="center">
+  <img src="docs/media/director/camera.gif" alt="Dolly zoom applied to the shot, then Orbit: the shot camera moves in the viewport while the Cinematic presets card shows which preset wrote the keys" width="960">
+</p>
 
-Every new control is in English, Korean and Simplified Chinese.
+A preset is a setup, not a filter: height, side and glass, then the move. Applying one writes plain camera keys you
+can edit, so a preset is a starting point and one undo away from the framing you had. **Dolly zoom** pushes in while
+the lens widens (the subject holds, the space warps); **Orbit** circles the subject at a fixed radius, 90°, 180° or
+360°; **Handheld** is a seeded drift on top of whatever the camera does. The card reports what it applied and how
+many keys it wrote, and the shot's own readout names the move back ("medium shot · front · eye level · 35mm").
+
+Every preset frames the shot's subjects wherever they stand, so it works on a new shot with no camera keys at all.
+
+## Pose rhythm: 1s, 2s, 3s
+
+<p align="center">
+  <img src="docs/media/director/stepping.gif" alt="The same walk take played on 1s, then 2s, then 3s, with the transport's pose rhythm menu open" width="960">
+</p>
+
+Animation on ones, twos or threes, the way hand-drawn action is timed. The transport's rhythm button switches the
+take to 1s (24 poses a second), 2s (12), 3s (8) or a key-pose hold that keeps each key until the next. The camera and
+the 24 fps output stay continuous, so a move glides while the character steps, and every export follows the rhythm.
+
+## Mocap import: BVH, FBX, GLB
+
+<p align="center">
+  <img src="docs/media/director/mocap.gif" alt="Motion mode: walk.bvh read into the Mocap import card with its frame count, mapped bones and foot slide, installed on the X Bot, then played back on the timeline" width="960">
+</p>
+
+Drop a file on the card and it is fitted to this character before you commit: source frame rate, the take at 24 fps,
+how many bones mapped and by what rule (mixamo here, 22 of 22), how far the clip was moved to sit on the floor, and
+the worst foot slide per frame. **Install on this character** makes it the take, the timeline grows to fit it, and
+Undo brings the previous take back.
 
 ## Quick start
 
@@ -121,6 +144,8 @@ settings and agent instructions keep working.
 
 The upstream README has the full tour: [HaD0Yun/CozyClay](https://github.com/HaD0Yun/CozyClay#readme).
 
+Every new control is in English, Korean and Simplified Chinese.
+
 ## Develop
 
 ```bash
@@ -135,6 +160,9 @@ npm run lint      # knip, the 250-line file ratchet, eslint (baselines in tools/
 | [`docs/fork/rebrand.md`](docs/fork/rebrand.md) | What the CozyClay2-Director name changed, and what stayed for compatibility |
 | [`CLAUDE.md`](CLAUDE.md), [`AGENTS.md`](AGENTS.md) | Working and contribution rules (from upstream) |
 | [`INSTALL_FOR_AGENTS.md`](INSTALL_FOR_AGENTS.md), [`mcp/README.md`](mcp/README.md), [`docs/agent-cli.md`](docs/agent-cli.md) | Upstream guides for agents, MCP and `cclay live` |
+
+The images in this README are recorded from the studio itself (headless Chromium, one screenshot per timeline frame);
+the capture notes are in [`docs/media/director/README.md`](docs/media/director/README.md).
 
 Found a bug in a fork feature? [Open an issue](https://github.com/cheapbutsimilar/CozyClay2-Director/issues).
 

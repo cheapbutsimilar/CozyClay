@@ -18,9 +18,9 @@
 </p>
 
 <p align="center">
-  <img src="docs/media/director/hero.gif" alt="BVH 걷기·점프 테이크를 샷 카메라로 보는 화면. 오빗 프리셋이 인물 주위를 돈다" width="900">
+  <img src="docs/media/director/hero.ko.gif" alt="X Bot에 넣은 BVH 걷기 테이크를 2.39:1 샷 카메라로 보는 화면. 오빗 프리셋이 인물 주위를 돌고, 시네마틱 프리셋 카드와 타임라인이 함께 보인다" width="1000">
 </p>
-<p align="center"><sub>BVH 모캡 테이크(제자리걸음, 점프, 착지)를 샷 카메라로 본 화면. 오빗 시네마틱 프리셋이 80프레임 동안 인물 주위를 돕니다.</sub></p>
+<p align="center"><sub>80프레임 BVH 모캡 테이크를 X Bot에 넣고 샷 카메라로 본 화면. 오빗 프리셋이 2.39:1 샷에서 인물 주위를 180° 돌고, 테이크·카메라 키 3개·키를 쓴 프리셋이 한 화면에 있습니다.</sub></p>
 
 CozyClay2-Director는 [CozyClay](https://github.com/HaD0Yun/CozyClay)(Doyun, NomaDamas)의 포크입니다. CozyClay 스튜디오를
 그대로 두고, "장면 블로킹이 끝났다"와 "AI 영상 모델이 렌더한다" 사이에 감독에게 필요한 도구를 더했습니다. 바꾸기 싼
@@ -30,6 +30,20 @@ CozyClay2-Director는 [CozyClay](https://github.com/HaD0Yun/CozyClay)(Doyun, Nom
 flowchart LR
   A["배치<br/>세트 + 인물"] --> B["모션<br/>BVH 모캡 · 에이전트"] --> C["카메라<br/>시네마틱 프리셋 · 렌즈"] --> D["디렉팅<br/>콤마 스텝 · 카메라 프롬프트 · 레시피"] --> E["시댄스 샷 팩<br/>ZIP 하나"] --> F["AI 영상 모델"]
 ```
+
+## 한 샷, 네 가지 출력
+
+<p align="center">
+  <img src="docs/media/director/pass-strip.ko.png" alt="같은 프레임을 RGB, 뎁스, 노멀 패스와 시댄스 2.5 카메라 프롬프트로 나란히 놓고, 샷 팩에 들어가는 파일 목록을 함께 보여 주는 그림" width="1000">
+</p>
+
+샷 카메라로 잡은 같은 프레임을 네 가지로 내보냅니다. 뷰티 패스는 프리비즈 그 자체이고, 뎁스·노멀 패스는 영상 모델이
+형상을 읽는 입력이며, 카메라 프롬프트는 그 무브를 글로 쓴 것입니다. **파일 › 내보내기 › 시댄스 샷 팩 (zip)** 은
+플레이헤드 아래 샷의 네 가지를 ZIP 하나로 묶고, 첫·끝 프레임과 샷 레시피, 각 파일의 쓰임을 적은 매니페스트를 함께 넣습니다.
+
+<p align="center">
+  <img src="docs/media/director/export-menu.ko.png" alt="파일 › 내보내기를 연 화면. 비율 선택과 함께 시댄스 샷 팩 (zip) 항목이 보인다" width="900">
+</p>
 
 ## 이 포크가 더한 것
 
@@ -45,32 +59,40 @@ flowchart LR
 이 밖에 **렌즈·프레임 프리셋**(18 / 35 / 85 mm. 에디터 범위 끝으로 맞추고 실제 적용값을 보여 줌)과 3분할 가이드가 있습니다
 (카메라 › 세부 정보 › 렌즈·프레임).
 
-<table>
-  <tr>
-    <td width="33%"><img src="docs/media/director/export-ko.png" alt="파일 › 내보내기 메뉴의 시댄스 샷 팩"></td>
-    <td width="33%"><img src="docs/media/director/prompt-ko.png" alt="카메라 프롬프트 카드"></td>
-    <td width="33%"><img src="docs/media/director/cinema-ko.png" alt="시네마틱 프리셋 카드"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>파일 › 내보내기의 시댄스 샷 팩</sub></td>
-    <td align="center"><sub>카메라 프롬프트, 텍스트만 모드</sub></td>
-    <td align="center"><sub>시네마틱 프리셋: 오빗 180° 적용</sub></td>
-  </tr>
-  <tr>
-    <td><img src="docs/media/director/stepping-ko.png" alt="스텝 메뉴: 1·2·3콤마, 키 포즈 홀드"></td>
-    <td><img src="docs/media/director/recipe-ko.png" alt="샷 레시피 카드"></td>
-    <td><img src="docs/media/director/mocap-ko.png" alt="모캡 가져오기 카드와 요약"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>1·2·3콤마 스텝</sub></td>
-    <td align="center"><sub>샷 레시피 저장·불러오기</sub></td>
-    <td align="center"><sub>BVH 모캡 가져오기: 요약, 트림, 바닥 맞추기</sub></td>
-  </tr>
-</table>
+## 시네마틱 카메라 프리셋
 
-<p align="center"><img src="docs/media/director/studio.png" alt="모캡 테이크 56프레임을 샷 카메라로 보는 스튜디오" width="900"></p>
+<p align="center">
+  <img src="docs/media/director/camera.ko.gif" alt="샷에 돌리 줌을 적용한 뒤 오빗으로 바꾸는 화면. 뷰포트의 샷 카메라가 움직이고, 시네마틱 프리셋 카드가 어떤 프리셋이 키를 썼는지 보여 준다" width="960">
+</p>
 
-새로 더한 UI는 모두 영어, 한국어, 중국어(간체)를 지원합니다.
+프리셋은 필터가 아니라 "셋업"입니다. 높이와 방향, 유리를 정한 뒤 무브를 얹습니다. 적용하면 그냥 편집할 수 있는 카메라
+키가 되므로, 프리셋은 출발점이고 실행 취소 한 번이면 원래 프레이밍으로 돌아갑니다. **돌리 줌**은 들어가면서 렌즈를
+넓혀 인물 크기는 유지하고 공간을 일그러뜨리고, **오빗**은 고정 반경으로 90°·180°·360° 돌고, **핸드헬드**는 카메라
+움직임 위에 시드 고정 흔들림을 얹습니다. 카드는 무엇을 몇 개의 키로 적용했는지 알려 주고, 샷 자체의 판독값은 그 무브를
+"미디엄 샷 · 정면 · 눈높이 · 35mm"처럼 다시 이름 붙여 줍니다.
+
+모든 프리셋은 샷의 인물이 어디에 서 있든 그 인물에 맞춰 프레이밍하므로, 카메라 키가 하나도 없는 새 샷에도 바로 쓸 수 있습니다.
+
+## 포즈 리듬: 1콤마·2콤마·3콤마
+
+<p align="center">
+  <img src="docs/media/director/stepping.ko.gif" alt="같은 걷기 테이크를 1콤마, 2콤마, 3콤마로 차례로 재생하는 화면. 재생 컨트롤의 포즈 리듬 메뉴가 열려 있다" width="960">
+</p>
+
+손으로 그린 동작을 타이밍하듯 1콤마·2콤마·3콤마로 재생합니다. 재생 컨트롤의 리듬 버튼으로 테이크를 1콤마(초당 24포즈),
+2콤마(12포즈), 3콤마(8포즈), 또는 각 키 포즈를 다음 키까지 유지하는 키 포즈 홀로 바꿉니다. 카메라와 24 fps 출력은
+계속 이어지므로 인물이 스텝으로 끊기는 동안 카메라 무브는 매끄럽게 흐르고, 모든 내보내기가 이 리듬을 따릅니다.
+
+## 모캡 가져오기: BVH, FBX, GLB
+
+<p align="center">
+  <img src="docs/media/director/mocap.ko.gif" alt="모션 모드에서 walk.bvh를 모캡 가져오기 카드로 읽어 프레임 수·연결된 뼈대·발 미끄러짐을 보여 주고, X Bot에 넣은 뒤 타임라인에서 재생하는 화면" width="960">
+</p>
+
+카드에 파일을 놓으면 넣기 전에 이 인물에 맞춰 계산해 보여 줍니다. 원본 프레임 레이트, 24 fps로 바꾼 테이크 길이, 몇 개의
+뼈대가 어떤 규칙으로 연결됐는지(여기서는 mixamo, 22개 전부), 바닥에 맞추느라 얼마나 옮겼는지, 프레임당 최악의 발
+미끄러짐까지입니다. **이 인물에 넣기**를 누르면 테이크가 되고, 타임라인이 그 길이에 맞춰 늘어나며, 실행 취소 한 번이면
+이전 테이크가 돌아옵니다.
 
 ## 빠른 시작
 
@@ -119,6 +141,8 @@ CozyClay의 연결 방식은 그대로 동작합니다. 스튜디오 안의 **�
 
 전체 소개는 업스트림 README에 있습니다: [HaD0Yun/CozyClay](https://github.com/HaD0Yun/CozyClay#readme).
 
+새로 더한 UI는 모두 영어, 한국어, 중국어(간체)를 지원합니다.
+
 ## 개발
 
 ```bash
@@ -132,7 +156,10 @@ npm run lint      # knip, 250줄 파일 래칫, eslint (기준선: tools/*-basel
 | [`docs/fork/plan.md`](docs/fork/plan.md) | 축을 PR 단위로 나눈 계획 |
 | [`docs/fork/rebrand.md`](docs/fork/rebrand.md) | CozyClay2-Director 이름으로 바꾼 것과 호환성 때문에 그대로 둔 것 |
 | [`CLAUDE.md`](CLAUDE.md), [`AGENTS.md`](AGENTS.md) | 작업·기여 규칙(업스트림) |
-| [`INSTALL_FOR_AGENTS.md`](INSTALL_FOR_AGENTS.md), [`mcp/README.md`](mcp/README.md), [`docs/agent-cli.md`](docs/agent-cli.md) | 에이전트, MCP, `cclay live` 안내(업스트림) |
+| [`INSTALL_FOR_AGENTS.md`](INSTALL_FOR_AGENTS.md), `mcp/README.md`, [`docs/agent-cli.md`](docs/agent-cli.md) | 에이전트, MCP, `cclay live` 안내(업스트림) |
+
+이 README의 이미지는 스튜디오에서 직접 캡처했습니다(헤드리스 Chromium, 타임라인 프레임마다 스크린샷). 캡처 방법은
+[`docs/media/director/README.md`](docs/media/director/README.md)에 적어 두었습니다.
 
 포크 기능의 버그는 [이슈](https://github.com/cheapbutsimilar/CozyClay2-Director/issues)로 알려 주세요.
 
