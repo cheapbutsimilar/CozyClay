@@ -164,14 +164,6 @@
     "storyboard",
     "previz"
   ],
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/HaD0Yun/CozyClay.git"
-  },
-  "homepage": "https://cozyclay.org/",
-  "bugs": {
-    "url": "https://github.com/HaD0Yun/CozyClay/issues"
-  },
   "publishConfig": {
     "access": "public"
   }
