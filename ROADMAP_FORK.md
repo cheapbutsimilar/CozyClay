@@ -1,11 +1,12 @@
-# CozyClay 포크 로드맵 — 하이브리드(JS/Three.js + Rust→WASM) 프리비즈 스튜디오
+# CozyClay2-Director 로드맵 (CozyClay 포크) — 하이브리드(JS/Three.js + Rust→WASM) 프리비즈 스튜디오
 
 STATUS: 포크 초기 세팅(2026-11-30). 이 문서가 이 포크의 작업 기준선이며, `CLAUDE.md`(작업 규칙)는 **원본 그대로** 둔다.
 이 문서는 규칙이 아니라 **제품 방향과 기능 스펙**을 담는다. 규칙이 충돌하면 `CLAUDE.md`가 우선한다.
 
 | 항목 | 값 |
 |---|---|
-| 포크 | `github.com/cheapbutsimilar/CozyClay` (fork of `HaD0Yun/CozyClay`) |
+| 포크 | `github.com/cheapbutsimilar/CozyClay2-Director` (fork of `HaD0Yun/CozyClay`). 2026-11-30 저장소 이름을 `CozyClay`에서 바꿨다 |
+| 프로젝트명 | **CozyClay2-Director**. 무엇을 바꿨고 무엇을 그대로 뒀는지는 `docs/fork/rebrand.md` |
 | 기준 커밋 | `42f8f7d` — upstream `main`, v3.3.6 (2026-11-29) |
 | 업스트림 | `HaD0Yun/CozyClay`, `main`, 2,751 commits, ★1.9k·포크 213 |
 | 라이선스 | `AGPL-3.0-or-later`. `LICENSE`, `LICENSING.md`, `THIRD_PARTY_NOTICES.md`, `CLA.md`는 **수정·삭제하지 않는다** |
@@ -77,7 +78,7 @@ STATUS: 포크 초기 세팅(2026-11-30). 이 문서가 이 포크의 작업 기
 - `mcp/server.mjs` + `mcp/tool-handlers.mjs`: 27개 툴, 에디터 없이도 동작하는 인메모리 경로와 라이브 경로.
 - `src/live-control.js`: 라이브 허브 포트 해석(`VITE_COZYCLAY_LIVE_PORT`, 기본 5184).
 - `src/shell/TopBar.jsx`: MCP 상태 칩은 **숨겨져 있다**(#570에서 UI에서 제거, `data-live-workspace` 훅만 유지). 즉 사용자가 보는 연결 UI는 현재 없다.
-- 포크에서 중요: npm 패키지 이름 `cozyclay`는 업스트림 소유다. 우리 포크에서는 `npx cozyclay` 가 **업스트림**을 받는다. 연결 안내는 `npx github:cheapbutsimilar/CozyClay mcp` 또는 로컬 경로를 써야 한다.
+- 포크에서 중요: npm 패키지 이름 `cozyclay`는 업스트림 소유다. 우리 포크에서는 `npx cozyclay` 가 **업스트림**을 받는다. 연결 안내는 `npx github:cheapbutsimilar/CozyClay2-Director mcp` 또는 로컬 경로를 써야 한다.
 
 ### 1.6 WASM
 
@@ -178,9 +179,9 @@ STATUS: 포크 초기 세팅(2026-11-30). 이 문서가 이 포크의 작업 기
 
 | 클라이언트 | 복사할 명령 |
 |---|---|
-| Claude Code | `claude mcp add cozyclay -- npx -y github:cheapbutsimilar/CozyClay mcp` |
+| Claude Code | `claude mcp add cozyclay -- npx -y github:cheapbutsimilar/CozyClay2-Director mcp` |
 | Claude Desktop | `claude_desktop_config.json` 조각 |
-| Codex | `codex mcp add cozyclay -- npx -y github:cheapbutsimilar/CozyClay mcp` |
+| Codex | `codex mcp add cozyclay -- npx -y github:cheapbutsimilar/CozyClay2-Director mcp` |
 | Cursor | `cursor://anysphere.cursor-deeplink/mcp/install?name=cozyclay&config=<base64>` |
 
 - 상태 점검: 라이브 허브 연결 여부, 툴 개수, 서버 버전, 마지막 핸드셰이크 시각을 1회 조회(폴링 금지). 허브에 `GET /health`(JSON)를 추가하고 `src/live-control.js`에 조회 함수를 둔다.

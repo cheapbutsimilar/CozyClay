@@ -425,7 +425,7 @@ export default function MenuBar({ preferences }) {
 				<button type="button" role="menuitem" className="menubar-item" onClick={item(() => { setDialog("shortcuts"); noteShortcutsOpened(); })}>
 					<span className="menubar-item-label">{ko("Keyboard shortcuts", "단축키")}</span></button>
 				<button type="button" role="menuitem" className="menubar-item" onClick={item(() => setDialog("about"))}>
-					<span className="menubar-item-label">{ko("About Cozy Clay", "Cozy Clay 정보")}</span>
+					<span className="menubar-item-label">{ko("About CozyClay2-Director", "CozyClay2-Director 정보", "关于 CozyClay2-Director")}</span>
 				</button>
 			</>
 		),
@@ -523,14 +523,14 @@ function MenuDialog({ kind, onClose }) {
 		<div className="menubar-dialog-backdrop" onPointerDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
 			<div className="menubar-dialog" role="dialog" aria-modal="true" aria-labelledby={titleId} data-dialog={kind}>
 				<header className="menubar-dialog-head">
-					<h2 id={titleId}>{kind === "about" ? <span className="menubar-dialog-brand">Cozy <span>Clay</span></span> : ko("Keyboard shortcuts", "단축키")}</h2>
+					<h2 id={titleId}>{kind === "about" ? <span className="menubar-dialog-brand">CozyClay2 <span>Director</span></span> : ko("Keyboard shortcuts", "단축키")}</h2>
 					<button type="button" ref={closeRef} className="menubar-dialog-close" aria-label={ko("Close", "닫기")} onClick={onClose}>
 						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
 					</button>
 				</header>
 				{kind === "about" ? (
 					<div className="menubar-dialog-body">
-						<p>{ko("Previs studio: stage, pose, camera and motion.", "프리비즈 스튜디오: 배치, 포즈, 카메라, 모션.")}</p>
+						<p>{ko("AI video previs and directing studio: stage, pose, camera and motion. Based on CozyClay by NomaDamas.", "AI 영상 프리비즈·디렉팅 스튜디오: 배치, 포즈, 카메라, 모션. NomaDamas의 CozyClay를 바탕으로 만들었어요.", "AI 视频预演与导演工作室：布景、姿势、摄像机和动作。基于 NomaDamas 的 CozyClay。")}</p>
 						<p className="menubar-dialog-meta">{ko("Version", "버전")} {appVersion()}</p>
 						<SourceOffer />
 					</div>

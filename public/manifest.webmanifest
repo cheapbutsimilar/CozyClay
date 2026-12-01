@@ -1,8 +1,8 @@
 {
 	"id": "/app/",
-	"name": "Cozy Clay",
-	"short_name": "Cozy Clay",
-	"description": "Browser-based 3D staging studio: block a scene, pose characters, and author camera moves.",
+	"name": "CozyClay2 Director",
+	"short_name": "CC2 Director",
+	"description": "Browser-based previs and directing studio for AI video: block a scene, pose characters, frame the camera and export shot packs.",
 	"lang": "en",
 	"start_url": "/app/",
 	"scope": "/app/",
