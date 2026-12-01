@@ -18,9 +18,9 @@
 </p>
 
 <p align="center">
-  <img src="docs/media/director/hero.gif" alt="通过镜头摄像机观看 BVH 走路和跳跃动作，环绕预设绕着人物转" width="900">
+  <img src="docs/media/director/hero.gif" alt="X Bot 上的 BVH 走路动捕，通过 2.39:1 的镜头摄像机观看，「环绕」预设绕人物旋转，画面里有电影感预设卡片和时间轴" width="1000">
 </p>
-<p align="center"><sub>通过镜头摄像机观看 BVH 动捕动作（原地踏步、跳跃、落地）。「环绕」电影感预设在 80 帧内绕人物旋转。</sub></p>
+<p align="center"><sub>把 80 帧的 BVH 动捕放到 X Bot 上，再从镜头摄像机看出去。「环绕」预设在 2.39:1 的镜头里绕人物转 180°，动作、三个摄像机关键帧和写出它们的预设都在同一个画面里。</sub></p>
 
 CozyClay2-Director 是 [CozyClay](https://github.com/HaD0Yun/CozyClay)（Doyun，NomaDamas）的分支。它完整保留 CozyClay
 工作室，并在「场景已经走位」和「AI 视频模型开始渲染」之间加入导演需要的工具。在修改成本很低的 3D 里把镜头定一次，
@@ -31,6 +31,22 @@ flowchart LR
   A["布景<br/>场景 + 角色"] --> B["动作<br/>BVH 动捕 · 智能体"] --> C["摄像机<br/>电影感预设 · 镜头"] --> D["导演<br/>一拍二/三 · 摄像机提示词 · 配方"] --> E["Seedance 镜头包<br/>一个 ZIP"] --> F["AI 视频模型"]
 ```
 
+> 动图和截图画的是英文界面；韩文和简体中文的说明见 [README.ko.md](README.ko.md) 与上方语言切换。
+
+## 一个镜头，四种输出
+
+<p align="center">
+  <img src="docs/media/director/pass-strip.zh.png" alt="同一帧的 RGB 成片、深度通道、法线通道和 Seedance 2.5 摄像机提示词并排展示，旁边是镜头包里的文件清单" width="1000">
+</p>
+
+同一帧从镜头摄像机看出去，导出四种结果。成片通道就是预演本身；深度和法线通道是视频模型理解形体的输入；摄像机提示词
+把这段运镜写成文字。**文件 › 导出 › Seedance 镜头包 (zip)** 把播放头所在镜头的这四种结果装进一个 ZIP，连同首帧和尾帧、
+镜头配方，以及说明每个文件用途的清单文件。
+
+<p align="center">
+  <img src="docs/media/director/export-menu.zh.png" alt="打开的文件 › 导出菜单，画幅比例选项和 Seedance 镜头包 (zip) 条目" width="900">
+</p>
+
 ## 这个分支新增了什么
 
 | | 功能 | 位置 |
@@ -38,39 +54,45 @@ flowchart LR
 | 🎞️ | **Seedance 镜头包（ZIP）。** 把播放头所在的镜头导出成一个 ZIP：同一组帧的 RGB、深度、法线 mp4，首帧和尾帧 PNG，摄像机提示词（.txt 和 .json），镜头配方，`camera.json`，清单文件，以及说明每个文件用法的 README。 | 文件 › 导出 › Seedance 镜头包 (zip) |
 | 🗣️ | **Seedance 摄影机提示词。** 把镜头真实的运镜、焦距、画幅比例和时长写成 Seedance 2.5 提示词。有「仅文字」和「配参考片段」两种模式，后者不会用文字重复描述运镜。可以复制、保存为 .txt，或一次导出所有镜头。 | 摄影机 › 详细信息 › 摄影机提示词；文件 › 导出 › 摄像机提示词 (txt) |
 | 🎥 | **7 种电影摄像机预设。** 低角度、高角度、过肩、滑动变焦、环绕、手持、动作甩镜。预设会写入镜头的摄像机关键帧（撤销一次即可还原）。手持使用固定种子的晃动，同一个镜头每次导出的帧都相同。 | 摄影机 › 详细信息 › 电影感预设 |
-| ⏱️ | **一拍一 / 二 / 三（1·2·3 콤마）。** 以一拍一、一拍二、一拍三（每秒 24、12、8 个姿势）或关键姿势定格来预览和导出，得到手绘动画般的节奏。mp4 和镜头包导出也遵循这个节奏。 | 时间轴播放控制，帧号旁边 |
+| ⏱️ | **一拍一 / 二 / 三。** 以一拍一、一拍二、一拍三（每秒 24、12、8 个姿势）或关键姿势定格来预览和导出，得到手绘动画般的节奏。mp4 和镜头包导出也遵循这个节奏。 | 时间轴播放控制，帧号旁边 |
 | 📄 | **镜头配方（.json）。** 把镜头的运镜、焦距、画幅和灯光保存成一个文件（`cozyclay.recipe.v1`），再应用到其他镜头或新镜头上。无效文件会被拒绝并说明原因。 | 摄影机 › 详细信息 › 镜头配方 |
 | 🕺 | **导入动捕（BVH、FBX、GLB）。** 载入或拖入 `.bvh`、`.fbx` 或 `.glb` 动画（文件有多个片段时选择其一），重定向到 X Bot / Y Bot 骨骼，重采样到 24 fps，并对整段只做一次贴地（跳跃依然是跳跃）。添加前会显示摘要和脚步滑动数值。Mixamo 骨骼名直接对应；CMU、Rokoko 等命名通过启发式规则对应。A 姿势文件也能对上 T 姿势骨骼，单位是 cm 还是 m、朝向如何，都得到同样的动作。 | 动作模式 › 选择角色 › 导入动捕 (.bvh .fbx .glb) |
 
 另外还有**镜头与画幅预设**（18 / 35 / 85 mm，超出编辑器范围时取边界值并显示实际值）和三分法参考线
 （摄影机 › 详细信息 › 镜头与画幅）。
 
-<table>
-  <tr>
-    <td width="33%"><img src="docs/media/director/export-zh.png" alt="文件 › 导出菜单中的 Seedance 镜头包"></td>
-    <td width="33%"><img src="docs/media/director/prompt-zh.png" alt="摄影机提示词卡片"></td>
-    <td width="33%"><img src="docs/media/director/cinema-zh.png" alt="电影感预设卡片"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>文件 › 导出中的 Seedance 镜头包</sub></td>
-    <td align="center"><sub>摄影机提示词，仅文字模式</sub></td>
-    <td align="center"><sub>电影感预设：已应用环绕 180°</sub></td>
-  </tr>
-  <tr>
-    <td><img src="docs/media/director/stepping-zh.png" alt="节奏菜单：一拍一、一拍二、一拍三、关键姿势定格"></td>
-    <td><img src="docs/media/director/recipe-zh.png" alt="镜头配方卡片"></td>
-    <td><img src="docs/media/director/mocap-zh.png" alt="导入动捕卡片和摘要"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>一拍一 / 二 / 三</sub></td>
-    <td align="center"><sub>镜头配方的保存与载入</sub></td>
-    <td align="center"><sub>导入 BVH 动捕：摘要、裁剪、贴地</sub></td>
-  </tr>
-</table>
+## 电影感摄像机预设
 
-<p align="center"><img src="docs/media/director/studio.png" alt="通过镜头摄像机查看动捕动作第 56 帧的工作室" width="900"></p>
+<p align="center">
+  <img src="docs/media/director/camera.gif" alt="先给镜头套用滑动变焦，再换成环绕：视口里的镜头摄像机动起来，电影感预设卡片显示是哪个预设写入了关键帧" width="960">
+</p>
 
-所有新增界面都支持英文、韩文和简体中文。
+预设不是滤镜，而是一套「机位」：先定高度、方向和镜头，再叠上运镜。应用后它就是一串可以继续编辑的摄像机关键帧，
+所以预设只是起点，撤销一次就能回到原来的构图。**滑动变焦**一边推进一边放宽镜头（人物大小保持，空间被压扭）；
+**环绕**以固定半径绕人物转 90°、180° 或 360°；**手持**在任何运镜之上叠加固定种子的晃动。卡片会说明应用了什么、
+写了几个关键帧，镜头自己的读数还会把这套运镜重新命名（「中景 · 正面 · 视平线 · 35mm」）。
+
+每个预设都会按镜头里的角色所在位置重新构图，所以对没有任何摄像机关键帧的新镜头也能直接用。
+
+## 节奏：一拍一、一拍二、一拍三
+
+<p align="center">
+  <img src="docs/media/director/stepping.gif" alt="同一段走路动作依次按一拍一、一拍二、一拍三播放，播放控制的节奏菜单处于打开状态" width="960">
+</p>
+
+像手绘动画那样定节奏。播放控制里的节奏按钮把动作切成一拍一（每秒 24 个姿势）、一拍二（12）、一拍三（8），或者
+关键姿势定格（每个关键姿势保持到下一个）。摄像机和 24 fps 输出保持连续，所以角色一顿一顿的同时运镜仍然顺滑，
+所有导出也都遵循这个节奏。
+
+## 导入动捕：BVH、FBX、GLB
+
+<p align="center">
+  <img src="docs/media/director/mocap.gif" alt="在动作模式下把 walk.bvh 读进导入动捕卡片，显示帧数、对应骨骼和脚步滑动，再添加到 X Bot 并在时间轴上播放" width="960">
+</p>
+
+把文件放到卡片上，它会先按这个角色算给你看：源帧率、换成 24 fps 后的长度、多少个骨骼按什么规则对应（这里是
+mixamo，22 个全部对应）、为了让动作贴上地面移动了多少、以及每帧最严重的脚步滑动。点**添加到此角色**就成为它的动作，
+时间轴跟着变长，撤销一次就换回原来的动作。
 
 ## 快速开始
 
@@ -118,6 +140,8 @@ CozyClay 原有的连接方式都能继续用：工作室内的**智能体面板
 
 完整介绍见上游 README：[HaD0Yun/CozyClay](https://github.com/HaD0Yun/CozyClay#readme)。
 
+所有新增界面都支持英文、韩文和简体中文。
+
 ## 开发
 
 ```bash
@@ -132,6 +156,9 @@ npm run lint      # knip、250 行文件棘轮、eslint（基线在 tools/*-base
 | [`docs/fork/rebrand.md`](docs/fork/rebrand.md) | 改名为 CozyClay2-Director 时改了什么，以及为兼容保留了什么 |
 | [`CLAUDE.md`](CLAUDE.md)、[`AGENTS.md`](AGENTS.md) | 工作与贡献规则（来自上游） |
 | [`INSTALL_FOR_AGENTS.md`](INSTALL_FOR_AGENTS.md)、[`mcp/README.md`](mcp/README.md)、[`docs/agent-cli.md`](docs/agent-cli.md) | 上游的智能体、MCP 和 `cclay live` 指南 |
+
+本 README 里的图片都是直接在工作室里录制的（无头 Chromium，时间轴每一帧截一次图），录制方法见
+[`docs/media/director/README.md`](docs/media/director/README.md)。
 
 分支功能的问题请[提交 issue](https://github.com/cheapbutsimilar/CozyClay2-Director/issues)。
 
