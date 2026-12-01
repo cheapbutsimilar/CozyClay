@@ -1,8 +1,10 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomBytes, randomUUID } from "node:crypto";
+import { createServer } from "node:http";
 import { isDeepStrictEqual } from "node:util";
 import { bucketMs, sanitizeProps } from "../src/analytics.js";
 import { mcpToolCategory, mcpToolName } from "../src/execution-telemetry.js";
+import { healthReply, loopbackOrigin } from "../src/live-health.js";
 
 import { WebSocket, WebSocketServer } from "ws";
 
@@ -85,7 +87,9 @@ const mutationState = (name, description) => {
  * with the editor and the server's existing CozyClay imports.
  */
 export class LiveHub {
-	constructor(server = null, { token = null, owner = null, port = null, heartbeatMs = DEFAULT_HEARTBEAT_MS } = {}) {
+	constructor(server = null, { token = null, owner = null, port = null, heartbeatMs = DEFAULT_HEARTBEAT_MS, toolCount = null, version = null } = {}) {
+		// GET /health (src/live-health.js): what the owner registered, and when an editor last said hello.
+		Object.assign(this, { toolCount, version, startedAt: new Date().toISOString(), lastHandshakeAt: null });
 		this.server = server;
 		this.editors = new Map();
 		this.pending = new Map();
@@ -356,18 +360,9 @@ export class LiveHub {
 
 	accept(socket, request = null) {
 		const origin = request?.headers?.origin;
-		if (typeof origin === "string") {
-			let allowed = false;
-			try {
-				const parsed = new URL(origin);
-				allowed = parsed.protocol === "http:" && (parsed.hostname === "127.0.0.1" || parsed.hostname === "localhost");
-			} catch {
-				allowed = false;
-			}
-			if (!allowed) {
-				socket.close(1008, "Live editor origin must be loopback");
-				return;
-			}
+		if (typeof origin === "string" && !loopbackOrigin(origin)) {
+			socket.close(1008, "Live editor origin must be loopback");
+			return;
 		}
 		const now = Date.now();
 		this.sockets.set(socket, { role: null, connectedAt: now, lastSeenAt: now, awaitingPong: false });
@@ -426,6 +421,7 @@ export class LiveHub {
 				const meta = frame.meta && typeof frame.meta === "object" ? frame.meta : null;
 				this.workspaceMeta.set(workspaceHandle, meta);
 				socket.send(JSON.stringify({ type: "workspace", handle: workspaceHandle, heartbeatMs: this.heartbeatMs }));
+				this.lastHandshakeAt = new Date().toISOString();
 				this.broadcastControllerEvent("editor_connected", { handle: workspaceHandle, workspaceId, meta });
 				this.onWorkspaceConnected?.({ workspaceHandle, workspaceId });
 				return;
@@ -583,22 +579,27 @@ export class LiveHub {
 	}
 }
 
-/** Bind only to loopback. A taken port is an intentional memory-only mode. */
-export async function startLiveHub(port, { token = null, owner = null, heartbeatMs = DEFAULT_HEARTBEAT_MS } = {}) {
-	let server;
+/** Bind only to loopback. A taken port is an intentional memory-only mode. The HTTP server is ours, not
+ * ws's, so a plain GET /health answers JSON (src/live-health.js) while /live still upgrades to the hub. */
+export async function startLiveHub(port, { token = null, owner = null, heartbeatMs = DEFAULT_HEARTBEAT_MS, toolCount = null, version = null } = {}) {
+	const hub = new LiveHub(null, { token, owner, port, heartbeatMs, toolCount, version });
+	const http = createServer((request, response) => {
+		const { port, owner, version, toolCount, heartbeatMs, startedAt, lastHandshakeAt } = hub;
+		const reply = healthReply(request, { port, owner, version, toolCount, editors: hub.editors.size, heartbeatMs, startedAt, lastHandshakeAt });
+		response.writeHead(reply.status, reply.headers).end(reply.body);
+	});
 	try {
-		server = new WebSocketServer({ host: "127.0.0.1", port, path: "/live" });
-		await new Promise((resolve, reject) => {
-			server.once("listening", resolve);
-			server.once("error", reject);
-		});
+		await new Promise((resolve, reject) => http.once("error", reject).listen(port, "127.0.0.1", resolve));
 	} catch (error) {
-		if (server) server.close();
 		if (error?.code === "EADDRINUSE") return null;
 		throw error;
 	}
-	const address = server.address();
-	const hub = new LiveHub(server, { token, owner, port: typeof address === "object" && address ? address.port : port, heartbeatMs });
+	const server = new WebSocketServer({ server: http, path: "/live" });
+	// No host of its own: ws upgrades /live on the HTTP server above, which listens on "127.0.0.1" only.
+	// ws leaves a server it was handed open; closing the hub must still free its port before the callback.
+	const closeSockets = server.close.bind(server);
+	server.close = (callback) => closeSockets((error) => http.close(() => callback?.(error)));
+	Object.assign(hub, { server, port: http.address().port });
 	server.on("connection", (socket, request) => hub.accept(socket, request));
 	server.on("close", () => hub.stopHeartbeat());
 	hub.startHeartbeat();
