@@ -35,4 +35,14 @@ export const ZH_FORK = {
 	"The prompt stays in English for the model. Every shot at once: File › Export › Camera prompts.": "提示词保持英文，供模型使用。一次导出所有镜头：文件 › 导出 › 摄影机提示词。",
 	"Each shot's camera move, lens and frame as an English Seedance 2.5 prompt, with and without its reference clip": "将每个镜头的摄影机运动、镜头和画幅写成 Seedance 2.5 英文提示词（带与不带参考片段两种）",
 	"Camera prompts (txt)": "摄影机提示词 (txt)",
+	// A1 mocap import, .fbx / .glb (panels/MocapImportPanel.jsx); lines with numbers in them carry their own zh there
+	"Mocap import (.bvh .fbx .glb)": "导入动捕 (.bvh .fbx .glb)",
+	"Load or drop a BVH, FBX or GLB animation: it is fitted to this character and replaces the current take. Undo brings it back.": "载入或拖入 BVH、FBX 或 GLB 动画：它会适配到此角色并替换当前动作。撤销可以恢复。",
+	"Load mocap file…": "载入动捕文件…",
+	"Load another file…": "载入其他文件…",
+	"Reading…": "读取中…",
+	"Clip": "片段",
+	"Choose a .bvh, .fbx or .glb file.": "请选择 .bvh、.fbx 或 .glb 文件。",
+	"This file has no skeleton to take motion from.": "此文件没有可读取动作的骨骼。",
+	"This file has a skeleton but no animation.": "此文件只有骨骼，没有动画。",
 };

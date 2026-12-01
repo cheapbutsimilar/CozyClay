@@ -338,6 +338,17 @@ export const steppedFrame = (f, hold) => Math.floor(f / hold) * hold;   // 포�
 17. **하이앵글 높이**(A2): ROADMAP §3 A2는 하이앵글을 3–5 m로 적었지만, `shot.js`는 렌즈 높이가 2.5 m 이상이면 "overhead"(버즈아이)라고 부른다. 그러면 "프리셋 이름 = 무브 판정"이라는 완료 기준이 깨진다. 그래서 프리셋은 2.4 m("high angle")를 쓴다. 정할 것: 3 m 이상의 하이앵글을 별도 "오버헤드" 프리셋으로 둘지.
 18. **A4 샷 팩의 남은 범위**(#10): 1차 팩은 RGB/뎁스/노멀 mp4, 첫/끝 PNG, 카메라 프롬프트(.txt/.json), 샷 레시피, camera.json, manifest, README를 ZIP 하나에 담는다. ROADMAP §3 A4에 있던 **실루엣/마스크 패스**(`PASS_KINDS`에 `silhouette` 추가)와 **ZIP을 풀지 않은 폴더로 저장**(내보내기 폴더가 지정됐을 때 하위 폴더에 파일을 바로 씀)은 다음 PR로 미뤘다. 정할 것: 마스크를 캐릭터만 담을지, 오브젝트까지 담을지. 프레임 PNG 시퀀스(`depth/0001.png …`)가 필요한지(지금은 mp4).
 19. **A1 모캡 임포트의 남은 범위**(#12): 1차는 **BVH 한 형식**만 받는다. Motion 모드 캐릭터 Details의 "모캡 가져오기 (.bvh)" 카드에서 파일을 고르면, `src/mocap/`(파서·본 매핑·리타겟·지면 스냅, 전부 three 비의존)이 X Bot / Y Bot take로 바꾸고 `motion.v4.install`로 설치한다. 트림(원본 프레임 구간)과 지면 스냅 토글이 있다. 보류한 것: FBX/GLB 애니메이션(`fbx-anim.js`, `glb-anim.js`)과 그 픽스처, 서비스별 프리셋(`uthana` 등, §6-14의 실제 샘플이 있어야 검증할 수 있다), 사용자 저장 매핑, `mocap-clip.js` 공통 스키마(지금은 BVH가 바로 take가 된다), 블렌드·루프(`trim-blend.js`), Asset shelf 드래그앤드롭과 클립 타일, 워커 파싱, 발 고정 IK(지금은 미끄러짐을 측정만 한다). 지면 스냅은 클립 전체를 한 번만 올리고 내린다(점프가 점프로 남게 하려고). 풀리는 조건: FBX 샘플과 서비스 샘플이 생기면 다음 PR에서 `MocapClip`을 도입하고, 이 BVH 경로를 그 위로 옮긴다.
+20. **A1 모캡 2차: .fbx / .glb**(#15): §6-19의 "FBX/GLB 애니메이션"을 받았다. 같은 카드("모캡 가져오기 (.bvh .fbx .glb)")에서 파일을 고르거나 끌어놓는다.
+    - **경로**: `src/mocap/anim-file.js`가 three의 `FBXLoader` / `GLTFLoader`를 동적 import로 불러온다. 패널도 이 모듈을 동적 import한다. 클립을 `AnimationMixer`로 24 fps에서 월드 공간으로 샘플한다. 그 결과를 `anim-skeleton.js`(순수)가 **`parseBvh`와 같은 모양**으로 바꾼다. rest는 항등 월드 회전이고, 프레임 값은 rest 이후의 회전이다.
+    - 그래서 `guessPreset`·`retargetBvh`·`groundSnap`·`mocapTake`·`motion.v4.install`은 바뀌지 않는다. 바뀐 곳은 두 군데뿐이다. `mocapTake`가 텍스트 대신 이 모양도 받고, `bone-map.js`가 `mixamorig1:`처럼 숫자가 붙은 접두와 콜론이 빠진 `mixamorigHips`를 읽는다.
+    - **§6-19와 다르게 간 점**: `MocapClip` 공통 스키마 파일은 만들지 않았다. BVH 모양을 중간 표현으로 쓰면 이미 검증된 리타겟을 그대로 쓸 수 있다. 픽스처 테스트에서 FBX·GLB 테이크는 같은 걷기를 담은 BVH 테이크와 골반 0.0004 cm, 뼈 0.04° 안에서 같다. 스키마 파일은 블렌드·트림이 여러 형식의 클립을 섞어야 할 때 둔다.
+    - **기본값은 BVH와 같다**:
+      - 단위(cm/m)와 정면(±Z)은 `retargetBvh`의 엉덩이 높이 비율과 정면 맞춤이 처리한다.
+      - Z-up FBX는 FBXLoader가 장면을 돌려 주고, 월드 공간 샘플이 그것을 포함한다.
+      - 루트 모션은 첫 프레임 기준으로 유지한다.
+      - rest는 클립을 재생하기 전 노드 자세(FBX Lcl+PreRotation, glTF TRS)다.
+      - 클립이 여럿이면 카드에서 고른다.
+    - **보류**: §6-14 서비스 프리셋(서비스 FBX/GLB도 `heuristic`으로 간다), 비루트 관절의 스케일 애니메이션(무시한다), 워커 파싱, 블렌드·루프, 발 IK.
 
 ---
 
