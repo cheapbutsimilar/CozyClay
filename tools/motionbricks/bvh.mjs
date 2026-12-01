@@ -18,24 +18,9 @@ export async function cached(url, name) {
 	return readFileSync(file, "utf8");
 }
 
-/** BVH -> { joints: [{ name, parent, offset, channels }], frames: number[][], dt }. */
-export function parseBvh(text) {
-	const lines = text.split(/\r?\n/), joints = [], stack = [];
-	let i = 0;
-	for (; i < lines.length; i++) {
-		const l = lines[i].trim();
-		if (l.startsWith("MOTION")) break;
-		let m;
-		if ((m = /^(ROOT|JOINT)\s+(\S+)/.exec(l))) { joints.push({ name: m[2], parent: stack.at(-1) ?? -1, offset: [0, 0, 0], channels: [] }); stack.push(joints.length - 1); }
-		else if (l.startsWith("End Site")) stack.push(-2);
-		else if (l === "}") stack.pop();
-		else if ((m = /^OFFSET\s+(.+)/.exec(l)) && stack.at(-1) >= 0) joints[stack.at(-1)].offset = m[1].split(/\s+/).map(Number);
-		else if ((m = /^CHANNELS\s+\d+\s+(.+)/.exec(l))) joints[stack.at(-1)].channels = m[1].split(/\s+/);
-	}
-	const n = Number(/Frames:\s*(\d+)/.exec(lines[i + 1])[1]), dt = Number(/Frame Time:\s*([\d.]+)/.exec(lines[i + 2])[1]);
-	const frames = lines.slice(i + 3, i + 3 + n).map(l => l.trim().split(/\s+/).map(Number));
-	return { joints, frames, dt };
-}
+/** BVH -> { joints, frames, dt }: the app's parser (src/mocap/bvh.js), re-exported for the MotionBricks experiments. */
+import { parseBvh } from "../../src/mocap/bvh.js";
+export { parseBvh };
 
 const rot = (axis, a) => { const c = Math.cos(a), s = Math.sin(a); return axis === "X" ? [[1, 0, 0], [0, c, -s], [0, s, c]] : axis === "Y" ? [[c, 0, s], [0, 1, 0], [-s, 0, c]] : [[c, -s, 0], [s, c, 0], [0, 0, 1]]; };
 
