@@ -6,7 +6,7 @@
 	"bin/agent/video-adapters.mjs": 333,
 	"bin/cozyclay.mjs": 312,
 	"bin/live/cli.mjs": 415,
-	"mcp/live-hub.mjs": 529,
+	"mcp/live-hub.mjs": 527,
 	"mcp/tool-handlers.mjs": 1697,
 	"mcp/verify-live-batch.mjs": 485,
 	"mcp/verify-live-capture.mjs": 268,

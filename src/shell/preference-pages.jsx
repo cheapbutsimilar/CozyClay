@@ -2,6 +2,7 @@ import { loadAutoColor, saveAutoColor } from "../auto-color.js";
 import { readStoredGridView, writeStoredGridView } from "../grid-view.js";
 import { ko } from "../locale.js";
 import ExportFolderPreference from "./ExportFolderPreference.jsx";
+import ConnectPanel from "../panels/ConnectPanel.jsx";
 import {
 	LanguageControls,
 	PreferenceRow,
@@ -61,6 +62,8 @@ export function preferenceSection(section, props) {
 					<ReadonlyHotkeys />
 				</PreferenceSection>
 			);
+		case "MCP":
+			return <ConnectPanel />;
 		default:
 			return null;
 	}

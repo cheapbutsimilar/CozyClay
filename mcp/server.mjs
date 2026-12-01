@@ -70,9 +70,11 @@ const projectRootPromise = realpath(configuredProjectRoot).then((root) => {
 /** Tool registrations are counted as they happen so the HTTP status page can
  * report the real number without reaching into SDK internals. */
 let registeredTools = 0;
+/** Reported by initialize and by the live hub's GET /health. */
+const SERVER_VERSION = "0.1.0";
 
 const server = new McpServer(
-	{ name: "cozyclay-mcp", version: "0.1.0" },
+	{ name: "cozyclay-mcp", version: SERVER_VERSION },
 	{
 		// GHSA-46jr-4wx8-v453 / CVE-2026-111768: the SDK's element cap is off by
 		// default, so the version bump alone leaves tool-argument validation
@@ -176,7 +178,8 @@ const configureLiveHub = (hub, token) => {
 // loopback that survives across client restarts and can be curled.
 if (httpFlag === -1) {
 	const liveToken = randomBytes(32).toString("hex");
-	const hub = await startLiveHub(livePort, { token: liveToken, owner: "mcp" });
+	// The --http front spawns this same branch per session, so its children report the same count.
+	const hub = await startLiveHub(livePort, { token: liveToken, owner: "mcp", toolCount: TOOL_COUNT, version: SERVER_VERSION });
 	setLivePortInfo(livePort, hub === null);
 	setLiveHub(hub);
 	configureLiveHub(hub, liveToken);

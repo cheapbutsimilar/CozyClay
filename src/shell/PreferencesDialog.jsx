@@ -12,6 +12,7 @@ const NAV_GROUPS = [
 			{ id: "Viewport", label: ko("Viewport", "뷰포트") },
 			{ id: "Export", label: ko("Export", "내보내기") },
 			{ id: "Hotkeys", label: ko("Hotkeys", "단축키") },
+			{ id: "MCP", label: ko("MCP connection", "MCP 연결", "MCP 连接") },
 		],
 	},
 ];

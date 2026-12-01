@@ -1,0 +1,85 @@
+/* MCP connection page (ConnectPanel.jsx, fork A3), inside Preferences. Buttons reuse the dialog's
+   .v2-preferences__language pills; this file only lays out the status, tabs and the copyable snippet. */
+.v2-preferences .connect-panel {
+	display: flex;
+	flex-direction: column;
+	gap: var(--sp-2, 12px);
+	max-width: 560px;
+	color: var(--text-row, #c9c9ce);
+	font-size: var(--prefs-ui-size, 12px);
+	line-height: 1.5;
+}
+.v2-preferences .connect-panel p {
+	margin: 0;
+}
+.v2-preferences .connect-panel__status {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 4px;
+	padding: var(--sp-2, 12px);
+	border-radius: var(--r-1, 4px);
+	background: var(--field-deep, #0c0c0d);
+}
+.v2-preferences .connect-panel__sentence {
+	color: var(--text-1, #e4e4e7);
+}
+.v2-preferences .connect-panel__dot {
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	margin-right: 8px;
+	border-radius: 50%;
+	background: var(--text-3, #636369);
+	vertical-align: 1px;
+}
+.v2-preferences .connect-panel__status[data-tone="on"] .connect-panel__dot {
+	background: #3fb950;
+}
+.v2-preferences .connect-panel__status[data-tone="warn"] .connect-panel__dot {
+	background: var(--select, #e8a33d);
+}
+.v2-preferences .connect-panel__status[data-tone="off"] .connect-panel__dot {
+	background: #f85149;
+}
+.v2-preferences .connect-panel__facts,
+.v2-preferences .connect-panel__where,
+.v2-preferences .connect-panel__fork {
+	color: var(--text-2, #9b9ba1);
+	font-size: var(--prefs-secondary-size, 11px);
+}
+.v2-preferences .connect-panel__action {
+	font-size: var(--prefs-secondary-size, 11px);
+}
+.v2-preferences .connect-panel__check {
+	margin-top: 4px;
+	border: var(--prefs-border-width, 1px) solid var(--row-divider, #1d1d20);
+}
+.v2-preferences .connect-panel__tabs {
+	align-self: flex-start;
+}
+.v2-preferences .connect-panel__client {
+	display: flex;
+	flex-direction: column;
+	gap: var(--sp-1, 8px);
+}
+.v2-preferences .connect-panel__snippet {
+	margin: 0;
+	padding: 8px 10px;
+	border-radius: var(--r-1, 4px);
+	border: var(--prefs-border-width, 1px) solid var(--row-divider, #1d1d20);
+	background: var(--field-deep, #0c0c0d);
+	color: var(--text-1, #e4e4e7);
+	font: 11.5px/1.45 var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	user-select: text;
+}
+.v2-preferences .connect-panel__buttons {
+	display: flex;
+	gap: var(--sp-1, 8px);
+}
+.v2-preferences .connect-panel__buttons .v2-preferences__language {
+	border: var(--prefs-border-width, 1px) solid var(--row-divider, #1d1d20);
+	text-decoration: none;
+}
