@@ -5,6 +5,8 @@ Every image in the READMEs is recorded from this repository's own studio: `npm r
 
 | File | Shows |
 | --- | --- |
+| `action.gif` | An action previs montage, 9.7 s, eleven shot-camera cuts over five beats: two-hand wall vault, speed slide under a low bar, shoulder roll, kong vault over a block, front tuck into a fighting stance. One `capturePlate()` per timeline frame at 24 fps. No UI is in frame, so there is one file for every README. The beats and cameras are in [`action/`](action/). |
+| `studio-ui.gif` / `studio-ui.ko.gif` | One live pass over the whole studio window with the cursor: timeline scrub, the Low angle then Orbit preset and Look through, Alt-drag orbit, the Shading menu, Toon look off and on, onion-skin ghosts, then File › Export › Seedance shot pack rendering its RGB, depth and normal clips (time-lapsed). |
 | `hero.gif` / `hero.ko.gif` | The shot camera looking at an 80-frame BVH take on the X Bot while the Orbit preset (180°, 35mm, 2.39:1) circles it. One screenshot per timeline frame at 24 fps. |
 | `camera.gif` / `camera.ko.gif` | Dolly zoom applied to the shot, then Orbit: the presets card updates, the viewport follows the new keys. |
 | `stepping.gif` / `stepping.ko.gif` | The same take played on 1s, then 2s, then 3s, with the rhythm menu open between them. |
@@ -31,6 +33,31 @@ ffmpeg -framerate 24 -start_number 1 -i frames/%05d.png \
 ffmpeg -framerate 24 -start_number 1 -i frames/%05d.png -i palette.png \
   -lavfi "scale=1100:-1:flags=lanczos[x];[x][1:v]paletteuse=dither=sierra2_4a:diff_mode=rectangle" -loop 0 out.gif
 ```
+
+### `action.gif`
+
+Each beat in [`action/`](action/) is one project scene: the props (`objects`, the wall, bar, block) and a motion3
+spec. The wall vault and kong vault started from `test/motion3/fixtures/parkour-vault-spec.json` and
+`bench-parkour-spec.json` (keys reworked until QA was clean, the kong vault trimmed to start at the run-up). The
+slide under the bar is new. The shoulder roll is the `flip` skill's front flip, retimed and lowered onto the floor,
+and the last beat is the `flip` skill into a stepped fighting stance from `standIdle`. Every beat compiles with the
+studio's `motion.compile` action on the X Bot (`thin: false`) with the receipt "QA clean, 0 blocking"; the Node path
+(`runCompileJob`) gives the same result. The shots in [`action/shots.json`](action/shots.json) are ordinary
+keyed shot cameras (one key per frame: follow, low angle, whip pans that settle over six frames), written into the
+project before it is opened with `window.__cozyclayProject.open()`. For each frame the recorder looks through the
+shot, calls `setFrame(f)`, waits for a paint, and saves `capturePlate()` (2390×1000). The frames are scaled to
+1100 px and encoded with one 48-colour palette and no dither, which keeps 232 frames under 8 MB.
+
+### `studio-ui.gif`
+
+Captured live at 1440×810 with real `Input.dispatchMouseEvent` presses, moves and drags. Chromium in headless
+mode draws no cursor, so the recorder puts an arrow `div` at the pointer position (and a key-hint badge during the
+Alt-drag); it does not catch events. Each screenshot is held for as many 24 fps frames as the step takes to read.
+The Seedance shot pack really runs: in software rendering it takes about eleven minutes for 90 frames, so that
+stretch is sampled every few seconds and marked "time-lapse" on screen. The ZIP it wrote holds `rgb/clip.mp4`,
+`depth/depth.mp4`, `normal/normal.mp4`, the first and last frames, the camera prompt, `camera.json`, the shot
+recipe and the manifest. The studio has no separate Depth / Normal viewport switch: those passes exist as exports,
+which `pass-strip.png` shows side by side.
 
 The strips are composed in the browser from `window.__cozyclay.capturePlate()` and
 `window.__cozyclay.renderPass("depth" | "normal")`, captured at 2x and downscaled to 2000 px wide, so the type stays

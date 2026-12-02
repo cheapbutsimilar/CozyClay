@@ -18,6 +18,11 @@
 </p>
 
 <p align="center">
+  <img src="docs/media/director/action.gif" alt="X Bot 的动作预演剪辑：十一个镜头摄像机切镜里，依次是双手撑墙翻越、从低杆下滑铲、肩滚翻、猴式跳跃越过方块、前空翻落成格斗站姿" width="1100">
+</p>
+<p align="center"><sub>五个动作段落从镜头摄像机剪在一起：翻墙、杆下滑铲、肩滚翻、猴式跳跃、前空翻接格斗站姿。每段都是在工作室里编译的动作规格（QA 通过），用十一个带低角度和甩镜的切镜来看。规格和摄像机：<a href="docs/media/director/action/"><code>docs/media/director/action/</code></a>。</sub></p>
+
+<p align="center">
   <img src="docs/media/director/hero.gif" alt="X Bot 上的 BVH 走路动捕，通过 2.39:1 的镜头摄像机观看，「环绕」预设绕人物旋转，画面里有电影感预设卡片和时间轴" width="1000">
 </p>
 <p align="center"><sub>把 80 帧的 BVH 动捕放到 X Bot 上，再从镜头摄像机看出去。「环绕」预设在 2.39:1 的镜头里绕人物转 180°，动作、三个摄像机关键帧和写出它们的预设都在同一个画面里。</sub></p>
@@ -30,6 +35,11 @@ CozyClay2-Director 是 [CozyClay](https://github.com/HaD0Yun/CozyClay)（Doyun�
 flowchart LR
   A["布景<br/>场景 + 角色"] --> B["动作<br/>BVH 动捕 · 智能体"] --> C["摄像机<br/>电影感预设 · 镜头"] --> D["导演<br/>一拍二/三 · 摄像机提示词 · 配方"] --> E["Seedance 镜头包<br/>一个 ZIP"] --> F["AI 视频模型"]
 ```
+
+<p align="center">
+  <img src="docs/media/director/studio-ui.gif" alt="一次走完整个工作室窗口：拖动播放头扫过猴式跳跃，给摄像机套用低角度和环绕预设并从镜头视角看，用 Alt 拖动环绕编辑视角，在着色和显示菜单里切换卡通外观和洋葱皮残影，再用 文件 › 导出 › Seedance 镜头包 把 RGB、深度和法线片段渲染进一个 ZIP" width="1100">
+</p>
+<p align="center"><sub>同一套流程在工作室里走一遍：拖动动作、套用摄像机预设并从镜头视角看、环绕视角、切换外观、导出 Seedance 镜头包。带光标实时录制，导出部分为延时。</sub></p>
 
 > 动图和截图画的是英文界面；韩文和简体中文的说明见 [README.ko.md](README.ko.md) 与上方语言切换。
 
