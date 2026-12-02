@@ -12,7 +12,7 @@
 // Frames whose arm is FK (armw 0) only get the elbow turn. The report says what moved.
 import { bodyFor, bodyNormal, limbDepth, segmentDepth } from "../body.js";
 import { add, sub, scale, len, apply, axisRot } from "../compiler/math.js";
-import { capsulesFor, segPoints, sdBox } from "../qa/geometry.js";
+import { capsulesFor, segBoxesMin } from "../qa/geometry.js";
 import { round4 } from "./ease.js";
 import { turnWeight, SIDES } from "../compiler/pose.js";
 import { allowance } from "../qa/checks.js";
@@ -57,7 +57,8 @@ const capR = (sk, part) => capsulesFor(sk).find(c => c[0] === part)[3];
 /** How deep (m) segment A-B of radius r goes into the scene's boxes (QA's COLLIDE on the same capsules). */
 function sceneDepth(boxes, A, B, r) {
 	let worst = 0;
-	for (const box of boxes) worst = Math.max(worst, r - Math.min(...segPoints(A, B, 5).map(p => sdBox(p, box))));
+	const m = segBoxesMin(A, B, boxes, 5);
+	for (let k = 0; k < boxes.length; k++) worst = Math.max(worst, r - m[k]);
 	return worst;
 }
 

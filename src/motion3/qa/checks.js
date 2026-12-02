@@ -6,7 +6,7 @@
 // contact-checks.js; arms into any other body part on the fitted skin, body-checks.js). Speed, acceleration, knee bend and balance are style: style.js measures them
 // and checks them only when the spec names their limit (checks.limits).
 import { add, sub, scale, apply, len, dist, cross, norm, dot, angle } from "../compiler/math.js";
-import { capsulesFor, segPoints, sdBox, segDist, headDepth, solePoints, legGap } from "./geometry.js";
+import { capsulesFor, segPoints, segBoxMin, segDist, headDepth, solePoints, legGap } from "./geometry.js";
 import { contactChecks } from "./contact-checks.js";
 import { bodyChecks } from "./body-checks.js";
 import { popChecks } from "./style.js";
@@ -80,12 +80,10 @@ export function worldChecks(sk, { s, diag }, f, objs, L, allow, push) {
 		.map(([id, box]) => [id, box, add(box.pos, apply(box.R, [0, box.half[1], 0])), len(box.half)]);
 	for (const [part, a, b, r] of capsulesFor(sk)) {
 		const A = s.P[I[a]], B = s.P[I[b]], mid = scale(add(A, B), 0.5), reach = r + dist(A, B) / 2;
-		let pts = null;
 		for (const [id, box, c, rb] of spheres) {
 			const lim = allowance(allow, part, id) ?? L.allow;
 			if (reach - (dist(mid, c) - rb) <= lim) continue;
-			pts ??= segPoints(A, B);
-			const pen = r - Math.min(...pts.map(p => sdBox(p, box)));
+			const pen = r - segBoxMin(A, B, box);
 			if (pen > lim) push("COLLIDE", `${part} x ${id}`, f, pen, lim);
 		}
 	}

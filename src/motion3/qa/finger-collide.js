@@ -5,7 +5,7 @@
 // (foot-checks.js): through the top face they may sit QA_LIMITS.groundAllow in it, the floor's allowance (floor.js);
 // through a side face the usual allowance holds.
 import { dist, dot } from "../compiler/math.js";
-import { boxNormal, fingerCapsules, sdBox, segPoints } from "./geometry.js";
+import { boxNormal, capsBoxSd, fingerCapsules, segPoints } from "./geometry.js";
 
 const TOP = 0.7;
 
@@ -23,12 +23,16 @@ export function fingerCollide(sk, s, f, spheres, L, allowed, push) {
 			if (dist(wrist, c) - rb > reach) continue;
 			const own = allowed(part, id) ?? allowed(`hand_${k}`, id);
 			let excess = -Infinity, worst = 0, limit = 0;
-			for (const [, a, b, r] of caps) for (const p of segPoints(a, b, 4)) {
-				const depth = r - sdBox(p, box);
-				if (depth <= 0) continue;
-				const lim = own ?? (dot(boxNormal(p, box), [0, 1, 0]) > TOP ? L.groundAllow : L.allow);
-				if (depth - lim > excess) { excess = depth - lim; worst = depth; limit = lim; }
-			}
+			const sd = capsBoxSd(caps, 4, box);
+			caps.forEach(([, a, b, r], j) => {
+				for (let i = 0; i < 4; i++) {
+					const depth = r - sd[j * 4 + i];
+					if (depth <= 0) continue;
+					// the point itself only for a capsule in the box (segPoints' i-th of 4); boxNormal leaves the module's view alone
+					const lim = own ?? (dot(boxNormal(segPoints(a, b, 4)[i], box), [0, 1, 0]) > TOP ? L.groundAllow : L.allow);
+					if (depth - lim > excess) { excess = depth - lim; worst = depth; limit = lim; }
+				}
+			});
 			if (excess > 0) push("COLLIDE", `${part} x ${id}`, f, worst, limit);
 		}
 	}

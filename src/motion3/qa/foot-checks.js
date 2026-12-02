@@ -7,7 +7,7 @@
 // side face the usual allowance holds. A part-wise allow entry ({ part: "foot", object }) sets both.
 import { add, apply, dist, dot, scale } from "../compiler/math.js";
 import { bodyFor } from "../body.js";
-import { sdBox, boxNormal, solePoints } from "./geometry.js";
+import { pointsBoxSd, boxNormal, solePoints } from "./geometry.js";
 
 const UP = [0, 1, 0], TOP = 0.7, SPACING = 0.025;
 // per skeleton (a rig registered again under its id is a new skeleton: rigs/index.js registerRig), then per side
@@ -47,9 +47,9 @@ export function footProbes(sk, s, side) {
  * (-Infinity: not in), each with the probe that goes deepest that way ({ topAt, sideAt }).
  */
 export function footDepths(probes, box) {
-	const out = { top: -Infinity, side: -Infinity, topAt: null, sideAt: null };
-	for (const p of probes) {
-		const d = -sdBox(p, box);
+	const out = { top: -Infinity, side: -Infinity, topAt: null, sideAt: null }, sd = pointsBoxSd(probes, box);
+	for (let i = 0; i < probes.length; i++) {
+		const p = probes[i], d = -sd[i];
 		if (d <= 0) continue;
 		const way = dot(boxNormal(p, box), UP) > TOP ? "top" : "side";
 		if (d > out[way]) { out[way] = d; out[`${way}At`] = p; }
