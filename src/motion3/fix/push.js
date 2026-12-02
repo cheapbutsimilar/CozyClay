@@ -4,7 +4,7 @@
 // Frames where that arm is FK (armw 0) cannot be pushed and are counted as skipped.
 import { add, scale, len } from "../compiler/math.js";
 import { QA_LIMITS, allowance } from "../qa/checks.js";
-import { capsulesFor, segPoints, sdBox, boxNormal } from "../qa/geometry.js";
+import { capsulesFor, segPoints, sdBox, segBoxMin, boxNormal } from "../qa/geometry.js";
 import { round4 } from "./ease.js";
 
 const EASE = 4, MARGIN = 0.002, PASSES = 3;
@@ -21,11 +21,11 @@ function needs(out, k, maxDepth, allow, stats) {
 			let best = null;
 			for (const [part, a, b, r] of arm) {
 				const lim = allowance(allow, part, id) ?? QA_LIMITS.allow;
-				const pts = segPoints(s.P[I[a]], s.P[I[b]]), ds = pts.map(p => sdBox(p, box)), m = Math.min(...ds);
-				const excess = r - m - lim;
+				const m = segBoxMin(s.P[I[a]], s.P[I[b]], box), excess = r - m - lim;
 				if (excess <= 0) continue;
 				if (excess > maxDepth) { stats.deep++; continue; }
-				if (!best || excess > best[0]) best = [excess, pts[ds.indexOf(m)]];
+				// the point that deep: the segment's points again, only here
+				if (!best || excess > best[0]) { const pts = segPoints(s.P[I[a]], s.P[I[b]]); best = [excess, pts[pts.map(p => sdBox(p, box)).indexOf(m)]]; }
 			}
 			if (best) sum = add(sum ?? [0, 0, 0], scale(boxNormal(best[1], box), best[0] + MARGIN));
 		}

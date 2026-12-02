@@ -11,7 +11,7 @@
 //   redundant entries the skin model carries the body on wherever they do (support.js): not needed
 import { T } from "../compiler/math.js";
 import { QA_LIMITS } from "./checks.js";
-import { CAPSULES, capsulesFor, segPoints, sdBox } from "./geometry.js";
+import { CAPSULES, capsulesFor, segBoxMin } from "./geometry.js";
 import { visitSkin } from "./floor.js";
 import { NEAR, boxDist, skinCarries } from "./support.js";
 
@@ -41,7 +41,7 @@ function readSupport(out, sp) {
 		const box = out.objectsAt(f)[sp.object];
 		if (!box?.half) return;
 		seen = true;
-		const P = s.P, gap = Math.min(...segPoints(P[I[cap[1]]], P[I[cap[2]]]).map(p => sdBox(p, box))) - cap[3], claimed = gap < tol;
+		const P = s.P, gap = segBoxMin(P[I[cap[1]]], P[I[cap[2]]], box) - cap[3], claimed = gap < tol;
 		if (!claimed && (ever || gap > NEAR + SKIN_OUT)) return;
 		const b = { box, RT: T(box.R) };
 		let d = Infinity;

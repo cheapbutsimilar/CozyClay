@@ -11,11 +11,13 @@
 // part read over 1 cm in where the skin is under 0.5 cm and none read under 1 cm where it is over 1.5 cm; the joint
 // capsules (CAPSULES) are off by up to 10 cm (the torso 3 cm under the floor where the skin lies on it, the hips' 3 cm
 // missed). A rig without a fitted body is measured on the capsules. visitSkin walks the same skin a third as dense, for
-// what carries the body (support.js, #1125) and what a declared support touches (relaxed.js).
+// what carries the body (support.js, #1125) and what a declared support touches (relaxed.js). Both run on the WebAssembly
+// module once it is ready (qa-wasm.js: the same doubles, parts and order); floorDepthsJs and visitSkinJs are the JS.
 import { len, scale, sub } from "../compiler/math.js";
 import { bodyFor } from "../body.js";
 import { regionOf } from "./body-checks.js";
-import { capsulesFor, fingerCapsules, segPoints } from "./geometry.js";
+import { capsulesFor, fingerCapsules, fingerRig, segPointsJs } from "./geometry.js";
+import { qaWasmReady, floorDepthsWasm, visitSkinWasm } from "./qa-wasm.js";
 
 const SPACING = 0.01, COARSE = 0.03, FEET = /(Foot|Toe)/;
 // per skeleton (a rig registered again under its id is a new skeleton: rigs/index.js registerRig), then per spacing
@@ -25,7 +27,7 @@ const skins = new WeakMap();
  * Skin points of every fitted bone but the feet, one per `spacing` cube, in the bones' bind frames: [[bone, local point,
  * part], ...]; null without a fitted body.
  */
-function bodySkin(sk, spacing = SPACING) {
+export function bodySkin(sk, spacing = SPACING) {
 	if (!skins.has(sk)) skins.set(sk, new Map());
 	const mine = skins.get(sk);
 	if (mine.has(spacing)) return mine.get(spacing);
@@ -69,7 +71,13 @@ export function floorParts(sk, s, allow) {
  * (support.js) and what a declared support touches (relaxed.js) read it.
  */
 export function visitSkin(sk, s, visit, keep = null) {
-	const axis = (part, a, b, r) => (!keep || keep(part)) && segPoints(a, b, 3).some(p => visit(part, p[0], p[1], p[2], r));
+	const done = qaWasmReady() ? visitSkinWasm(sk, s, visit, keep, skinsOf) : undefined;
+	return done ?? visitSkinJs(sk, s, visit, keep);
+}
+
+/** visitSkin in JS: the fallback, and the reference the module's walk is held to. */
+export function visitSkinJs(sk, s, visit, keep = null) {
+	const axis = (part, a, b, r) => (!keep || keep(part)) && segPointsJs(a, b, 3).some(p => visit(part, p[0], p[1], p[2], r));
 	const skin = bodySkin(sk, COARSE);
 	if (skin) {
 		for (const [b, q, part] of skin) {
@@ -82,8 +90,19 @@ export function visitSkin(sk, s, visit, keep = null) {
 	return ["Left", "Right"].some(side => fingerCapsules(sk, s, side).some(c => axis(...c)));
 }
 
-/** How deep (m) each part's skin goes under the floor at state s: Map part -> depth (negative: its lowest point is above it). */
+/** What qa-wasm.js uploads once per skeleton: both skins and the fingers' joints (null without a fitted body). */
+const skinsOf = sk => (bodySkin(sk) ? { fine: bodySkin(sk), coarse: bodySkin(sk, COARSE), fingers: fingerRig(sk) } : null);
+
+/**
+ * How deep (m) each part's skin goes under the floor at state s: Map part -> depth (negative: its lowest point is above
+ * it), the parts in the order the skin first meets them. On the module once it is ready (the same doubles and order).
+ */
 export function floorDepths(sk, s) {
+	return (qaWasmReady() && floorDepthsWasm(sk, s, skinsOf)) || floorDepthsJs(sk, s);
+}
+
+/** floorDepths in JS: the fallback (and a rig without a fitted body: its capsules), and the module's reference. */
+export function floorDepthsJs(sk, s) {
 	const deep = new Map(), put = (part, d) => { if (!(deep.get(part) >= d)) deep.set(part, d); };
 	const skin = bodySkin(sk);
 	if (skin) for (const [b, q, part] of skin) { const R = s.R[b]; put(part, -(s.P[b][1] + R[1][0] * q[0] + R[1][1] * q[1] + R[1][2] * q[2])); }

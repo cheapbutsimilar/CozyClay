@@ -2,6 +2,7 @@
 // boxes (base pivot = bottom centre, CozyClay convention), the head as the measured ellipsoid.
 import { add, sub, scale, dot, len, apply, T, clamp } from "../compiler/math.js";
 import { bonePoint, rigScale, soleHeel } from "../compiler/skeleton.js";
+import { qaWasmReady, segBoxMinWasm, segBoxesMinWasm, capsBoxSdWasm, pointsBoxSdWasm } from "./qa-wasm.js";
 
 // [part, from joint, to joint, radius m]. Radii are fitted to the X/Y Bot skin; capsulesFor scales them to a rig.
 export const CAPSULES = [
@@ -34,7 +35,9 @@ export function capsulesFor(sk) {
  */
 export const legGap = (sk, subject) => (subject === "thighs overlap" ? 0.135 : 0.1) * rigScale(sk, "hips");
 
-export const segPoints = (a, b, n = 9) => Array.from({ length: n }, (_, i) => add(a, scale(sub(b, a), i / (n - 1))));
+/** n points evenly from a to b. One call stays in JS (an allocation the box distances below do without). */
+export const segPointsJs = (a, b, n = 9) => Array.from({ length: n }, (_, i) => add(a, scale(sub(b, a), i / (n - 1))));
+export const segPoints = segPointsJs;
 
 /** A phalanx's skin radius (m); the skin ends this far past the fingertip joint (Hand<Finger>4). Measured on the X/Y Bot
  * skin: 0.8-1.0 cm round the phalanges, 0-0.3 cm past the tip joint. Both scale with the rig's hand (rigScale "hand"). */
@@ -60,13 +63,47 @@ export function fingerCapsules(sk, s, side) {
 	return out;
 }
 
-/** Signed distance from p to a box (negative inside). */
-export function sdBox(p, box) {
+/** fingerCapsules' rig for qa-wasm.js: the phalanx radius r, how far past the tip joint the last phalanx stops, and per
+ * side (Left, Right) the joints Hand<Finger>1-4 finger after finger (null: the side has not all of them). */
+export function fingerRig(sk) {
+	const k = rigScale(sk, "hand"), sides = ["Left", "Right"].map(side => {
+		const J = FINGER_NAMES.flatMap(f => [1, 2, 3, 4].map(i => sk.index[`${side}Hand${f}${i}`]));
+		return J.some(j => j === undefined) ? null : J;
+	});
+	return { r: PHALANX * k, past: TIP_PAST * k, sides };
+}
+
+/** Signed distance from p to a box (negative inside). One point stays in JS: a module call per point costs more than it
+ * saves (0.13 us a call); the batches below run on the module (qa-wasm.js) once it is ready. */
+export function sdBoxJs(p, box) {
 	const q = apply(T(box.R), sub(p, box.pos));
 	const c = [0, box.half[1], 0];
 	const d = [Math.abs(q[0] - c[0]) - box.half[0], Math.abs(q[1] - c[1]) - box.half[1], Math.abs(q[2] - c[2]) - box.half[2]];
 	const outside = len([Math.max(d[0], 0), Math.max(d[1], 0), Math.max(d[2], 0)]);
 	return outside + Math.min(Math.max(d[0], d[1], d[2]), 0);
+}
+export const sdBox = sdBoxJs;
+
+/** The least signed distance from box of segment a-b's n points: Math.min(...segPoints(a, b, n).map(p => sdBox(p, box))). */
+export function segBoxMin(a, b, box, n = 9) {
+	const m = qaWasmReady() ? segBoxMinWasm(a, b, n, box) : null;
+	return m ?? Math.min(...segPointsJs(a, b, n).map(p => sdBoxJs(p, box)));
+}
+
+/** segBoxMin of segment a-b against each of boxes, indexable as boxes (the module's view: read it before the next call). */
+export function segBoxesMin(a, b, boxes, n = 9) {
+	return (qaWasmReady() ? segBoxesMinWasm(a, b, n, boxes) : null) ?? boxes.map(box => segBoxMin(a, b, box, n));
+}
+
+/** sdBox of the n points on each capsule's axis ([part, a, b, r]: segPoints(a, b, n)) against box: capsule c's point i at
+ * c * n + i (the module's view: read it before the next call). */
+export function capsBoxSd(caps, n, box) {
+	return (qaWasmReady() ? capsBoxSdWasm(caps, n, box) : null) ?? caps.flatMap(c => segPointsJs(c[1], c[2], n).map(p => sdBoxJs(p, box)));
+}
+
+/** sdBox of each of points pts against box, indexable as pts (the module's view: read it before the next call). */
+export function pointsBoxSd(pts, box) {
+	return (qaWasmReady() ? pointsBoxSdWasm(pts, box) : null) ?? pts.map(p => sdBoxJs(p, box));
 }
 
 export function segDist(p1, q1, p2, q2) {

@@ -20,7 +20,7 @@
 //   REACH    "<id>: 6.2 cm off its keys": a keyed object the hand could not hold where its keys ask (key-checks.js)
 import { QA_LIMITS, allowance } from "./checks.js";
 import { keyIssues } from "./key-checks.js";
-import { capsulesFor, segPoints, sdBox } from "./geometry.js";
+import { capsulesFor, sdBox, segBoxMin } from "./geometry.js";
 import { isCarried, propOrigin } from "../carried.js";
 import { objectBoxesAt, partsOf, spanOf, restingAt } from "../object-pose.js";
 import { add, sub, apply, dot, cross, len, dist, scale, norm } from "../compiler/math.js";
@@ -117,11 +117,10 @@ export function objectChecks(sk, out, spec) {
 			for (const [part, a, b, r] of capsulesFor(sk)) {
 				if (excused.has(part) || grips.includes(part)) continue;
 				const A = s.P[I[a]], B = s.P[I[b]], mid = scale(add(A, B), 0.5), reach = r + dist(A, B) / 2, l = lim([part], [id, ...ids]);
-				let pts = null, pen = -Infinity;
+				let pen = -Infinity;
 				for (const [box, c, rb] of spheres) {
 					if (reach - (dist(mid, c) - rb) <= l) continue;
-					pts ??= segPoints(A, B);
-					pen = Math.max(pen, r - Math.min(...pts.map(p => sdBox(p, box))));
+					pen = Math.max(pen, r - segBoxMin(A, B, box));
 				}
 				if (pen > l) push("COLLIDE", `${part} x ${id}`, i, pen, l);
 			}
