@@ -18,6 +18,11 @@
 </p>
 
 <p align="center">
+  <img src="docs/media/director/action.gif" alt="X Bot 액션 프리비즈 몽타주. 샷 카메라 컷 11개로 두 손 벽 넘기, 낮은 봉 아래 슬라이딩, 어깨 구르기, 블록 위 콩 볼트, 앞공중돌기 후 격투 자세까지 이어진다" width="1100">
+</p>
+<p align="center"><sub>액션 다섯 비트를 샷 카메라로 잘라 이은 몽타주: 벽 넘기, 봉 아래 슬라이딩, 어깨 구르기, 콩 볼트, 앞공중돌기 후 격투 자세. 비트마다 스튜디오에서 컴파일한 모션 스펙(QA 통과)이고, 로우 앵글과 휩 팬을 섞은 카메라 컷 11개로 봅니다. 스펙과 카메라: <a href="docs/media/director/action/"><code>docs/media/director/action/</code></a>.</sub></p>
+
+<p align="center">
   <img src="docs/media/director/hero.ko.gif" alt="X Bot에 넣은 BVH 걷기 테이크를 2.39:1 샷 카메라로 보는 화면. 오빗 프리셋이 인물 주위를 돌고, 시네마틱 프리셋 카드와 타임라인이 함께 보인다" width="1000">
 </p>
 <p align="center"><sub>80프레임 BVH 모캡 테이크를 X Bot에 넣고 샷 카메라로 본 화면. 오빗 프리셋이 2.39:1 샷에서 인물 주위를 180° 돌고, 테이크·카메라 키 3개·키를 쓴 프리셋이 한 화면에 있습니다.</sub></p>
@@ -30,6 +35,11 @@ CozyClay2-Director는 [CozyClay](https://github.com/HaD0Yun/CozyClay)(Doyun, Nom
 flowchart LR
   A["배치<br/>세트 + 인물"] --> B["모션<br/>BVH 모캡 · 에이전트"] --> C["카메라<br/>시네마틱 프리셋 · 렌즈"] --> D["디렉팅<br/>콤마 스텝 · 카메라 프롬프트 · 레시피"] --> E["시댄스 샷 팩<br/>ZIP 하나"] --> F["AI 영상 모델"]
 ```
+
+<p align="center">
+  <img src="docs/media/director/studio-ui.ko.gif" alt="스튜디오 창 전체를 한 번에 훑는 화면. 재생 헤드를 끌어 콩 볼트를 훑고, 카메라에 로우앵글과 오빗 프리셋을 적용해 샷 시점으로 보고, Alt 드래그로 편집 시점을 돌리고, 셰이딩·표시 메뉴에서 툰 룩과 고스트를 바꾸고, 파일 › 내보내기 › 시댄스 샷 팩으로 RGB·뎁스·노멀 클립을 ZIP 하나로 렌더한다" width="1100">
+</p>
+<p align="center"><sub>같은 흐름을 스튜디오에서 한 번에: 테이크 스크럽, 카메라 프리셋 적용과 샷 시점, 시점 궤도 회전, 룩 전환, 시댄스 샷 팩 내보내기. 커서와 함께 실시간으로 녹화했고, 내보내기 구간은 타임랩스입니다.</sub></p>
 
 ## 한 샷, 네 가지 출력
 

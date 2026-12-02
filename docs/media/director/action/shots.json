@@ -1,0 +1,3357 @@
+{
+ "schema": "cozyclay2-director.action-montage.v1",
+ "fps": 24,
+ "note": "Each beat is a project scene: objects + a motion3 spec compiled with motion.compile on the X Bot; these shots are the camera cuts the montage was captured through, in order.",
+ "beats": [
+  {
+   "beat": "1-wall-vault.json",
+   "shots": [
+    {
+     "name": "vault-approach",
+     "startFrame": 18,
+     "endFrame": 35,
+     "cameraKeys": [
+      {
+       "id": "key-vault-approach-18",
+       "frame": 18,
+       "framing": {
+        "pos": {
+         "x": 1.8956,
+         "y": 0.3764,
+         "z": -0.284
+        },
+        "yaw": 2.2234,
+        "pitch": 0.2971,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-vault-approach-19",
+       "frame": 19,
+       "framing": {
+        "pos": {
+         "x": 1.9046,
+         "y": 0.3824,
+         "z": -0.2428
+        },
+        "yaw": 2.2172,
+        "pitch": 0.2931,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-vault-approach-20",
+       "frame": 20,
+       "framing": {
+        "pos": {
+         "x": 1.9032,
+         "y": 0.3804,
+         "z": -0.1979
+        },
+        "yaw": 2.2119,
+        "pitch": 0.2937,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-vault-approach-21",
+       "frame": 21,
+       "framing": {
+        "pos": {
+         "x": 1.8945,
+         "y": 0.377,
+         "z": -0.1485
+        },
+        "yaw": 2.2063,
+        "pitch": 0.2961,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-vault-approach-22",
+       "frame": 22,
+       "framing": {
+        "pos": {
+         "x": 1.8982,
+         "y": 0.3835,
+         "z": -0.1001
+        },
+        "yaw": 2.1974,
+        "pitch": 0.2936,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-vault-approach-23",
+       "frame": 23,
+       "framing": {
+        "pos": {
+         "x": 1.9059,
+         "y": 0.3783,
+         "z": -0.0579
+        },
+        "yaw": 2.1895,
+        "pitch": 0.2952,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-vault-approach-24",
+       "frame": 24,
+       "framing": {
+        "pos": {
+         "x": 1.9002,
+         "y": 0.3788,
+         "z": -0.0196
+        },
+        "yaw": 2.1867,
+        "pitch": 0.3,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-vault-approach-25",
+       "frame": 25,
+       "framing": {
+        "pos": {
+         "x": 1.894,
+         "y": 0.3833,
+         "z": 0.0213
+        },
+        "yaw": 2.1838,
+        "pitch": 0.3076,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-vault-approach-26",
+       "frame": 26,
+       "framing": {
+        "pos": {
+         "x": 1.9013,
+         "y": 0.3768,
+         "z": 0.0694
+        },
+        "yaw": 2.1752,
+        "pitch": 0.3201,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-vault-approach-27",
+       "frame": 27,
+       "framing": {
+        "pos": {
+         "x": 1.9056,
+         "y": 0.381,
+         "z": 0.1192
+        },
+        "yaw": 2.1657,
+        "pitch": 0.3304,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-vault-approach-28",
+       "frame": 28,
+       "framing": {
+        "pos": {
+         "x": 1.8973,
+         "y": 0.382,
+         "z": 0.1629
+        },
+        "yaw": 2.1598,
+        "pitch": 0.3447,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-vault-approach-29",
+       "frame": 29,
+       "framing": {
+        "pos": {
+         "x": 1.8951,
+         "y": 0.3764,
+         "z": 0.1969
+        },
+        "yaw": 2.1547,
+        "pitch": 0.3615,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-vault-approach-30",
+       "frame": 30,
+       "framing": {
+        "pos": {
+         "x": 1.904,
+         "y": 0.3828,
+         "z": 0.2327
+        },
+        "yaw": 2.1483,
+        "pitch": 0.3732,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-vault-approach-31",
+       "frame": 31,
+       "framing": {
+        "pos": {
+         "x": 1.9039,
+         "y": 0.3798,
+         "z": 0.2832
+        },
+        "yaw": 2.1431,
+        "pitch": 0.3907,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-vault-approach-32",
+       "frame": 32,
+       "framing": {
+        "pos": {
+         "x": 1.895,
+         "y": 0.3774,
+         "z": 0.3484
+        },
+        "yaw": 2.1375,
+        "pitch": 0.4104,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-vault-approach-33",
+       "frame": 33,
+       "framing": {
+        "pos": {
+         "x": 1.8974,
+         "y": 0.3836,
+         "z": 0.4237
+        },
+        "yaw": 2.1279,
+        "pitch": 0.4253,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-vault-approach-34",
+       "frame": 34,
+       "framing": {
+        "pos": {
+         "x": 1.9057,
+         "y": 0.3778,
+         "z": 0.5019
+        },
+        "yaw": 2.1182,
+        "pitch": 0.4426,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-vault-approach-35",
+       "frame": 35,
+       "framing": {
+        "pos": {
+         "x": 1.9011,
+         "y": 0.3794,
+         "z": 0.5784
+        },
+        "yaw": 2.114,
+        "pitch": 0.4533,
+        "fovDeg": 32.3093
+       }
+      }
+     ]
+    },
+    {
+     "name": "vault-over",
+     "startFrame": 36,
+     "endFrame": 57,
+     "cameraKeys": [
+      {
+       "id": "key-vault-over-36",
+       "frame": 36,
+       "framing": {
+        "pos": {
+         "x": -1.5,
+         "y": 0.3,
+         "z": 4.1
+        },
+        "yaw": -0.8326,
+        "pitch": 0.3127,
+        "fovDeg": 30.11
+       }
+      },
+      {
+       "id": "key-vault-over-37",
+       "frame": 37,
+       "framing": {
+        "pos": {
+         "x": -1.5,
+         "y": 0.3,
+         "z": 4.0857
+        },
+        "yaw": -0.6982,
+        "pitch": 0.3227,
+        "fovDeg": 30.11
+       }
+      },
+      {
+       "id": "key-vault-over-38",
+       "frame": 38,
+       "framing": {
+        "pos": {
+         "x": -1.5,
+         "y": 0.3,
+         "z": 4.0714
+        },
+        "yaw": -0.6146,
+        "pitch": 0.3325,
+        "fovDeg": 30.11
+       }
+      },
+      {
+       "id": "key-vault-over-39",
+       "frame": 39,
+       "framing": {
+        "pos": {
+         "x": -1.5,
+         "y": 0.3,
+         "z": 4.0571
+        },
+        "yaw": -0.5722,
+        "pitch": 0.3412,
+        "fovDeg": 30.11
+       }
+      },
+      {
+       "id": "key-vault-over-40",
+       "frame": 40,
+       "framing": {
+        "pos": {
+         "x": -1.5,
+         "y": 0.3,
+         "z": 4.0429
+        },
+        "yaw": -0.5614,
+        "pitch": 0.348,
+        "fovDeg": 30.11
+       }
+      },
+      {
+       "id": "key-vault-over-41",
+       "frame": 41,
+       "framing": {
+        "pos": {
+         "x": -1.5,
+         "y": 0.3,
+         "z": 4.0286
+        },
+        "yaw": -0.5712,
+        "pitch": 0.3513,
+        "fovDeg": 30.11
+       }
+      },
+      {
+       "id": "key-vault-over-42",
+       "frame": 42,
+       "framing": {
+        "pos": {
+         "x": -1.5,
+         "y": 0.3,
+         "z": 4.0143
+        },
+        "yaw": -0.5907,
+        "pitch": 0.3496,
+        "fovDeg": 30.11
+       }
+      },
+      {
+       "id": "key-vault-over-43",
+       "frame": 43,
+       "framing": {
+        "pos": {
+         "x": -1.5,
+         "y": 0.3,
+         "z": 4
+        },
+        "yaw": -0.6114,
+        "pitch": 0.3444,
+        "fovDeg": 30.11
+       }
+      },
+      {
+       "id": "key-vault-over-44",
+       "frame": 44,
+       "framing": {
+        "pos": {
+         "x": -1.5,
+         "y": 0.3,
+         "z": 3.9857
+        },
+        "yaw": -0.6314,
+        "pitch": 0.3366,
+        "fovDeg": 30.11
+       }
+      },
+      {
+       "id": "key-vault-over-45",
+       "frame": 45,
+       "framing": {
+        "pos": {
+         "x": -1.5,
+         "y": 0.3,
+         "z": 3.9714
+        },
+        "yaw": -0.6502,
+        "pitch": 0.3265,
+        "fovDeg": 30.11
+       }
+      },
+      {
+       "id": "key-vault-over-46",
+       "frame": 46,
+       "framing": {
+        "pos": {
+         "x": -1.5,
+         "y": 0.3,
+         "z": 3.9571
+        },
+        "yaw": -0.6676,
+        "pitch": 0.3142,
+        "fovDeg": 30.11
+       }
+      },
+      {
+       "id": "key-vault-over-47",
+       "frame": 47,
+       "framing": {
+        "pos": {
+         "x": -1.5,
+         "y": 0.3,
+         "z": 3.9429
+        },
+        "yaw": -0.6834,
+        "pitch": 0.3,
+        "fovDeg": 30.11
+       }
+      },
+      {
+       "id": "key-vault-over-48",
+       "frame": 48,
+       "framing": {
+        "pos": {
+         "x": -1.5,
+         "y": 0.3,
+         "z": 3.9286
+        },
+        "yaw": -0.6972,
+        "pitch": 0.2838,
+        "fovDeg": 30.11
+       }
+      },
+      {
+       "id": "key-vault-over-49",
+       "frame": 49,
+       "framing": {
+        "pos": {
+         "x": -1.5,
+         "y": 0.3,
+         "z": 3.9143
+        },
+        "yaw": -0.709,
+        "pitch": 0.267,
+        "fovDeg": 30.11
+       }
+      },
+      {
+       "id": "key-vault-over-50",
+       "frame": 50,
+       "framing": {
+        "pos": {
+         "x": -1.5,
+         "y": 0.3,
+         "z": 3.9
+        },
+        "yaw": -0.719,
+        "pitch": 0.2514,
+        "fovDeg": 30.11
+       }
+      },
+      {
+       "id": "key-vault-over-51",
+       "frame": 51,
+       "framing": {
+        "pos": {
+         "x": -1.5,
+         "y": 0.3,
+         "z": 3.8857
+        },
+        "yaw": -0.7272,
+        "pitch": 0.2384,
+        "fovDeg": 30.11
+       }
+      },
+      {
+       "id": "key-vault-over-52",
+       "frame": 52,
+       "framing": {
+        "pos": {
+         "x": -1.5,
+         "y": 0.3,
+         "z": 3.8714
+        },
+        "yaw": -0.7338,
+        "pitch": 0.229,
+        "fovDeg": 30.11
+       }
+      },
+      {
+       "id": "key-vault-over-53",
+       "frame": 53,
+       "framing": {
+        "pos": {
+         "x": -1.5,
+         "y": 0.3,
+         "z": 3.8571
+        },
+        "yaw": -0.7386,
+        "pitch": 0.2243,
+        "fovDeg": 30.11
+       }
+      },
+      {
+       "id": "key-vault-over-54",
+       "frame": 54,
+       "framing": {
+        "pos": {
+         "x": -1.5,
+         "y": 0.3,
+         "z": 3.8429
+        },
+        "yaw": -0.743,
+        "pitch": 0.2223,
+        "fovDeg": 30.11
+       }
+      },
+      {
+       "id": "key-vault-over-55",
+       "frame": 55,
+       "framing": {
+        "pos": {
+         "x": -1.5,
+         "y": 0.3,
+         "z": 3.8286
+        },
+        "yaw": -0.7477,
+        "pitch": 0.2226,
+        "fovDeg": 30.11
+       }
+      },
+      {
+       "id": "key-vault-over-56",
+       "frame": 56,
+       "framing": {
+        "pos": {
+         "x": -1.5,
+         "y": 0.3,
+         "z": 3.8143
+        },
+        "yaw": -0.7528,
+        "pitch": 0.2253,
+        "fovDeg": 30.11
+       }
+      },
+      {
+       "id": "key-vault-over-57",
+       "frame": 57,
+       "framing": {
+        "pos": {
+         "x": -1.5,
+         "y": 0.3,
+         "z": 3.8
+        },
+        "yaw": -0.7583,
+        "pitch": 0.2303,
+        "fovDeg": 30.11
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "beat": "2-slide.json",
+   "shots": [
+    {
+     "name": "slide-in",
+     "startFrame": 8,
+     "endFrame": 22,
+     "cameraKeys": [
+      {
+       "id": "key-slide-in-8",
+       "frame": 8,
+       "framing": {
+        "pos": {
+         "x": 0.4,
+         "y": 0.3,
+         "z": 3.5
+        },
+        "yaw": 0.1219,
+        "pitch": 0.1351,
+        "fovDeg": 21.3261
+       }
+      },
+      {
+       "id": "key-slide-in-9",
+       "frame": 9,
+       "framing": {
+        "pos": {
+         "x": 0.4,
+         "y": 0.3,
+         "z": 3.5
+        },
+        "yaw": 0.126,
+        "pitch": 0.1341,
+        "fovDeg": 21.628
+       }
+      },
+      {
+       "id": "key-slide-in-10",
+       "frame": 10,
+       "framing": {
+        "pos": {
+         "x": 0.4,
+         "y": 0.3,
+         "z": 3.5
+        },
+        "yaw": 0.1307,
+        "pitch": 0.1313,
+        "fovDeg": 21.9384
+       }
+      },
+      {
+       "id": "key-slide-in-11",
+       "frame": 11,
+       "framing": {
+        "pos": {
+         "x": 0.4,
+         "y": 0.3,
+         "z": 3.5
+        },
+        "yaw": 0.1356,
+        "pitch": 0.1261,
+        "fovDeg": 22.2577
+       }
+      },
+      {
+       "id": "key-slide-in-12",
+       "frame": 12,
+       "framing": {
+        "pos": {
+         "x": 0.4,
+         "y": 0.3,
+         "z": 3.5
+        },
+        "yaw": 0.1409,
+        "pitch": 0.1172,
+        "fovDeg": 22.5863
+       }
+      },
+      {
+       "id": "key-slide-in-13",
+       "frame": 13,
+       "framing": {
+        "pos": {
+         "x": 0.4,
+         "y": 0.3,
+         "z": 3.5
+        },
+        "yaw": 0.1464,
+        "pitch": 0.1043,
+        "fovDeg": 22.9247
+       }
+      },
+      {
+       "id": "key-slide-in-14",
+       "frame": 14,
+       "framing": {
+        "pos": {
+         "x": 0.4,
+         "y": 0.3,
+         "z": 3.5
+        },
+        "yaw": 0.1523,
+        "pitch": 0.0903,
+        "fovDeg": 23.2732
+       }
+      },
+      {
+       "id": "key-slide-in-15",
+       "frame": 15,
+       "framing": {
+        "pos": {
+         "x": 0.4,
+         "y": 0.3,
+         "z": 3.5
+        },
+        "yaw": 0.1586,
+        "pitch": 0.0783,
+        "fovDeg": 23.6323
+       }
+      },
+      {
+       "id": "key-slide-in-16",
+       "frame": 16,
+       "framing": {
+        "pos": {
+         "x": 0.4,
+         "y": 0.3,
+         "z": 3.5
+        },
+        "yaw": 0.1653,
+        "pitch": 0.0816,
+        "fovDeg": 24.0025
+       }
+      },
+      {
+       "id": "key-slide-in-17",
+       "frame": 17,
+       "framing": {
+        "pos": {
+         "x": 0.4,
+         "y": 0.3,
+         "z": 3.5
+        },
+        "yaw": 0.1725,
+        "pitch": 0.0851,
+        "fovDeg": 24.3843
+       }
+      },
+      {
+       "id": "key-slide-in-18",
+       "frame": 18,
+       "framing": {
+        "pos": {
+         "x": 0.4,
+         "y": 0.3,
+         "z": 3.5
+        },
+        "yaw": 0.18,
+        "pitch": 0.0887,
+        "fovDeg": 24.7782
+       }
+      },
+      {
+       "id": "key-slide-in-19",
+       "frame": 19,
+       "framing": {
+        "pos": {
+         "x": 0.4,
+         "y": 0.3,
+         "z": 3.5
+        },
+        "yaw": 0.188,
+        "pitch": 0.0926,
+        "fovDeg": 25.1849
+       }
+      },
+      {
+       "id": "key-slide-in-20",
+       "frame": 20,
+       "framing": {
+        "pos": {
+         "x": 0.4,
+         "y": 0.3,
+         "z": 3.5
+        },
+        "yaw": 0.1964,
+        "pitch": 0.0967,
+        "fovDeg": 25.605
+       }
+      },
+      {
+       "id": "key-slide-in-21",
+       "frame": 21,
+       "framing": {
+        "pos": {
+         "x": 0.4,
+         "y": 0.3,
+         "z": 3.5
+        },
+        "yaw": 0.2051,
+        "pitch": 0.1012,
+        "fovDeg": 26.039
+       }
+      },
+      {
+       "id": "key-slide-in-22",
+       "frame": 22,
+       "framing": {
+        "pos": {
+         "x": 0.4,
+         "y": 0.3,
+         "z": 3.5
+        },
+        "yaw": 0.2144,
+        "pitch": 0.1059,
+        "fovDeg": 26.4877
+       }
+      }
+     ]
+    },
+    {
+     "name": "slide-under",
+     "startFrame": 23,
+     "endFrame": 43,
+     "cameraKeys": [
+      {
+       "id": "key-slide-under-23",
+       "frame": 23,
+       "framing": {
+        "pos": {
+         "x": -2.0961,
+         "y": 0.2189,
+         "z": 1.9506
+        },
+        "yaw": -1.152,
+        "pitch": 0.141,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-slide-under-24",
+       "frame": 24,
+       "framing": {
+        "pos": {
+         "x": -2.0998,
+         "y": 0.2192,
+         "z": 2.028
+        },
+        "yaw": -1.3595,
+        "pitch": 0.1389,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-slide-under-25",
+       "frame": 25,
+       "framing": {
+        "pos": {
+         "x": -2.104,
+         "y": 0.2222,
+         "z": 2.1019
+        },
+        "yaw": -1.499,
+        "pitch": 0.1364,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-slide-under-26",
+       "frame": 26,
+       "framing": {
+        "pos": {
+         "x": -2.0991,
+         "y": 0.2179,
+         "z": 2.1756
+        },
+        "yaw": -1.5824,
+        "pitch": 0.1384,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-slide-under-27",
+       "frame": 27,
+       "framing": {
+        "pos": {
+         "x": -2.0962,
+         "y": 0.2206,
+         "z": 2.2484
+        },
+        "yaw": -1.6236,
+        "pitch": 0.1374,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-slide-under-28",
+       "frame": 28,
+       "framing": {
+        "pos": {
+         "x": -2.1018,
+         "y": 0.2213,
+         "z": 2.3158
+        },
+        "yaw": -1.6379,
+        "pitch": 0.1373,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-slide-under-29",
+       "frame": 29,
+       "framing": {
+        "pos": {
+         "x": -2.1033,
+         "y": 0.2176,
+         "z": 2.3749
+        },
+        "yaw": -1.6408,
+        "pitch": 0.1401,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-slide-under-30",
+       "frame": 30,
+       "framing": {
+        "pos": {
+         "x": -2.0973,
+         "y": 0.2219,
+         "z": 2.428
+        },
+        "yaw": -1.643,
+        "pitch": 0.1402,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-slide-under-31",
+       "frame": 31,
+       "framing": {
+        "pos": {
+         "x": -2.0974,
+         "y": 0.2199,
+         "z": 2.4801
+        },
+        "yaw": -1.6441,
+        "pitch": 0.1437,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-slide-under-32",
+       "frame": 32,
+       "framing": {
+        "pos": {
+         "x": -2.1034,
+         "y": 0.2183,
+         "z": 2.534
+        },
+        "yaw": -1.6429,
+        "pitch": 0.1482,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-slide-under-33",
+       "frame": 33,
+       "framing": {
+        "pos": {
+         "x": -2.1017,
+         "y": 0.2224,
+         "z": 2.5876
+        },
+        "yaw": -1.641,
+        "pitch": 0.1524,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-slide-under-34",
+       "frame": 34,
+       "framing": {
+        "pos": {
+         "x": -2.0962,
+         "y": 0.2185,
+         "z": 2.6364
+        },
+        "yaw": -1.6403,
+        "pitch": 0.1628,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-slide-under-35",
+       "frame": 35,
+       "framing": {
+        "pos": {
+         "x": -2.0992,
+         "y": 0.2196,
+         "z": 2.6787
+        },
+        "yaw": -1.6415,
+        "pitch": 0.1723,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-slide-under-36",
+       "frame": 36,
+       "framing": {
+        "pos": {
+         "x": -2.104,
+         "y": 0.222,
+         "z": 2.7173
+        },
+        "yaw": -1.6433,
+        "pitch": 0.1829,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-slide-under-37",
+       "frame": 37,
+       "framing": {
+        "pos": {
+         "x": -2.0997,
+         "y": 0.2177,
+         "z": 2.7569
+        },
+        "yaw": -1.6439,
+        "pitch": 0.199,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-slide-under-38",
+       "frame": 38,
+       "framing": {
+        "pos": {
+         "x": -2.0961,
+         "y": 0.221,
+         "z": 2.7987
+        },
+        "yaw": -1.6426,
+        "pitch": 0.2131,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-slide-under-39",
+       "frame": 39,
+       "framing": {
+        "pos": {
+         "x": -2.1013,
+         "y": 0.2209,
+         "z": 2.8393
+        },
+        "yaw": -1.6406,
+        "pitch": 0.2292,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-slide-under-40",
+       "frame": 40,
+       "framing": {
+        "pos": {
+         "x": -2.1036,
+         "y": 0.2177,
+         "z": 2.8746
+        },
+        "yaw": -1.6403,
+        "pitch": 0.248,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-slide-under-41",
+       "frame": 41,
+       "framing": {
+        "pos": {
+         "x": -2.0978,
+         "y": 0.2221,
+         "z": 2.9038
+        },
+        "yaw": -1.6421,
+        "pitch": 0.2653,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-slide-under-42",
+       "frame": 42,
+       "framing": {
+        "pos": {
+         "x": -2.097,
+         "y": 0.2195,
+         "z": 2.9307
+        },
+        "yaw": -1.6439,
+        "pitch": 0.2857,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-slide-under-43",
+       "frame": 43,
+       "framing": {
+        "pos": {
+         "x": -2.103,
+         "y": 0.2186,
+         "z": 2.9591
+        },
+        "yaw": -1.6436,
+        "pitch": 0.3044,
+        "fovDeg": 32.3093
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "beat": "3-roll.json",
+   "shots": [
+    {
+     "name": "roll-dive",
+     "startFrame": 17,
+     "endFrame": 31,
+     "cameraKeys": [
+      {
+       "id": "key-roll-dive-17",
+       "frame": 17,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.35,
+         "z": 1.9
+        },
+        "yaw": 0.2902,
+        "pitch": 0.1783,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-dive-18",
+       "frame": 18,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.35,
+         "z": 1.9
+        },
+        "yaw": 0.4755,
+        "pitch": 0.1847,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-dive-19",
+       "frame": 19,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.35,
+         "z": 1.9
+        },
+        "yaw": 0.6005,
+        "pitch": 0.1917,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-dive-20",
+       "frame": 20,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.35,
+         "z": 1.9
+        },
+        "yaw": 0.6774,
+        "pitch": 0.1972,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-dive-21",
+       "frame": 21,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.35,
+         "z": 1.9
+        },
+        "yaw": 0.7182,
+        "pitch": 0.2003,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-dive-22",
+       "frame": 22,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.35,
+         "z": 1.9
+        },
+        "yaw": 0.7354,
+        "pitch": 0.1987,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-dive-23",
+       "frame": 23,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.35,
+         "z": 1.9
+        },
+        "yaw": 0.7415,
+        "pitch": 0.1942,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-dive-24",
+       "frame": 24,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.35,
+         "z": 1.9
+        },
+        "yaw": 0.7471,
+        "pitch": 0.1886,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-dive-25",
+       "frame": 25,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.35,
+         "z": 1.9
+        },
+        "yaw": 0.7544,
+        "pitch": 0.184,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-dive-26",
+       "frame": 26,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.35,
+         "z": 1.9
+        },
+        "yaw": 0.7639,
+        "pitch": 0.1821,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-dive-27",
+       "frame": 27,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.35,
+         "z": 1.9
+        },
+        "yaw": 0.7759,
+        "pitch": 0.1794,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-dive-28",
+       "frame": 28,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.35,
+         "z": 1.9
+        },
+        "yaw": 0.7907,
+        "pitch": 0.1741,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-dive-29",
+       "frame": 29,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.35,
+         "z": 1.9
+        },
+        "yaw": 0.8087,
+        "pitch": 0.167,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-dive-30",
+       "frame": 30,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.35,
+         "z": 1.9
+        },
+        "yaw": 0.8301,
+        "pitch": 0.1594,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-dive-31",
+       "frame": 31,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.35,
+         "z": 1.9
+        },
+        "yaw": 0.8551,
+        "pitch": 0.1529,
+        "fovDeg": 28.1853
+       }
+      }
+     ]
+    },
+    {
+     "name": "roll-out",
+     "startFrame": 32,
+     "endFrame": 55,
+     "cameraKeys": [
+      {
+       "id": "key-roll-out-32",
+       "frame": 32,
+       "framing": {
+        "pos": {
+         "x": 2.1958,
+         "y": 0.3479,
+         "z": 0.5677
+        },
+        "yaw": 1.6174,
+        "pitch": 0.1668,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-out-33",
+       "frame": 33,
+       "framing": {
+        "pos": {
+         "x": 2.1978,
+         "y": 0.353,
+         "z": 0.6699
+        },
+        "yaw": 1.6071,
+        "pitch": 0.1586,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-out-34",
+       "frame": 34,
+       "framing": {
+        "pos": {
+         "x": 2.2047,
+         "y": 0.3482,
+         "z": 0.7717
+        },
+        "yaw": 1.5981,
+        "pitch": 0.154,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-out-35",
+       "frame": 35,
+       "framing": {
+        "pos": {
+         "x": 2.2009,
+         "y": 0.3495,
+         "z": 0.868
+        },
+        "yaw": 1.5918,
+        "pitch": 0.1454,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-out-36",
+       "frame": 36,
+       "framing": {
+        "pos": {
+         "x": 2.195,
+         "y": 0.3526,
+         "z": 0.9599
+        },
+        "yaw": 1.5862,
+        "pitch": 0.1332,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-out-37",
+       "frame": 37,
+       "framing": {
+        "pos": {
+         "x": 2.2003,
+         "y": 0.3471,
+         "z": 1.0502
+        },
+        "yaw": 1.5789,
+        "pitch": 0.1222,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-out-38",
+       "frame": 38,
+       "framing": {
+        "pos": {
+         "x": 2.2049,
+         "y": 0.3513,
+         "z": 1.139
+        },
+        "yaw": 1.5692,
+        "pitch": 0.1105,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-out-39",
+       "frame": 39,
+       "framing": {
+        "pos": {
+         "x": 2.1984,
+         "y": 0.3512,
+         "z": 1.2214
+        },
+        "yaw": 1.5591,
+        "pitch": 0.1077,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-out-40",
+       "frame": 40,
+       "framing": {
+        "pos": {
+         "x": 2.1955,
+         "y": 0.3472,
+         "z": 1.2918
+        },
+        "yaw": 1.5509,
+        "pitch": 0.1122,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-out-41",
+       "frame": 41,
+       "framing": {
+        "pos": {
+         "x": 2.2028,
+         "y": 0.3526,
+         "z": 1.3498
+        },
+        "yaw": 1.5451,
+        "pitch": 0.1154,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-out-42",
+       "frame": 42,
+       "framing": {
+        "pos": {
+         "x": 2.2038,
+         "y": 0.3494,
+         "z": 1.4004
+        },
+        "yaw": 1.5393,
+        "pitch": 0.1249,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-out-43",
+       "frame": 43,
+       "framing": {
+        "pos": {
+         "x": 2.1963,
+         "y": 0.3482,
+         "z": 1.4487
+        },
+        "yaw": 1.5311,
+        "pitch": 0.1361,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-out-44",
+       "frame": 44,
+       "framing": {
+        "pos": {
+         "x": 2.1972,
+         "y": 0.353,
+         "z": 1.4948
+        },
+        "yaw": 1.5211,
+        "pitch": 0.146,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-out-45",
+       "frame": 45,
+       "framing": {
+        "pos": {
+         "x": 2.2045,
+         "y": 0.3478,
+         "z": 1.5348
+        },
+        "yaw": 1.5115,
+        "pitch": 0.1612,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-out-46",
+       "frame": 46,
+       "framing": {
+        "pos": {
+         "x": 2.2017,
+         "y": 0.35,
+         "z": 1.5654
+        },
+        "yaw": 1.5041,
+        "pitch": 0.1743,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-out-47",
+       "frame": 47,
+       "framing": {
+        "pos": {
+         "x": 2.1951,
+         "y": 0.3523,
+         "z": 1.5892
+        },
+        "yaw": 1.4983,
+        "pitch": 0.1871,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-out-48",
+       "frame": 48,
+       "framing": {
+        "pos": {
+         "x": 2.1996,
+         "y": 0.347,
+         "z": 1.6131
+        },
+        "yaw": 1.4922,
+        "pitch": 0.1997,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-out-49",
+       "frame": 49,
+       "framing": {
+        "pos": {
+         "x": 2.205,
+         "y": 0.3517,
+         "z": 1.6422
+        },
+        "yaw": 1.4837,
+        "pitch": 0.2026,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-out-50",
+       "frame": 50,
+       "framing": {
+        "pos": {
+         "x": 2.1991,
+         "y": 0.3507,
+         "z": 1.6739
+        },
+        "yaw": 1.4732,
+        "pitch": 0.2027,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-out-51",
+       "frame": 51,
+       "framing": {
+        "pos": {
+         "x": 2.1952,
+         "y": 0.3474,
+         "z": 1.7023
+        },
+        "yaw": 1.464,
+        "pitch": 0.1987,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-out-52",
+       "frame": 52,
+       "framing": {
+        "pos": {
+         "x": 2.2021,
+         "y": 0.3528,
+         "z": 1.7241
+        },
+        "yaw": 1.4577,
+        "pitch": 0.1875,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-out-53",
+       "frame": 53,
+       "framing": {
+        "pos": {
+         "x": 2.2042,
+         "y": 0.3489,
+         "z": 1.7423
+        },
+        "yaw": 1.4523,
+        "pitch": 0.1802,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-out-54",
+       "frame": 54,
+       "framing": {
+        "pos": {
+         "x": 2.1968,
+         "y": 0.3487,
+         "z": 1.7626
+        },
+        "yaw": 1.4451,
+        "pitch": 0.1728,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-roll-out-55",
+       "frame": 55,
+       "framing": {
+        "pos": {
+         "x": 2.1966,
+         "y": 0.3529,
+         "z": 1.7878
+        },
+        "yaw": 1.4358,
+        "pitch": 0.1646,
+        "fovDeg": 28.1853
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "beat": "4-kong-vault.json",
+   "shots": [
+    {
+     "name": "kong-chase",
+     "startFrame": 0,
+     "endFrame": 17,
+     "cameraKeys": [
+      {
+       "id": "key-kong-chase-0",
+       "frame": 0,
+       "framing": {
+        "pos": {
+         "x": 0.9,
+         "y": 0.504,
+         "z": -1.2659
+        },
+        "yaw": 2.8381,
+        "pitch": 0.1996,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-kong-chase-1",
+       "frame": 1,
+       "framing": {
+        "pos": {
+         "x": 0.9079,
+         "y": 0.511,
+         "z": -1.2592
+        },
+        "yaw": 2.8364,
+        "pitch": 0.1961,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-kong-chase-2",
+       "frame": 2,
+       "framing": {
+        "pos": {
+         "x": 0.898,
+         "y": 0.5205,
+         "z": -1.2502
+        },
+        "yaw": 2.8399,
+        "pitch": 0.1924,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-kong-chase-3",
+       "frame": 3,
+       "framing": {
+        "pos": {
+         "x": 0.8926,
+         "y": 0.5401,
+         "z": -1.2307
+        },
+        "yaw": 2.8414,
+        "pitch": 0.1869,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-kong-chase-4",
+       "frame": 4,
+       "framing": {
+        "pos": {
+         "x": 0.904,
+         "y": 0.5437,
+         "z": -1.2011
+        },
+        "yaw": 2.8375,
+        "pitch": 0.1872,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-kong-chase-5",
+       "frame": 5,
+       "framing": {
+        "pos": {
+         "x": 0.9064,
+         "y": 0.5585,
+         "z": -1.17
+        },
+        "yaw": 2.8362,
+        "pitch": 0.1853,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-kong-chase-6",
+       "frame": 6,
+       "framing": {
+        "pos": {
+         "x": 0.8944,
+         "y": 0.5744,
+         "z": -1.1446
+        },
+        "yaw": 2.8398,
+        "pitch": 0.184,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-kong-chase-7",
+       "frame": 7,
+       "framing": {
+        "pos": {
+         "x": 0.8951,
+         "y": 0.5776,
+         "z": -1.1236
+        },
+        "yaw": 2.8403,
+        "pitch": 0.187,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-kong-chase-8",
+       "frame": 8,
+       "framing": {
+        "pos": {
+         "x": 0.9069,
+         "y": 0.5966,
+         "z": -1.0996
+        },
+        "yaw": 2.8375,
+        "pitch": 0.187,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-kong-chase-9",
+       "frame": 9,
+       "framing": {
+        "pos": {
+         "x": 0.9032,
+         "y": 0.6073,
+         "z": -1.0673
+        },
+        "yaw": 2.8382,
+        "pitch": 0.1916,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-kong-chase-10",
+       "frame": 10,
+       "framing": {
+        "pos": {
+         "x": 0.8923,
+         "y": 0.6133,
+         "z": -1.031
+        },
+        "yaw": 2.8406,
+        "pitch": 0.1995,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-kong-chase-11",
+       "frame": 11,
+       "framing": {
+        "pos": {
+         "x": 0.8988,
+         "y": 0.6338,
+         "z": -1.0009
+        },
+        "yaw": 2.8383,
+        "pitch": 0.2041,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-kong-chase-12",
+       "frame": 12,
+       "framing": {
+        "pos": {
+         "x": 0.908,
+         "y": 0.6396,
+         "z": -0.9823
+        },
+        "yaw": 2.8361,
+        "pitch": 0.2134,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-kong-chase-13",
+       "frame": 13,
+       "framing": {
+        "pos": {
+         "x": 0.8991,
+         "y": 0.6506,
+         "z": -0.9706
+        },
+        "yaw": 2.8394,
+        "pitch": 0.2221,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-kong-chase-14",
+       "frame": 14,
+       "framing": {
+        "pos": {
+         "x": 0.8922,
+         "y": 0.6694,
+         "z": -0.9553
+        },
+        "yaw": 2.8416,
+        "pitch": 0.2292,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-kong-chase-15",
+       "frame": 15,
+       "framing": {
+        "pos": {
+         "x": 0.9029,
+         "y": 0.6726,
+         "z": -0.9332
+        },
+        "yaw": 2.8381,
+        "pitch": 0.2399,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-kong-chase-16",
+       "frame": 16,
+       "framing": {
+        "pos": {
+         "x": 0.907,
+         "y": 0.6887,
+         "z": -0.9088
+        },
+        "yaw": 2.8362,
+        "pitch": 0.2471,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-kong-chase-17",
+       "frame": 17,
+       "framing": {
+        "pos": {
+         "x": 0.8953,
+         "y": 0.7032,
+         "z": -0.89
+        },
+        "yaw": 2.8394,
+        "pitch": 0.2544,
+        "fovDeg": 32.3093
+       }
+      }
+     ]
+    },
+    {
+     "name": "kong-over",
+     "startFrame": 18,
+     "endFrame": 44,
+     "cameraKeys": [
+      {
+       "id": "key-kong-over-18",
+       "frame": 18,
+       "framing": {
+        "pos": {
+         "x": -1.4,
+         "y": 0.25,
+         "z": 4.2
+        },
+        "yaw": 0.0095,
+        "pitch": 0.3023,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-kong-over-19",
+       "frame": 19,
+       "framing": {
+        "pos": {
+         "x": -1.4,
+         "y": 0.25,
+         "z": 4.2
+        },
+        "yaw": -0.1773,
+        "pitch": 0.3116,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-kong-over-20",
+       "frame": 20,
+       "framing": {
+        "pos": {
+         "x": -1.4,
+         "y": 0.25,
+         "z": 4.2
+        },
+        "yaw": -0.3044,
+        "pitch": 0.3205,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-kong-over-21",
+       "frame": 21,
+       "framing": {
+        "pos": {
+         "x": -1.4,
+         "y": 0.25,
+         "z": 4.2
+        },
+        "yaw": -0.3839,
+        "pitch": 0.3293,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-kong-over-22",
+       "frame": 22,
+       "framing": {
+        "pos": {
+         "x": -1.4,
+         "y": 0.25,
+         "z": 4.2
+        },
+        "yaw": -0.428,
+        "pitch": 0.338,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-kong-over-23",
+       "frame": 23,
+       "framing": {
+        "pos": {
+         "x": -1.4,
+         "y": 0.25,
+         "z": 4.2
+        },
+        "yaw": -0.4489,
+        "pitch": 0.3465,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-kong-over-24",
+       "frame": 24,
+       "framing": {
+        "pos": {
+         "x": -1.4,
+         "y": 0.25,
+         "z": 4.2
+        },
+        "yaw": -0.4589,
+        "pitch": 0.3544,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-kong-over-25",
+       "frame": 25,
+       "framing": {
+        "pos": {
+         "x": -1.4,
+         "y": 0.25,
+         "z": 4.2
+        },
+        "yaw": -0.4679,
+        "pitch": 0.3611,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-kong-over-26",
+       "frame": 26,
+       "framing": {
+        "pos": {
+         "x": -1.4,
+         "y": 0.25,
+         "z": 4.2
+        },
+        "yaw": -0.4782,
+        "pitch": 0.3675,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-kong-over-27",
+       "frame": 27,
+       "framing": {
+        "pos": {
+         "x": -1.4,
+         "y": 0.25,
+         "z": 4.2
+        },
+        "yaw": -0.4898,
+        "pitch": 0.3722,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-kong-over-28",
+       "frame": 28,
+       "framing": {
+        "pos": {
+         "x": -1.4,
+         "y": 0.25,
+         "z": 4.2
+        },
+        "yaw": -0.5026,
+        "pitch": 0.375,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-kong-over-29",
+       "frame": 29,
+       "framing": {
+        "pos": {
+         "x": -1.4,
+         "y": 0.25,
+         "z": 4.2
+        },
+        "yaw": -0.5166,
+        "pitch": 0.3756,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-kong-over-30",
+       "frame": 30,
+       "framing": {
+        "pos": {
+         "x": -1.4,
+         "y": 0.25,
+         "z": 4.2
+        },
+        "yaw": -0.5313,
+        "pitch": 0.3732,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-kong-over-31",
+       "frame": 31,
+       "framing": {
+        "pos": {
+         "x": -1.4,
+         "y": 0.25,
+         "z": 4.2
+        },
+        "yaw": -0.5464,
+        "pitch": 0.3666,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-kong-over-32",
+       "frame": 32,
+       "framing": {
+        "pos": {
+         "x": -1.4,
+         "y": 0.25,
+         "z": 4.2
+        },
+        "yaw": -0.5608,
+        "pitch": 0.3571,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-kong-over-33",
+       "frame": 33,
+       "framing": {
+        "pos": {
+         "x": -1.4,
+         "y": 0.25,
+         "z": 4.2
+        },
+        "yaw": -0.5745,
+        "pitch": 0.345,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-kong-over-34",
+       "frame": 34,
+       "framing": {
+        "pos": {
+         "x": -1.4,
+         "y": 0.25,
+         "z": 4.2
+        },
+        "yaw": -0.5873,
+        "pitch": 0.3307,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-kong-over-35",
+       "frame": 35,
+       "framing": {
+        "pos": {
+         "x": -1.4,
+         "y": 0.25,
+         "z": 4.2
+        },
+        "yaw": -0.5991,
+        "pitch": 0.3145,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-kong-over-36",
+       "frame": 36,
+       "framing": {
+        "pos": {
+         "x": -1.4,
+         "y": 0.25,
+         "z": 4.2
+        },
+        "yaw": -0.6097,
+        "pitch": 0.2971,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-kong-over-37",
+       "frame": 37,
+       "framing": {
+        "pos": {
+         "x": -1.4,
+         "y": 0.25,
+         "z": 4.2
+        },
+        "yaw": -0.619,
+        "pitch": 0.2791,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-kong-over-38",
+       "frame": 38,
+       "framing": {
+        "pos": {
+         "x": -1.4,
+         "y": 0.25,
+         "z": 4.2
+        },
+        "yaw": -0.6267,
+        "pitch": 0.2612,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-kong-over-39",
+       "frame": 39,
+       "framing": {
+        "pos": {
+         "x": -1.4,
+         "y": 0.25,
+         "z": 4.2
+        },
+        "yaw": -0.6328,
+        "pitch": 0.2442,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-kong-over-40",
+       "frame": 40,
+       "framing": {
+        "pos": {
+         "x": -1.4,
+         "y": 0.25,
+         "z": 4.2
+        },
+        "yaw": -0.637,
+        "pitch": 0.2289,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-kong-over-41",
+       "frame": 41,
+       "framing": {
+        "pos": {
+         "x": -1.4,
+         "y": 0.25,
+         "z": 4.2
+        },
+        "yaw": -0.6394,
+        "pitch": 0.2164,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-kong-over-42",
+       "frame": 42,
+       "framing": {
+        "pos": {
+         "x": -1.4,
+         "y": 0.25,
+         "z": 4.2
+        },
+        "yaw": -0.6402,
+        "pitch": 0.2078,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-kong-over-43",
+       "frame": 43,
+       "framing": {
+        "pos": {
+         "x": -1.4,
+         "y": 0.25,
+         "z": 4.2
+        },
+        "yaw": -0.6409,
+        "pitch": 0.2009,
+        "fovDeg": 28.1853
+       }
+      },
+      {
+       "id": "key-kong-over-44",
+       "frame": 44,
+       "framing": {
+        "pos": {
+         "x": -1.4,
+         "y": 0.25,
+         "z": 4.2
+        },
+        "yaw": -0.6417,
+        "pitch": 0.1957,
+        "fovDeg": 28.1853
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "beat": "5-flip-stance.json",
+   "shots": [
+    {
+     "name": "flip-air",
+     "startFrame": 14,
+     "endFrame": 35,
+     "cameraKeys": [
+      {
+       "id": "key-flip-air-14",
+       "frame": 14,
+       "framing": {
+        "pos": {
+         "x": -2.3,
+         "y": 0.25,
+         "z": 0.3
+        },
+        "yaw": -1.8785,
+        "pitch": 0.286,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-flip-air-15",
+       "frame": 15,
+       "framing": {
+        "pos": {
+         "x": -2.3,
+         "y": 0.25,
+         "z": 0.319
+        },
+        "yaw": -1.6877,
+        "pitch": 0.2856,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-flip-air-16",
+       "frame": 16,
+       "framing": {
+        "pos": {
+         "x": -2.3,
+         "y": 0.25,
+         "z": 0.3381
+        },
+        "yaw": -1.5583,
+        "pitch": 0.2894,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-flip-air-17",
+       "frame": 17,
+       "framing": {
+        "pos": {
+         "x": -2.3,
+         "y": 0.25,
+         "z": 0.3571
+        },
+        "yaw": -1.4767,
+        "pitch": 0.2973,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-flip-air-18",
+       "frame": 18,
+       "framing": {
+        "pos": {
+         "x": -2.3,
+         "y": 0.25,
+         "z": 0.3762
+        },
+        "yaw": -1.4314,
+        "pitch": 0.309,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-flip-air-19",
+       "frame": 19,
+       "framing": {
+        "pos": {
+         "x": -2.3,
+         "y": 0.25,
+         "z": 0.3952
+        },
+        "yaw": -1.4085,
+        "pitch": 0.3248,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-flip-air-20",
+       "frame": 20,
+       "framing": {
+        "pos": {
+         "x": -2.3,
+         "y": 0.25,
+         "z": 0.4143
+        },
+        "yaw": -1.3964,
+        "pitch": 0.3452,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-flip-air-21",
+       "frame": 21,
+       "framing": {
+        "pos": {
+         "x": -2.3,
+         "y": 0.25,
+         "z": 0.4333
+        },
+        "yaw": -1.3882,
+        "pitch": 0.37,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-flip-air-22",
+       "frame": 22,
+       "framing": {
+        "pos": {
+         "x": -2.3,
+         "y": 0.25,
+         "z": 0.4524
+        },
+        "yaw": -1.3857,
+        "pitch": 0.3969,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-flip-air-23",
+       "frame": 23,
+       "framing": {
+        "pos": {
+         "x": -2.3,
+         "y": 0.25,
+         "z": 0.4714
+        },
+        "yaw": -1.3891,
+        "pitch": 0.4227,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-flip-air-24",
+       "frame": 24,
+       "framing": {
+        "pos": {
+         "x": -2.3,
+         "y": 0.25,
+         "z": 0.4905
+        },
+        "yaw": -1.3964,
+        "pitch": 0.4443,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-flip-air-25",
+       "frame": 25,
+       "framing": {
+        "pos": {
+         "x": -2.3,
+         "y": 0.25,
+         "z": 0.5095
+        },
+        "yaw": -1.4041,
+        "pitch": 0.4599,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-flip-air-26",
+       "frame": 26,
+       "framing": {
+        "pos": {
+         "x": -2.3,
+         "y": 0.25,
+         "z": 0.5286
+        },
+        "yaw": -1.4085,
+        "pitch": 0.4702,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-flip-air-27",
+       "frame": 27,
+       "framing": {
+        "pos": {
+         "x": -2.3,
+         "y": 0.25,
+         "z": 0.5476
+        },
+        "yaw": -1.4098,
+        "pitch": 0.4765,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-flip-air-28",
+       "frame": 28,
+       "framing": {
+        "pos": {
+         "x": -2.3,
+         "y": 0.25,
+         "z": 0.5667
+        },
+        "yaw": -1.4116,
+        "pitch": 0.4797,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-flip-air-29",
+       "frame": 29,
+       "framing": {
+        "pos": {
+         "x": -2.3,
+         "y": 0.25,
+         "z": 0.5857
+        },
+        "yaw": -1.4143,
+        "pitch": 0.4787,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-flip-air-30",
+       "frame": 30,
+       "framing": {
+        "pos": {
+         "x": -2.3,
+         "y": 0.25,
+         "z": 0.6048
+        },
+        "yaw": -1.4195,
+        "pitch": 0.4724,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-flip-air-31",
+       "frame": 31,
+       "framing": {
+        "pos": {
+         "x": -2.3,
+         "y": 0.25,
+         "z": 0.6238
+        },
+        "yaw": -1.4267,
+        "pitch": 0.4592,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-flip-air-32",
+       "frame": 32,
+       "framing": {
+        "pos": {
+         "x": -2.3,
+         "y": 0.25,
+         "z": 0.6429
+        },
+        "yaw": -1.4327,
+        "pitch": 0.4388,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-flip-air-33",
+       "frame": 33,
+       "framing": {
+        "pos": {
+         "x": -2.3,
+         "y": 0.25,
+         "z": 0.6619
+        },
+        "yaw": -1.4335,
+        "pitch": 0.413,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-flip-air-34",
+       "frame": 34,
+       "framing": {
+        "pos": {
+         "x": -2.3,
+         "y": 0.25,
+         "z": 0.681
+        },
+        "yaw": -1.4287,
+        "pitch": 0.3848,
+        "fovDeg": 32.3093
+       }
+      },
+      {
+       "id": "key-flip-air-35",
+       "frame": 35,
+       "framing": {
+        "pos": {
+         "x": -2.3,
+         "y": 0.25,
+         "z": 0.7
+        },
+        "yaw": -1.42,
+        "pitch": 0.3576,
+        "fovDeg": 32.3093
+       }
+      }
+     ]
+    },
+    {
+     "name": "flip-land",
+     "startFrame": 36,
+     "endFrame": 60,
+     "cameraKeys": [
+      {
+       "id": "key-flip-land-36",
+       "frame": 36,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.45,
+         "z": 2.4
+        },
+        "yaw": 0.6312,
+        "pitch": 0.1964,
+        "fovDeg": 24.98
+       }
+      },
+      {
+       "id": "key-flip-land-37",
+       "frame": 37,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.45,
+         "z": 2.3917
+        },
+        "yaw": 0.6341,
+        "pitch": 0.1789,
+        "fovDeg": 24.98
+       }
+      },
+      {
+       "id": "key-flip-land-38",
+       "frame": 38,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.45,
+         "z": 2.3833
+        },
+        "yaw": 0.6383,
+        "pitch": 0.1623,
+        "fovDeg": 24.98
+       }
+      },
+      {
+       "id": "key-flip-land-39",
+       "frame": 39,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.45,
+         "z": 2.375
+        },
+        "yaw": 0.6427,
+        "pitch": 0.1465,
+        "fovDeg": 24.98
+       }
+      },
+      {
+       "id": "key-flip-land-40",
+       "frame": 40,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.45,
+         "z": 2.3667
+        },
+        "yaw": 0.6467,
+        "pitch": 0.1329,
+        "fovDeg": 24.98
+       }
+      },
+      {
+       "id": "key-flip-land-41",
+       "frame": 41,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.45,
+         "z": 2.3583
+        },
+        "yaw": 0.6503,
+        "pitch": 0.1225,
+        "fovDeg": 24.98
+       }
+      },
+      {
+       "id": "key-flip-land-42",
+       "frame": 42,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.45,
+         "z": 2.35
+        },
+        "yaw": 0.6537,
+        "pitch": 0.116,
+        "fovDeg": 24.98
+       }
+      },
+      {
+       "id": "key-flip-land-43",
+       "frame": 43,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.45,
+         "z": 2.3417
+        },
+        "yaw": 0.6567,
+        "pitch": 0.1136,
+        "fovDeg": 24.98
+       }
+      },
+      {
+       "id": "key-flip-land-44",
+       "frame": 44,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.45,
+         "z": 2.3333
+        },
+        "yaw": 0.6593,
+        "pitch": 0.1148,
+        "fovDeg": 24.98
+       }
+      },
+      {
+       "id": "key-flip-land-45",
+       "frame": 45,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.45,
+         "z": 2.325
+        },
+        "yaw": 0.6618,
+        "pitch": 0.1191,
+        "fovDeg": 24.98
+       }
+      },
+      {
+       "id": "key-flip-land-46",
+       "frame": 46,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.45,
+         "z": 2.3167
+        },
+        "yaw": 0.664,
+        "pitch": 0.126,
+        "fovDeg": 24.98
+       }
+      },
+      {
+       "id": "key-flip-land-47",
+       "frame": 47,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.45,
+         "z": 2.3083
+        },
+        "yaw": 0.6662,
+        "pitch": 0.1346,
+        "fovDeg": 24.98
+       }
+      },
+      {
+       "id": "key-flip-land-48",
+       "frame": 48,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.45,
+         "z": 2.3
+        },
+        "yaw": 0.6683,
+        "pitch": 0.1445,
+        "fovDeg": 24.98
+       }
+      },
+      {
+       "id": "key-flip-land-49",
+       "frame": 49,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.45,
+         "z": 2.2917
+        },
+        "yaw": 0.6704,
+        "pitch": 0.1549,
+        "fovDeg": 24.98
+       }
+      },
+      {
+       "id": "key-flip-land-50",
+       "frame": 50,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.45,
+         "z": 2.2833
+        },
+        "yaw": 0.6726,
+        "pitch": 0.1653,
+        "fovDeg": 24.98
+       }
+      },
+      {
+       "id": "key-flip-land-51",
+       "frame": 51,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.45,
+         "z": 2.275
+        },
+        "yaw": 0.6747,
+        "pitch": 0.1752,
+        "fovDeg": 24.98
+       }
+      },
+      {
+       "id": "key-flip-land-52",
+       "frame": 52,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.45,
+         "z": 2.2667
+        },
+        "yaw": 0.6769,
+        "pitch": 0.1843,
+        "fovDeg": 24.98
+       }
+      },
+      {
+       "id": "key-flip-land-53",
+       "frame": 53,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.45,
+         "z": 2.2583
+        },
+        "yaw": 0.6791,
+        "pitch": 0.1923,
+        "fovDeg": 24.98
+       }
+      },
+      {
+       "id": "key-flip-land-54",
+       "frame": 54,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.45,
+         "z": 2.25
+        },
+        "yaw": 0.6813,
+        "pitch": 0.1992,
+        "fovDeg": 24.98
+       }
+      },
+      {
+       "id": "key-flip-land-55",
+       "frame": 55,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.45,
+         "z": 2.2417
+        },
+        "yaw": 0.6835,
+        "pitch": 0.2049,
+        "fovDeg": 24.98
+       }
+      },
+      {
+       "id": "key-flip-land-56",
+       "frame": 56,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.45,
+         "z": 2.2333
+        },
+        "yaw": 0.6857,
+        "pitch": 0.2092,
+        "fovDeg": 24.98
+       }
+      },
+      {
+       "id": "key-flip-land-57",
+       "frame": 57,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.45,
+         "z": 2.225
+        },
+        "yaw": 0.688,
+        "pitch": 0.2124,
+        "fovDeg": 24.98
+       }
+      },
+      {
+       "id": "key-flip-land-58",
+       "frame": 58,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.45,
+         "z": 2.2167
+        },
+        "yaw": 0.6902,
+        "pitch": 0.2144,
+        "fovDeg": 24.98
+       }
+      },
+      {
+       "id": "key-flip-land-59",
+       "frame": 59,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.45,
+         "z": 2.2083
+        },
+        "yaw": 0.6925,
+        "pitch": 0.2154,
+        "fovDeg": 24.98
+       }
+      },
+      {
+       "id": "key-flip-land-60",
+       "frame": 60,
+       "framing": {
+        "pos": {
+         "x": 1.5,
+         "y": 0.45,
+         "z": 2.2
+        },
+        "yaw": 0.6948,
+        "pitch": 0.2156,
+        "fovDeg": 24.98
+       }
+      }
+     ]
+    },
+    {
+     "name": "stance",
+     "startFrame": 68,
+     "endFrame": 92,
+     "cameraKeys": [
+      {
+       "id": "key-stance-68",
+       "frame": 68,
+       "framing": {
+        "pos": {
+         "x": -0.6,
+         "y": 1.05,
+         "z": 2.9
+        },
+        "yaw": -0.2355,
+        "pitch": 0.0583,
+        "fovDeg": 19.0024
+       }
+      },
+      {
+       "id": "key-stance-69",
+       "frame": 69,
+       "framing": {
+        "pos": {
+         "x": -0.57,
+         "y": 1.05,
+         "z": 2.8161
+        },
+        "yaw": -0.2317,
+        "pitch": 0.0604,
+        "fovDeg": 18.518
+       }
+      },
+      {
+       "id": "key-stance-70",
+       "frame": 70,
+       "framing": {
+        "pos": {
+         "x": -0.5426,
+         "y": 1.05,
+         "z": 2.7392
+        },
+        "yaw": -0.2279,
+        "pitch": 0.0624,
+        "fovDeg": 18.095
+       }
+      },
+      {
+       "id": "key-stance-71",
+       "frame": 71,
+       "framing": {
+        "pos": {
+         "x": -0.5175,
+         "y": 1.05,
+         "z": 2.6689
+        },
+        "yaw": -0.2242,
+        "pitch": 0.0644,
+        "fovDeg": 17.7252
+       }
+      },
+      {
+       "id": "key-stance-72",
+       "frame": 72,
+       "framing": {
+        "pos": {
+         "x": -0.4947,
+         "y": 1.05,
+         "z": 2.6051
+        },
+        "yaw": -0.2207,
+        "pitch": 0.0663,
+        "fovDeg": 17.4017
+       }
+      },
+      {
+       "id": "key-stance-73",
+       "frame": 73,
+       "framing": {
+        "pos": {
+         "x": -0.474,
+         "y": 1.05,
+         "z": 2.5473
+        },
+        "yaw": -0.2173,
+        "pitch": 0.0681,
+        "fovDeg": 17.1189
+       }
+      },
+      {
+       "id": "key-stance-74",
+       "frame": 74,
+       "framing": {
+        "pos": {
+         "x": -0.4555,
+         "y": 1.05,
+         "z": 2.4953
+        },
+        "yaw": -0.214,
+        "pitch": 0.0698,
+        "fovDeg": 16.8721
+       }
+      },
+      {
+       "id": "key-stance-75",
+       "frame": 75,
+       "framing": {
+        "pos": {
+         "x": -0.4388,
+         "y": 1.05,
+         "z": 2.4488
+        },
+        "yaw": -0.211,
+        "pitch": 0.0715,
+        "fovDeg": 16.6572
+       }
+      },
+      {
+       "id": "key-stance-76",
+       "frame": 76,
+       "framing": {
+        "pos": {
+         "x": -0.4241,
+         "y": 1.05,
+         "z": 2.4074
+        },
+        "yaw": -0.2082,
+        "pitch": 0.073,
+        "fovDeg": 16.4706
+       }
+      },
+      {
+       "id": "key-stance-77",
+       "frame": 77,
+       "framing": {
+        "pos": {
+         "x": -0.411,
+         "y": 1.05,
+         "z": 2.3709
+        },
+        "yaw": -0.2056,
+        "pitch": 0.0744,
+        "fovDeg": 16.3094
+       }
+      },
+      {
+       "id": "key-stance-78",
+       "frame": 78,
+       "framing": {
+        "pos": {
+         "x": -0.3996,
+         "y": 1.05,
+         "z": 2.3389
+        },
+        "yaw": -0.2033,
+        "pitch": 0.0756,
+        "fovDeg": 16.1708
+       }
+      },
+      {
+       "id": "key-stance-79",
+       "frame": 79,
+       "framing": {
+        "pos": {
+         "x": -0.3897,
+         "y": 1.05,
+         "z": 2.3112
+        },
+        "yaw": -0.2012,
+        "pitch": 0.0767,
+        "fovDeg": 16.0526
+       }
+      },
+      {
+       "id": "key-stance-80",
+       "frame": 80,
+       "framing": {
+        "pos": {
+         "x": -0.3812,
+         "y": 1.05,
+         "z": 2.2875
+        },
+        "yaw": -0.1993,
+        "pitch": 0.0777,
+        "fovDeg": 15.9526
+       }
+      },
+      {
+       "id": "key-stance-81",
+       "frame": 81,
+       "framing": {
+        "pos": {
+         "x": -0.3741,
+         "y": 1.05,
+         "z": 2.2674
+        },
+        "yaw": -0.1977,
+        "pitch": 0.0786,
+        "fovDeg": 15.8689
+       }
+      },
+      {
+       "id": "key-stance-82",
+       "frame": 82,
+       "framing": {
+        "pos": {
+         "x": -0.3681,
+         "y": 1.05,
+         "z": 2.2506
+        },
+        "yaw": -0.1963,
+        "pitch": 0.0793,
+        "fovDeg": 15.7997
+       }
+      },
+      {
+       "id": "key-stance-83",
+       "frame": 83,
+       "framing": {
+        "pos": {
+         "x": -0.3632,
+         "y": 1.05,
+         "z": 2.2369
+        },
+        "yaw": -0.1952,
+        "pitch": 0.0799,
+        "fovDeg": 15.7436
+       }
+      },
+      {
+       "id": "key-stance-84",
+       "frame": 84,
+       "framing": {
+        "pos": {
+         "x": -0.3593,
+         "y": 1.05,
+         "z": 2.2259
+        },
+        "yaw": -0.1943,
+        "pitch": 0.0804,
+        "fovDeg": 15.6989
+       }
+      },
+      {
+       "id": "key-stance-85",
+       "frame": 85,
+       "framing": {
+        "pos": {
+         "x": -0.3562,
+         "y": 1.05,
+         "z": 2.2174
+        },
+        "yaw": -0.1935,
+        "pitch": 0.0808,
+        "fovDeg": 15.6643
+       }
+      },
+      {
+       "id": "key-stance-86",
+       "frame": 86,
+       "framing": {
+        "pos": {
+         "x": -0.3539,
+         "y": 1.05,
+         "z": 2.2109
+        },
+        "yaw": -0.193,
+        "pitch": 0.0811,
+        "fovDeg": 15.6384
+       }
+      },
+      {
+       "id": "key-stance-87",
+       "frame": 87,
+       "framing": {
+        "pos": {
+         "x": -0.3523,
+         "y": 1.05,
+         "z": 2.2063
+        },
+        "yaw": -0.1926,
+        "pitch": 0.0813,
+        "fovDeg": 15.6199
+       }
+      },
+      {
+       "id": "key-stance-88",
+       "frame": 88,
+       "framing": {
+        "pos": {
+         "x": -0.3512,
+         "y": 1.05,
+         "z": 2.2032
+        },
+        "yaw": -0.1923,
+        "pitch": 0.0815,
+        "fovDeg": 15.6075
+       }
+      },
+      {
+       "id": "key-stance-89",
+       "frame": 89,
+       "framing": {
+        "pos": {
+         "x": -0.3505,
+         "y": 1.05,
+         "z": 2.2014
+        },
+        "yaw": -0.1922,
+        "pitch": 0.0816,
+        "fovDeg": 15.6
+       }
+      },
+      {
+       "id": "key-stance-90",
+       "frame": 90,
+       "framing": {
+        "pos": {
+         "x": -0.3501,
+         "y": 1.05,
+         "z": 2.2004
+        },
+        "yaw": -0.1921,
+        "pitch": 0.0816,
+        "fovDeg": 15.5961
+       }
+      },
+      {
+       "id": "key-stance-91",
+       "frame": 91,
+       "framing": {
+        "pos": {
+         "x": -0.35,
+         "y": 1.05,
+         "z": 2.2001
+        },
+        "yaw": -0.1921,
+        "pitch": 0.0816,
+        "fovDeg": 15.5947
+       }
+      },
+      {
+       "id": "key-stance-92",
+       "frame": 92,
+       "framing": {
+        "pos": {
+         "x": -0.35,
+         "y": 1.05,
+         "z": 2.2
+        },
+        "yaw": -0.192,
+        "pitch": 0.0816,
+        "fovDeg": 15.5945
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

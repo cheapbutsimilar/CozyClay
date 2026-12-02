@@ -18,6 +18,11 @@
 </p>
 
 <p align="center">
+  <img src="docs/media/director/action.gif" alt="An action previs montage on the X Bot through eleven shot-camera cuts: a two-hand wall vault, a speed slide under a low bar, a shoulder roll, a kong vault over a block, and a front tuck that lands in a fighting stance" width="1100">
+</p>
+<p align="center"><sub>Five action beats cut together from the shot camera: wall vault, slide under a bar, shoulder roll, kong vault, front tuck into a fighting stance. Each beat is a motion spec compiled in the studio (QA clean), seen through eleven camera cuts with low angles and whip pans. Specs and cameras: <a href="docs/media/director/action/"><code>docs/media/director/action/</code></a>.</sub></p>
+
+<p align="center">
   <img src="docs/media/director/hero.gif" alt="A BVH walk take on an X Bot, seen through a 2.39:1 shot camera while the Orbit preset circles the subject, with the Cinematic presets card and the timeline around it" width="1000">
 </p>
 <p align="center"><sub>An 80-frame BVH mocap take on the X Bot, seen through the shot camera. The Orbit preset circles it 180° in a 2.39:1 shot; the take, the three camera keys and the presets that wrote them are all in the frame.</sub></p>
@@ -31,6 +36,11 @@ follow it.
 flowchart LR
   A["Stage<br/>set + cast"] --> B["Motion<br/>BVH mocap · agent"] --> C["Camera<br/>cinematic presets · lens"] --> D["Direct<br/>stepping · camera prompt · recipe"] --> E["Seedance shot pack<br/>one ZIP"] --> F["AI video model"]
 ```
+
+<p align="center">
+  <img src="docs/media/director/studio-ui.gif" alt="One pass over the whole studio window: the playhead is dragged through a kong vault, the camera gets the Low angle and then the Orbit preset and is looked through, the editor view is orbited with Alt-drag, the Shading and Show menus switch Toon look and onion-skin ghosts, and File › Export › Seedance shot pack renders the RGB, depth and normal clips into one ZIP" width="1100">
+</p>
+<p align="center"><sub>The same workflow in the studio, in one pass: scrub the take, lay a camera preset and look through it, orbit the view, switch the look, export the Seedance shot pack. Recorded live with the cursor; the export is time-lapsed.</sub></p>
 
 ## The shot, in four ways
 

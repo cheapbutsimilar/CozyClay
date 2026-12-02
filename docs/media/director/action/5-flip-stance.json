@@ -1,0 +1,212 @@
+{
+ "objects": [],
+ "spec": {
+  "schema": "cozyclay.motion-spec.v1",
+  "fps": 24,
+  "frames": 96,
+  "label": "front tuck into a fighting stance",
+  "use": [
+   {
+    "skill": "standIdle",
+    "f0": 0,
+    "args": {
+     "at": [
+      0,
+      0
+     ],
+     "heading": 0
+    }
+   },
+   {
+    "skill": "flip",
+    "f0": 6,
+    "args": {
+     "kind": "front",
+     "travel": 0.4
+    }
+   }
+  ],
+  "keys": [
+   {
+    "f": 64,
+    "set": {
+     "root": [
+      0,
+      1,
+      0.4
+     ],
+     "yaw": 0,
+     "foot_l": [
+      0.09,
+      0.087,
+      0.37
+     ],
+     "foot_r": [
+      -0.09,
+      0.087,
+      0.43
+     ],
+     "fyaw_l": 0,
+     "fyaw_r": 0
+    }
+   },
+   {
+    "f": 68,
+    "set": {
+     "root": [
+      0.02,
+      0.98,
+      0.43000000000000005
+     ],
+     "foot_l": [
+      0.11,
+      0.16,
+      0.47
+     ],
+     "foot_r": [
+      -0.09,
+      0.087,
+      0.43
+     ],
+     "fyaw_r": 0,
+     "aswing_l": 30,
+     "abend_l": 115,
+     "aswing_r": 20,
+     "abend_r": 125,
+     "fingers_l": {
+      "fist": 1
+     },
+     "fingers_r": {
+      "fist": 1
+     }
+    }
+   },
+   {
+    "f": 72,
+    "set": {
+     "root": [
+      0,
+      0.95,
+      0.42000000000000004
+     ],
+     "yaw": 10,
+     "foot_l": [
+      0.12,
+      0.087,
+      0.55
+     ],
+     "fyaw_l": 12,
+     "foot_r": [
+      -0.09,
+      0.087,
+      0.43
+     ],
+     "fyaw_r": 0
+    }
+   },
+   {
+    "f": 76,
+    "set": {
+     "root": [
+      -0.02,
+      0.92,
+      0.4
+     ],
+     "yaw": 18,
+     "foot_r": [
+      -0.16,
+      0.15,
+      0.34
+     ],
+     "fyaw_r": 30,
+     "aswing_l": 45,
+     "abend_l": 115,
+     "aswing_r": 35,
+     "abend_r": 125,
+     "fingers_l": {
+      "fist": 1
+     },
+     "fingers_r": {
+      "fist": 1
+     }
+    }
+   },
+   {
+    "f": 80,
+    "set": {
+     "root": [
+      0,
+      0.88,
+      0.4
+     ],
+     "yaw": 22,
+     "spine_yaw": 10,
+     "pitch": 8,
+     "spine_pitch": 8,
+     "head_yaw": -20,
+     "head_pitch": -6,
+     "foot_l": [
+      0.12,
+      0.087,
+      0.55
+     ],
+     "fyaw_l": 12,
+     "foot_r": [
+      -0.2,
+      0.087,
+      0.26
+     ],
+     "fyaw_r": 40,
+     "aswing_l": 50,
+     "abend_l": 115,
+     "aswing_r": 40,
+     "abend_r": 125,
+     "fingers_l": {
+      "fist": 1
+     },
+     "fingers_r": {
+      "fist": 1
+     }
+    }
+   },
+   {
+    "f": 95,
+    "set": {
+     "root": [
+      0,
+      0.89,
+      0.4
+     ],
+     "yaw": 22,
+     "spine_yaw": 10,
+     "pitch": 8,
+     "spine_pitch": 8,
+     "head_yaw": -20,
+     "head_pitch": -6,
+     "foot_l": [
+      0.12,
+      0.087,
+      0.55
+     ],
+     "fyaw_l": 12,
+     "foot_r": [
+      -0.2,
+      0.087,
+      0.26
+     ],
+     "fyaw_r": 40,
+     "aswing_l": 52,
+     "abend_l": 115,
+     "aswing_r": 42,
+     "abend_r": 125,
+     "fingers_l": {
+      "fist": 1
+     },
+     "fingers_r": {
+      "fist": 1
+     }
+    }
+   }
+  ]
+ }
+}
