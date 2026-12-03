@@ -26,6 +26,10 @@ const IVORY = "#e9e7e2", GRAPHITE = "#3b3f45";
 const LEAN = 0.12, DARK_LEAN = 0.06;
 // A ball's segments around and from pole to pole: as drawn, and for the solid the measures read.
 const SPHERE = { drawn: [40, 24], solid: [8, 6] };
+// How far inside a ball's surface a limb end's rim lies (m): the ball fills that much past the end, so no gap shows.
+const GAP = 0.0025;
+/** How far from a joint a limb end of radius r runs into the ball of radius `ball` there: its rim GAP inside the ball. */
+const into = (ball, r) => Math.sqrt(Math.max(0, (ball - GAP) ** 2 - r * r));
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -44,9 +48,12 @@ function corners({ origin, axis, side, front, rows }) {
 	return new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(out, 3));
 }
 
-/** The face plate: a rounded rectangle `w` x `h` (corner radius r) centred at height y on the front of the head, laid
- *  on its surface (each point cast onto the head from the front) and lifted `proud` off it along the surface normal. */
-function visor(head, { y, w, h, r, proud }) {
+/** The visor: a band with round ends, placed in shares of the head as drawn (doll-shapes.js visor: measured from the
+ *  chin up, never from the crown), laid on the face (each point cast onto the head from the front) and lifted `proud`
+ *  off it along the surface normal. */
+function visor(head, { at: share, w: sw, h: sh, proud }) {
+	head.computeBoundingBox();
+	const { min, max } = head.boundingBox, H = max.y - min.y, y = min.y + share * H, w = sw * (max.x - min.x), h = sh * H, r = h / 2;
 	const mesh = new THREE.Mesh(head), ray = new THREE.Raycaster(), ARC = 6, RINGS = 6, STEP = 0.005, corner = [];
 	for (const [cx, cy, from] of [[1, 1, 0], [-1, 1, 90], [-1, -1, 180], [1, -1, 270]]) for (let i = 0; i <= ARC; i++) {
 		const ang = ((from + (90 * i) / ARC) * Math.PI) / 180;
@@ -86,15 +93,16 @@ function layout(S, solid = false) {
 	if (!solid) put("Head", visor(head, S.visor), "face");
 	put("Neck", tube({ ...COLUMN, origin: [0, 0, S.neck.z] }, S.neck));
 	put("Spine2", piece({ ...COLUMN, ...S.chest }));
+	put("Spine2", piece({ ...COLUMN, ...S.waist }), "joint");
 	put("Spine", piece({ ...COLUMN, ...S.abdomen }));
 	put("Hips", piece({ ...COLUMN, ...S.pelvis }));
 	for (const side of ["Left", "Right"]) {
 		const k = side === "Left" ? 1 : -1, out = [k, 0, 0], J = name => restOf(`${side}${name}`);
 		for (const [joint, r] of Object.entries(S.balls)) put(`${side}${joint}`, ball(J(joint), r), "joint");
-		// a limb from its joint toward the next: t1 of its table is how far short of the next joint it ends
+		// a limb from its joint toward the next, each end run into the ball there (or starting at the table's t0)
 		const limb = (joint, next, c, sideways) => {
-			const axis = sub(J(next), J(joint));
-			put(`${side}${joint}`, tube({ origin: J(joint), axis, side: sideways, front: FRONT }, { ...c, t1: Math.hypot(...axis) - c.t1 }));
+			const axis = sub(J(next), J(joint)), t0 = c.t0 ?? into(S.balls[joint], c.r0), t1 = Math.hypot(...axis) - into(S.balls[next], c.r1);
+			put(`${side}${joint}`, tube({ origin: J(joint), axis, side: sideways, front: FRONT }, { ...c, t0, t1 }));
 		};
 		limb("Arm", "ForeArm", S.upperArm, UP);
 		limb("ForeArm", "Hand", S.foreArm, UP);

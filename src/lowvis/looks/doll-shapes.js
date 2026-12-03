@@ -33,53 +33,68 @@ const round = rows => rows.map(([t, w, d, os = 0, of = 0]) => [t, os, of, egg(w 
  *  rounded; lift raises the sole toward the toe (the part's front is up). */
 const boot = rows => rows.map(([t, w, h, lift = 0]) => [t, 0, h * 0.4 + lift, egg(w / 2, h * 0.6, h * 0.4, 2.6, 8)]);
 
-// A smooth egg, 0.234 m high, 0.162 wide and 0.204 deep, widest at the crown, the front flatter than the back (the
-// face plane), the chin a little forward. No ears, no features: the visor (doll.js) tells where it faces.
+// A smooth egg, widest at the crown, the chin a little forward, no ears and no features. Its front is a flatter face
+// plane at eye height (a squarer section, exponent 4), where the visor lies. The rows are drawn at HEAD_K of their
+// size about the crown, so the top stays where it is (STANDS.doll) and the chin comes down: 0.246 m high, 0.170 wide,
+// 0.214 deep, a figure of about 7.1 heads.
+const HEAD_TOP = 1.758, HEAD_Z = -0.008, HEAD_K = 1.05;
 const HEAD = [
 	oval(1.5245, 0.026, 0.05, -0.006, 2.2),
 	oval(1.5405, 0.054, 0.072, -0.046, 2.4),
 	oval(1.5685, 0.068, 0.086, -0.082, 2.8, 2.2),
-	oval(1.6125, 0.075, 0.092, -0.102, 3, 2.2),
-	oval(1.6585, 0.079, 0.094, -0.11, 3, 2.2),
-	oval(1.7025, 0.081, 0.091, -0.11, 2.8, 2.2),
+	oval(1.6125, 0.075, 0.092, -0.102, 4, 2.2),
+	oval(1.6585, 0.079, 0.094, -0.11, 4, 2.2),
+	oval(1.7025, 0.081, 0.09, -0.11, 3.2, 2.2),
 	oval(1.7305, 0.074, 0.078, -0.098, 2.5, 2.1),
 	oval(1.7485, 0.054, 0.054, -0.072, 2.2),
-	oval(1.7585, 0.026, 0.022, -0.036, 2),
-];
+	oval(HEAD_TOP, 0.026, 0.022, -0.036, 2),
+].map(([y, os, z, shape]) => [+(HEAD_TOP - (HEAD_TOP - y) * HEAD_K).toFixed(5), os, +(HEAD_Z + (z - HEAD_Z) * HEAD_K).toFixed(5), shape.map(r => +(r * HEAD_K).toFixed(5))]);
 
 export const DOLL = Object.freeze({
 	head: { rows: HEAD, start: "flat", end: "flat" },
-	// The dark face plate: a rounded rectangle laid on the face at eye height, `proud` in front of it.
-	visor: { y: 1.6505, w: 0.105, h: 0.06, r: 0.024, proud: 0.0015 },
-	// A short post from inside the chest top to inside the head (z: its axis), about 35 mm of it showing.
-	neck: { z: -0.026, t0: 1.47, r0: 0.037, t1: 1.565, r1: 0.034 },
-	// The chest plate: widest at the shoulder line, a gentle flat front, tapering to the lower rib edge, which tucks
-	// into the abdomen. The shoulder balls carry the shoulder line out to about 0.42 m. Its front stays behind the block
+	// The visor: a dark band with round ends across the face at eye level, given in shares of the head (doll.js measures
+	// the head from the chin up): its centre `at` of the head's height above the chin, `w` of its width wide, `h` of its
+	// height tall, `proud` metres off the face plane.
+	visor: { at: 0.58, w: 0.66, h: 0.14, proud: 0.001 },
+	// A short post from inside the chest top to inside the head (z: its axis), about 20 mm of it showing under the chin.
+	neck: { z: -0.026, t0: 1.47, r0: 0.037, t1: 1.555, r1: 0.034 },
+	// The chest plate: widest at the shoulder line, a gentle flat front, its lower end rounded off so it meets the
+	// abdomen in one clean crease. The shoulder balls carry the shoulder line out to about 0.42 m. Its front stays behind the block
 	// look's chest (engine-simple/load.js CHEST: where the engine holds a load against the body).
 	chest: {
-		rows: [slab(1.205, 0.112, 0.072, -0.08, 0.05), slab(1.25, 0.124, 0.088, -0.094, 0.055), slab(1.32, 0.142, 0.099, -0.102, 0.06),
-			slab(1.39, 0.158, 0.099, -0.106, 0.064), slab(1.44, 0.162, 0.086, -0.106, 0.066), slab(1.475, 0.138, 0.062, -0.1, 0.06), slab(1.5, 0.082, 0.03, -0.08, 0.04)],
+		rows: [slab(1.185, 0.07, 0.046, -0.054, 0.034), slab(1.2, 0.1, 0.07, -0.076, 0.048), slab(1.225, 0.118, 0.082, -0.088, 0.054), slab(1.26, 0.13, 0.09, -0.096, 0.058), slab(1.32, 0.148, 0.099, -0.102, 0.062),
+			slab(1.39, 0.166, 0.099, -0.106, 0.066), slab(1.44, 0.172, 0.086, -0.106, 0.068), slab(1.475, 0.146, 0.062, -0.1, 0.062), slab(1.5, 0.086, 0.03, -0.08, 0.042)],
 		start: "flat", end: "flat",
 	},
-	// The abdomen: narrower than both, pinched at the waist, its ends inside the chest and the pelvis.
+	// The waist band: a dark ring on the chest's lower end (it turns with the chest), proud of the chest and the abdomen
+	// where they meet, so the joint of the torso reads as one, like the limbs' balls.
+	waist: {
+		rows: [oval(1.168, 0.096, 0.07, -0.072, 2.6), oval(1.18, 0.112, 0.081, -0.085, 2.6), oval(1.216, 0.119, 0.086, -0.091, 2.6), oval(1.234, 0.104, 0.074, -0.08, 2.6)],
+		start: "flat", end: "flat",
+	},
+	// The abdomen: narrower than both, pinched at the waist, each end well inside the chest and the pelvis.
 	abdomen: {
-		rows: [oval(1.07, 0.098, 0.07, -0.072, 2.6), oval(1.12, 0.108, 0.078, -0.078, 2.6), oval(1.17, 0.104, 0.08, -0.076, 2.6), oval(1.22, 0.112, 0.086, -0.082, 2.6), oval(1.26, 0.108, 0.084, -0.082, 2.6)],
+		rows: [oval(1.06, 0.1, 0.07, -0.072, 2.6), oval(1.12, 0.106, 0.078, -0.078, 2.6), oval(1.16, 0.1, 0.076, -0.074, 2.6), oval(1.2, 0.104, 0.078, -0.078, 2.6), oval(1.25, 0.11, 0.082, -0.082, 2.6)],
 		start: "flat", end: "flat",
 	},
-	// The pelvis: a rounded block about 0.3 wide and 0.2 tall, narrowing to the crotch like briefs, so the hip balls show
-	// at its lower corners.
+	// The pelvis: a rounded block about 0.3 wide and 0.2 tall, its sides coming down over the thigh tops (which run up
+	// inside it), narrowing to the crotch like briefs; its top rounded off into the abdomen.
 	pelvis: {
-		rows: [oval(0.905, 0.03, 0.06, -0.05, 2.4), oval(0.935, 0.085, 0.084, -0.08, 2.6), oval(0.975, 0.125, 0.096, -0.098, 2.8), oval(1.025, 0.146, 0.096, -0.1, 3),
-			oval(1.07, 0.144, 0.094, -0.098, 3), oval(1.1, 0.13, 0.088, -0.09, 2.8), oval(1.118, 0.108, 0.076, -0.078, 2.4)],
+		rows: [oval(0.9, 0.034, 0.06, -0.05, 2.4), oval(0.925, 0.1, 0.086, -0.082, 2.8), oval(0.96, 0.135, 0.096, -0.098, 3), oval(1.01, 0.15, 0.098, -0.102, 3),
+			oval(1.06, 0.146, 0.094, -0.098, 3), oval(1.09, 0.13, 0.087, -0.089, 2.8), oval(1.11, 0.112, 0.078, -0.08, 2.6), oval(1.125, 0.074, 0.054, -0.056, 2.2)],
 		start: "flat", end: "flat",
 	},
-	// Ball joints: a sphere of this radius centred on each joint, on that joint (the child), so it turns about its centre.
-	balls: { Arm: 0.058, ForeArm: 0.046, Hand: 0.032, UpLeg: 0.062, Leg: 0.052, Foot: 0.037 },
-	// Limbs as capsules: t0 from the limb's own joint, t1 back from the next joint (the part ends there), radii r0 and r1.
-	upperArm: { t0: 0.046, r0: 0.051, t1: 0.05, r1: 0.044 },
-	foreArm: { t0: 0.05, r0: 0.045, t1: 0.044, r1: 0.034 },
-	thigh: { t0: 0.1, r0: 0.077, t1: 0.078, r1: 0.058, kd: 1.06 },
-	shin: { t0: 0.07, r0: 0.056, t1: 0.064, r1: 0.038, kd: 1.04 },
+	// Ball joints: a sphere of this radius centred on each joint and hung on it, so it turns about its own centre. At the
+	// shoulder, elbow, wrist, knee and ankle it is about 1.2 times the limb's radius there, so it shows as a ball past
+	// both limb ends in any rotation; the hip ball sits mostly inside the pelvis and shows at its lower corners.
+	balls: { Arm: 0.06, ForeArm: 0.053, Hand: 0.041, UpLeg: 0.07, Leg: 0.07, Foot: 0.046 },
+	// Limbs as round tapered capsules, radius r0 at the limb's own joint and r1 at the next (kd: depth over width). Each
+	// end runs into its joint's ball until its rim lies GAP inside the ball's surface (doll.js), so the ball fills the
+	// joint and covers the rounded end; t0 instead fixes where a limb starts (the thigh, up inside the pelvis).
+	upperArm: { r0: 0.052, r1: 0.044 },
+	foreArm: { r0: 0.044, r1: 0.034 },
+	thigh: { t0: 0.055, r0: 0.077, r1: 0.058, kd: 1.06 },
+	shin: { r0: 0.056, r1: 0.038, kd: 1.04 },
 	// Hands along the arm from the wrist: the side axis is up in the T-pose (the palm faces down, the thumb forward).
 	// Rows [t, thickness, breadth, offset toward the back of the hand]. The open hand is a flat mitten; the fist is a
 	// shorter, thicker mass, its fingers curled under. thumb: [from, to] as [along, up, forward] from the wrist, radius.
