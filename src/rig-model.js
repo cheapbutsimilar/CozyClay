@@ -8,7 +8,7 @@
 // (callers scale it by 0.01) holding the root bone and two skinned meshes on one skeleton, `Figure_Surface` (the body)
 // and `Figure_Joints` (the dark parts: soles, eyes), with position, normal, uv, skinIndex and skinWeight.
 import * as THREE from "three";
-import { LOOKS } from "./lowvis/looks/index.js";
+import { LOOKS, lookIn } from "./lowvis/looks/index.js";
 import { JOINTS, SOURCE_REST_QUAT } from "./lowvis/rig17.js";
 import { FIGURE } from "./lowvis/studio/figure.js";
 import xBot from "./motion3/rigs/x-bot-tpose.json" with { type: "json" };
@@ -72,7 +72,8 @@ function cut(geometry, edge) {
 /** The look's drawn meshes at the rig's bind pose, as [{ material, geometry (cm, bind world), bones (one index per triangle) }]. */
 function drawnParts(rig, bones, look) {
 	const index = Object.fromEntries(rig.bones.map((b, i) => [b.name, i])), share = carriers(rig, bones);
-	const body = (LOOKS[look] ?? LOOKS.block)({});
+	// a look whose model file is not read yet (node before loadMannequin; the Studio waits for it) is made as the cube look
+	const body = (LOOKS[lookIn(look) ? look : "cube"] ?? LOOKS.block)({});
 	const pos = new Float32Array(JOINTS.length * 3), quat = new Float32Array(JOINTS.length * 4);
 	const p = new THREE.Vector3(), q = new THREE.Quaternion(), rest = new THREE.Quaternion();
 	JOINTS.forEach((joint, j) => {
@@ -82,13 +83,15 @@ function drawnParts(rig, bones, look) {
 		bone.getWorldQuaternion(q).multiply(rest.fromArray(SOURCE_REST_QUAT[j]).invert()).toArray(quat, j * 4);
 	});
 	body.setPose(pos, quat, 0);
-	body.object3D.updateMatrixWorld(true);
-	const groups = body.object3D.children, toCm = new THREE.Matrix4().makeScale(CM, CM, CM), parts = [];
+	// a look of one skin (mannequin) answers its rest body cut into joint groups (bake), as the other looks draw theirs
+	const drawn = body.bake?.() ?? body.object3D;
+	drawn.updateMatrixWorld(true);
+	const groups = drawn.children, toCm = new THREE.Matrix4().makeScale(CM, CM, CM), parts = [];
 	const line = new THREE.Line3(), near = new THREE.Vector3();
-	body.object3D.traverse(node => {
+	drawn.traverse(node => {
 		if (!node.isMesh || !node.geometry?.attributes?.position) return;
 		let top = node, shown = node.visible;
-		while (top.parent && top.parent !== body.object3D) { top = top.parent; shown &&= top.visible; }
+		while (top.parent && top.parent !== drawn) { top = top.parent; shown &&= top.visible; }
 		const joint = groups.indexOf(top);
 		if (!shown || joint < 0 || joint >= JOINTS.length) return;
 		let geometry = (node.geometry.index ? node.geometry.toNonIndexed() : node.geometry.clone()).applyMatrix4(toCm.clone().multiply(node.matrixWorld));
@@ -107,7 +110,7 @@ function drawnParts(rig, bones, look) {
 		}
 		parts.push({ material: [node.material].flat()[0], geometry, bones: owners });
 	});
-	body.object3D.traverse(node => { node.geometry?.dispose(); for (const m of [node.material].flat()) m?.dispose?.(); });
+	for (const object of new Set([drawn, body.object3D])) object.traverse(node => { if (!node.geometry?.userData.shared) node.geometry?.dispose(); for (const m of [node.material].flat()) if (!m?.userData?.shared) m?.dispose?.(); });
 	return parts;
 }
 

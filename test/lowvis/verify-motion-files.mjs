@@ -38,9 +38,9 @@ try {
 		assert.deepEqual(readdirSync(runs).sort(), Array.from({ length: 19 }, (_, k) => `agent-${k + 6}`).sort(), "the newest 19 runs stay, the 6 oldest are removed");
 		assert.equal(runFiles("agent-a", { root: here.outDir }).kept, 20);
 		// a checkout's run clips (public/lowvis/clips/pi) never go into a build: vite would copy public/ into dist and the package;
-		// the one build every caller runs removes dist/lowvis after vite (tools/prune-dist.mjs, which the tarball check backs)
+		// the one build every caller runs removes dist/lowvis/clips after vite (tools/prune-dist.mjs, which the tarball check backs)
 		assert.match(JSON.parse(readFileSync(join(REPO, "package.json"), "utf8")).scripts.build, /^vite build && node tools\/prune-dist\.mjs(?: |$)/, "the build leaves the run clips out");
-		assert.match(readFileSync(join(REPO, "tools/prune-dist.mjs"), "utf8"), /const DEV_ONLY = \["lowvis"\];/, "all of dist/lowvis, run clips and demo clips");
+		assert.match(readFileSync(join(REPO, "tools/prune-dist.mjs"), "utf8"), /const DEV_ONLY = \["lowvis\/clips"\];/, "all of dist/lowvis/clips, run clips and demo clips; the figure's model (dist/lowvis/models) stays");
 		console.log("ok layout: a checkout keeps today's places; an installed package writes into the config folder and keeps the newest 20 runs");
 	}
 

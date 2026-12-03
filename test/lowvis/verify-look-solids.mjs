@@ -1,14 +1,17 @@
 #!/usr/bin/env node
 // The solids the inside measure reads (src/lowvis/looks/solids.js, no three.js) are the solids of the looks as drawn
-// (parts.js solidsOf over block.js and cube.js, three's convex hull): the same looks, the same solids per joint in the
+// (parts.js solidsOf over block.js, cube.js and mannequin-figure.js, three's convex hull): the same looks, the same solids per joint in the
 // same order, the same corners, triangles, normals, edges and boxes, number for number. A change to a look's shape
 // fails here until drawn-solids.js is written again from the looks: node test/lowvis/verify-look-solids.mjs --write
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 import { blockSolids } from "../../src/lowvis/looks/block.js";
 import { cubeSolids } from "../../src/lowvis/looks/cube.js";
+import { loadMannequin } from "../../src/lowvis/looks/mannequin-asset.js";
+import { mannequinSolids } from "../../src/lowvis/looks/mannequin-figure.js";
 
-const DRAWN = { block: blockSolids, cube: cubeSolids };
+assert.ok(await loadMannequin(), "the mannequin look's model is read (public/lowvis/models/mannequin-male.glb)");
+const DRAWN = { block: blockSolids, cube: cubeSolids, mannequin: mannequinSolids };
 const FILE = new URL("../../src/lowvis/looks/drawn-solids.js", import.meta.url);
 
 if (process.argv.includes("--write")) {

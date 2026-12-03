@@ -1,5 +1,7 @@
 import * as THREE from "three";
 import { buildRigModel } from "./rig-model.js";
+import { lookPending } from "./lowvis/looks/index.js";
+import { FIGURE } from "./lowvis/studio/figure.js";
 import { applyHipsOffset, applyPose, primeBindPose, POSE_BONES } from "./poses.js";
 
 /**
@@ -48,7 +50,8 @@ function thumbRenderer() {
 const thumbRigCache = new Map(); // model id -> Promise<Group (prepared clone)>
 function thumbRig(model) {
 	if (!thumbRigCache.has(model)) {
-		thumbRigCache.set(model, Promise.resolve().then(() => {
+		// the rig model is made from the look the Studio draws, which may wait for its model file (lowvis/looks lookPending)
+		thumbRigCache.set(model, Promise.resolve(lookPending(FIGURE ?? "block")).then(() => {
 			const rig = buildRigModel(model);
 			rig.scale.setScalar(0.01); // the rig model is in centimetres
 			const jointTint = new THREE.Color(BODY_CLAY).multiplyScalar(0.45);

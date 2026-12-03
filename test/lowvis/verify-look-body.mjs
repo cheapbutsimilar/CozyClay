@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 // A character at scale 1 is the body of the look the Studio draws it in (src/lowvis/studio/figure.js lookBody): for the
-// cube look the owner's 1.653 m body (standing, arms down), for the block look the rig's own, as before.
+// cube look and the mannequin look (the default) the owner's 1.653 m body (standing, arms down), for the block look the
+// rig's own, as before.
 //  1. the manual: at the rig's body it is the manual of before, byte for byte, for every variant and set of switched-off
 //     names; at the cube's it states that body's sizes, each the engine's own body at scale 1 to the rounding
 //  2. the compile tool (figure cube) builds a body of scale s as the rig's times the look's body x s, tells its scale as written and
 //     its height as built, and keeps the scene as written; runScene states the look's body in the manual
-//  3. the drawn cube look at scale 1 stands 1.653 m with the arms down; standingHeight is each look's drawn height
+//  3. the drawn cube look and the drawn mannequin look at scale 1 stand 1.653 m with the arms down; standingHeight is
+//     each look's drawn height
 //  4. installClip: a clip body of the engine's size is the cast member's scale over the look's body; its take is of the
-//     engine's size; runMotion's request is the one of the block look
+//     engine's size; runMotion's request is the one of the block look; nothing named at launch is the mannequin look
 //  5. a stage stored under a look of another body is carried over: each rig character stands as large as before, its
 //     take and everything else as stored; a stage of the page's own body (the block look: none) is byte for byte
 import "./block-figure.mjs"; // the block figure's numbers (figure.js: the launch names the look)
@@ -21,6 +23,8 @@ import { runScene } from "../../src/lowvis/pi/harness.mjs";
 import * as THREE from "three";
 import { INDEX as J, REST, TIPS } from "../../src/lowvis/rig17.js";
 import { cube } from "../../src/lowvis/looks/cube.js";
+import { loadMannequin } from "../../src/lowvis/looks/mannequin-asset.js";
+import { mannequin } from "../../src/lowvis/looks/mannequin-figure.js";
 import { bodyScale, carriedOver, figureOf, lookBody, scaleOf, scaleRoom, standingHeight } from "../../src/lowvis/studio/figure.js";
 import { LOOKS } from "../../src/lowvis/looks/index.js";
 import { buildClip } from "../../src/lowvis/engine-simple/engine.js";
@@ -32,7 +36,8 @@ import { skeletonFor } from "../../src/motion3/rigs/index.js";
 import { createSceneStage, serializeSceneDocument, readSceneDocument } from "../../src/scenes.js";
 import { runMotion } from "../../bin/agent/motion-run.mjs";
 
-const B = lookBody("cube"), tmp = mkdtempSync(join(tmpdir(), "look-body-"));
+const B = lookBody("cube"), M = lookBody("mannequin"), tmp = mkdtempSync(join(tmpdir(), "look-body-"));
+assert.ok(await loadMannequin(), "the mannequin look's model is read: every look below is drawn whole");
 const subsets = list => list.reduce((all, x) => [...all, ...all.map(s => [...s, x])], [[]]);
 const SAID = /^Metres, Y up, .*?It stands ([\d.]+) m tall, Hips joint ([\d.]+) m and shoulders ([\d.]+) m over the floor, ([\d.]+) m from shoulder to wrist\.(.*)$/m;
 assert.equal(lookBody(), 1, "the block figure named at launch (block-figure.mjs): the rig's own body");
@@ -71,7 +76,7 @@ assert.deepEqual(tool.state.last.scene.characters.map(c => c.scale ?? 1), [1, 1.
 	real.forEach((v, k) => assert.ok(Math.abs(said[k] - v) <= 0.03, `size ${k}: the manual's ${said[k]} against the built ${v.toFixed(3)}`));
 	assert.match(r.text, new RegExp(`^bodies \\(as built and drawn\\): w: scale 1\\.2 = ${(TIPS.Head[1] * 1.2 * B).toFixed(2)} m tall$`, "m"), "the bodies line: the scale as written, the height as built");
 }
-for (const [env, b] of [[{ COZYCLAY_FIGURE: "cube" }, B], [{}, B], [{ COZYCLAY_FIGURE: "block" }, 1]]) {
+for (const [env, b] of [[{ COZYCLAY_FIGURE: "cube" }, B], [{ COZYCLAY_FIGURE: "mannequin" }, M], [{}, M], [{ COZYCLAY_FIGURE: "block" }, 1]]) {
 	const record = await runScene({ name: "look-body", request: "x", variant: "studio", env, outDir: join(tmp, "run") });
 	assert.equal(record.infraError?.at, "setup", "no proxy in this test: the run stops before a model call");
 	assert.equal(record.prompt.systemChars, systemPrompt("studio", [], b, figureOf(env)).length, `${JSON.stringify(env)}: the manual of body ${b} and of that look's drawn parts`);
@@ -86,6 +91,12 @@ console.log("ok compile tool and runScene: the cube's scale 1 is built as the ri
 	const stand = top(cube, c.pos, c.quat) * B, tpose = top(cube, new Float32Array(REST.flat()), new Float32Array(REST.flatMap(() => [0, 0, 0, 1]))) * B;
 	assert.ok(Math.abs(stand - 1.653) < 0.002, `the cube look stands ${stand.toFixed(4)} m tall with the arms down at scale 1`);
 	assert.ok(Math.abs(tpose - 1.658) < 0.002, `and ${tpose.toFixed(4)} m in the T-pose`);
+	// the mannequin (nothing named at launch) has the cube's body and stands as tall: a stage, a take or an engine body made
+	// under the cube look keeps its size under the mannequin
+	const mannequinStand = top(mannequin, c.pos, c.quat) * M;
+	assert.equal(M, B, "the mannequin look's body is the cube look's");
+	assert.ok(Math.abs(mannequinStand - 1.653) < 0.0006, `the mannequin look stands ${mannequinStand.toFixed(4)} m tall with the arms down at scale 1`);
+	assert.equal(standingHeight({ model: TRACK_RIG, scale: M }, "mannequin"), 1.653, "the mannequin look's body is told as 1.653 m");
 	// standingHeight (the closeup's stand-in, the agent's standingHeightM) is the drawn look at the body: here (node) the rig's own body
 	for (const [name, look] of Object.entries(LOOKS)) {
 		const drawn = top(look, c.pos, c.quat);
@@ -96,7 +107,7 @@ console.log("ok compile tool and runScene: the cube's scale 1 is built as the ri
 	assert.equal(standingHeight({ model: TRACK_RIG, scale: B }, "cube"), 1.653, "the cube look's body (here a scale of the rig's own) is told as 1.653 m");
 	for (const s of [0.2, 0.5, 3]) assert.ok(Math.abs(standingHeight({ model: TRACK_RIG, scale: B * s }, "cube") - stand * s) < 0.0006, `at scale ${s} to the millimetre`);
 	assert.equal(standingHeight({ model: "y-bot-tpose", scale: 1 }), null, "no look draws another model");
-	console.log(`ok the cube look at scale 1: ${stand.toFixed(3)} m standing, ${tpose.toFixed(3)} m in the T-pose; every look's standingHeight is its drawn height`);
+	console.log(`ok the cube look at scale 1: ${stand.toFixed(3)} m standing, ${tpose.toFixed(3)} m in the T-pose; the mannequin ${mannequinStand.toFixed(3)} m standing; every look's standingHeight is its drawn height`);
 }
 
 // --- 4: installClip and runMotion ---
@@ -117,9 +128,10 @@ console.log("ok compile tool and runScene: the cube's scale 1 is built as the ri
 		await runMotion({ words: "they wave", memoryKey: null, hub: { command: async () => DESCRIBE }, workspaceHandle: "ws", invoke: async () => ({ affectedIds: [] }), env, deps });
 		return runs[0];
 	};
-	const plain = await go({ COZYCLAY_FIGURE: "block" }), cube = await go({ COZYCLAY_FIGURE: "cube" });
-		const unnamed = await go({});
-		assert.deepEqual([unnamed.request, unnamed.bodies], [cube.request, cube.bodies], "nothing named at launch: the cube look");
+	const plain = await go({ COZYCLAY_FIGURE: "block" }), cube = await go({ COZYCLAY_FIGURE: "cube" }), named = await go({ COZYCLAY_FIGURE: "mannequin" });
+	const unnamed = await go({});
+	assert.deepEqual([unnamed.request, unnamed.bodies, figureOf(unnamed.env)], [named.request, named.bodies, "mannequin"], "nothing named at launch: the mannequin look");
+	assert.deepEqual([named.request, named.bodies], [cube.request, cube.bodies], "the mannequin's body is the cube's: the same request and bodies");
 	assert.equal(cube.request, plain.request, "the request is the block look's: no start size, no scale 1 written out");
 	assert.deepEqual(cube.bodies, plain.bodies);
 	console.log("ok installClip and runMotion: the cast member's scale is the clip's over the look's body, the take of the engine's size");

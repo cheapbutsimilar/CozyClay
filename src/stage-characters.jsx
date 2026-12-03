@@ -10,6 +10,7 @@ import { applyPartColours } from "./part-colours.js";
 import { applyHipsOffset, applyPose, primeBindPose } from "./poses.js";
 import { REST_BONES } from "./stage-startup-defaults.js";
 import { buildRigModel } from "./rig-model.js";
+import { LookReady } from "./lowvis/studio/look-ready.jsx";
 import { heldFrame, useStepMode } from "./stepping-store.js";
 import { playbackFrame, usePlaybackSnapshot } from "./motion/playback-frame-store.js";
 import { placementAt } from "./root-path.js";
@@ -24,7 +25,8 @@ export const Character = memo(function Character({ character, ...props }) {
 	// a model the Studio cannot make (a scene from another build) falls back to the proxy figure instead of crashing the stage
 	return (
 		<CharacterLoadBoundary key={props.model} url={props.model} fallback={<ProxyFigure {...props} />}>
-			<RiggedCharacter {...props} />
+			{/* the rig model is made from the look the Studio draws: a look of a model file waits for the file */}
+			<LookReady><RiggedCharacter {...props} /></LookReady>
 		</CharacterLoadBoundary>
 	);
 });

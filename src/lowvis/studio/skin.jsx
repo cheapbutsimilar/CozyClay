@@ -23,12 +23,14 @@ export function LowvisSkin({ rig, tint, colour = null, scale = 1, pickId = null,
 		invalidate();
 		return () => { for (const node of hidden) { node.visible = true; delete node.userData.underLook; } invalidate(); };
 	}, [rig, invalidate]);
+	// a look drawn from a model file (mannequin) fills in once the file is in: draw that frame
+	useEffect(() => { let live = true; body.ready?.then(() => live && invalidate()); return () => { live = false; }; }, [body, invalidate]);
 	useEffect(() => () => {
 		const materials = new Set();
 		body.object3D.traverse(node => {
 			if (!node.isMesh && !node.isLine) return;
-			node.geometry?.dispose();
-			for (const material of [node.material].flat()) if (material) materials.add(material);
+			if (!node.geometry?.userData.shared) node.geometry?.dispose(); // shared: every figure of the look draws it (mannequin-figure.js)
+			for (const material of [node.material].flat()) if (material && !material.userData.shared) materials.add(material);
 		});
 		for (const material of materials) material.dispose();
 	}, [body]);

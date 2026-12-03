@@ -25,7 +25,7 @@ const rot = (c, f, j) => { const i = (f * 17 + j) * 4; return [c.quat[i], c.quat
 const B = lookBody("cube");
 
 // --- 1. the parts: one per joint the look draws on, the box around its solids, named for the joint ---
-for (const look of ["cube", "block"]) {
+for (const look of ["mannequin", "cube", "block"]) {
 	const parts = bodyParts(look), solids = LOOK_SOLIDS[look]();
 	assert.deepEqual(parts.map(p => p.name), JOINTS.filter(n => solids.some(s => JOINTS[s.joint] === n)), `${look}: a part for each joint the look draws on, in the rig's order`);
 	assert.ok(!parts.some(p => /Hand$/.test(p.name)), `${look}: the hands are no parts (the solids leave them out)`);

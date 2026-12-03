@@ -1,16 +1,24 @@
 // The looks of the 17-joint figure. Each is ({ tint }) => { object3D, setPose(pos, quat, frame) } where pos/quat
 // are a clip character's flat arrays (src/lowvis/clip.js) and frame is the frame index to show. colour (optional, with
-// tint): the character's own colour; the block look then has that colour.
+// tint): the character's own colour; the block and mannequin looks then have that colour. A look drawn from a model
+// file (mannequin) has `pending` and `loaded` on its maker: the promise of the file's read, and whether it is done.
 import { block } from "./block.js";
 import { box } from "./box.js";
 import { cube } from "./cube.js";
 import { capsuleLook as capsule } from "./capsule.js";
 import { man, woman } from "./mannequin.js";
+import { mannequin } from "./mannequin-figure.js";
 import { stick } from "./stick.js";
 import { JOINT_COUNT } from "../rig17.js";
 
-export const LOOKS = { box, capsule, stick, man, woman, block, cube };
+export const LOOKS = { box, capsule, stick, man, woman, block, cube, mannequin };
 export { DEFAULT_TINT } from "./parts.js";
+
+/** null when look `name` can be made now (whole), else a promise that settles when its model file is in (it never
+ *  rejects); the first ask starts the read. */
+export const lookPending = name => LOOKS[name]?.pending?.() ?? null;
+/** Whether look `name` can be made whole now, asking nothing: no model file, or its file is read (or failed). */
+export const lookIn = name => LOOKS[name]?.loaded?.() ?? true;
 
 /** `look` for a clip character of `scale` (clip.js): drawn that large about its joints; setPose takes the clip's arrays as before. */
 export function sizedLook(look, scale = 1) {

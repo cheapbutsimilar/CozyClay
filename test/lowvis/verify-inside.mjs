@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The inside rows of the motion tool (inside.mjs, measure.mjs, compile-tool.mjs) on scenes made here (inside-cases.mjs):
-// bodies of both looks and of scales 0.5 to 2 standing in, walking through, beside and into props, thin and turned
+// bodies of the three looks and of scales 0.5 to 2 standing in, walking through, beside and into props, thin and turned
 // ones, sitting and lying on a prop and then walking through it, a foot put on a box, props keyed, launched, held,
 // carried and placed, riding on a prop and on a joint, a hollow prop, the same scenes listed the other way.
 // 1. The pairs told are exactly the case's own.
@@ -31,7 +31,9 @@ import { buildClip } from "../../src/lowvis/engine-simple/engine.js";
 import { serializeClip } from "../../src/lowvis/clip.js";
 import { block } from "../../src/lowvis/looks/block.js";
 import { cube } from "../../src/lowvis/looks/cube.js";
-import { INDEX as J, JOINT_COUNT } from "../../src/lowvis/rig17.js";
+import { loadMannequin } from "../../src/lowvis/looks/mannequin-asset.js";
+import { mannequinSolids } from "../../src/lowvis/looks/mannequin-figure.js";
+import { INDEX as J, JOINTS, JOINT_COUNT } from "../../src/lowvis/rig17.js";
 import { CASES } from "./inside-cases.mjs";
 import { lookBody } from "../../src/lowvis/studio/figure.js";
 
@@ -53,7 +55,11 @@ const drawn = figure => figure.object3D.children.flatMap((group, joint) => HANDS
 	}
 	return { joint, pts: [...new Map(pts.map(p => [key(p.toArray()), p.toArray()])).values()], normals: [...normals.values()], edges: [...edges.values()] };
 }));
-const SOLIDS = { block: drawn(block()), cube: drawn(cube()) };
+// the mannequin draws one skin, not a mesh per joint: its solids as the look takes them off that skin (mannequinSolids,
+// verify-look-solids.mjs holds them equal to drawn-solids.js), each hung on its joint's group as the other looks' meshes
+await loadMannequin();
+const asGroups = solids => ({ object3D: { children: JOINTS.map((_, j) => ({ children: solids.filter(o => o.joint === j).map(o => ({ isMesh: true, position: new THREE.Vector3(), geometry: { attributes: { position: { array: o.v.flat() } } } })) })) } });
+const SOLIDS = { block: drawn(block()), cube: drawn(cube()), mannequin: drawn(asGroups(mannequinSolids())) };
 const rot = (q, v) => { // v + 2w (q x v) + 2 q x (q x v)
 	const [x, y, z, w] = q, c1 = [y * v[2] - z * v[1], z * v[0] - x * v[2], x * v[1] - y * v[0]], c2 = [y * c1[2] - z * c1[1], z * c1[0] - x * c1[2], x * c1[1] - y * c1[0]];
 	return [v[0] + 2 * (w * c1[0] + c2[0]), v[1] + 2 * (w * c1[1] + c2[1]), v[2] + 2 * (w * c1[2] + c2[2])];

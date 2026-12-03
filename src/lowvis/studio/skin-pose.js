@@ -32,7 +32,7 @@ export function fingerBones(rig) {
 	return out;
 }
 /** { Left, Right }: 1 where that hand's middle finger is curled past CLOSED from its bind turn (take.js: a hand the clip
- *  holds), else 0. A look with a hold state (block.js, cube.js) draws such a hand closed. */
+ *  holds), else 0. A look with a hold state (block.js, cube.js, mannequin-figure.js) draws such a hand closed. */
 function handsClosed(fingers) {
 	const out = { Left: 0, Right: 0 };
 	for (const side of ["Left", "Right"]) {

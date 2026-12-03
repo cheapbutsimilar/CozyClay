@@ -255,12 +255,12 @@ const sceneJson = request => JSON.parse(request.split("\n").find(line => line.st
 // a page that draws another look than the launch names: no writer run, and the reason is told (figure.js lookClash)
 {
 	const drawing = figure => { const h = harness(); return { ...h, base: { ...h.base, hub: { command: async () => ({ ...DESCRIBE, figure }) } } }; };
-	for (const [env, figure] of [[{ COZYCLAY_FIGURE: "block" }, "cube"], [{}, "block"], [{ COZYCLAY_FIGURE: "cube" }, "box"]]) {
-		const { seen, base } = drawing(figure), own = env.COZYCLAY_FIGURE ?? "cube";
+	for (const [env, figure] of [[{ COZYCLAY_FIGURE: "block" }, "cube"], [{}, "block"], [{}, "cube"], [{ COZYCLAY_FIGURE: "cube" }, "box"], [{ COZYCLAY_FIGURE: "cube" }, "mannequin"]]) {
+		const { seen, base } = drawing(figure), own = env.COZYCLAY_FIGURE ?? "mannequin"; // nothing named: the mannequin look
 		await assert.rejects(runMotion({ ...base, env, words: "x", memoryKey: null }), error => error.code === "studio" && error.message === `The Studio page draws rig characters in the look "${figure}" and this Studio was started for the look "${own}": a motion is built for the body and the drawn parts of one look, so none was made. Open the page again from this Studio without ?figure= in its address, or start the Studio with COZYCLAY_FIGURE=${figure}.`);
 		assert.deepEqual([seen.runs.length, seen.installs.length], [0, 0], "the writer is not run and nothing is installed");
 	}
-	for (const [env, figure] of [[{ COZYCLAY_FIGURE: "block" }, "block"], [{}, "cube"], [{ COZYCLAY_FIGURE: "box" }, "box"], [{}, undefined]]) {
+	for (const [env, figure] of [[{ COZYCLAY_FIGURE: "block" }, "block"], [{}, "mannequin"], [{ COZYCLAY_FIGURE: "cube" }, "cube"], [{ COZYCLAY_FIGURE: "box" }, "box"], [{}, undefined]]) {
 		const { seen, base } = drawing(figure);
 		await runMotion({ ...base, env, words: "x", memoryKey: null });
 		assert.equal(seen.runs.length, 1, `page ${figure}, launch ${JSON.stringify(env)}: one look, the writer runs (a page that says no look is not checked)`);
@@ -330,16 +330,20 @@ const sceneJson = request => JSON.parse(request.split("\n").find(line => line.st
 	console.log("PASS runMotion: objects changed or added meanwhile answer motionFit");
 }
 
-// under a look with a body of its own (cube), the clip holds the engine's size and the answer the character's scale:
-// bodies and the remembered body a later edit is measured against (motion-fit.mjs) never hold the look's body
+// under a look with a body of its own (cube named at launch; the mannequin, named or not, has the same body), the clip
+// holds the engine's size and the answer the character's scale: bodies and the remembered body a later edit is measured
+// against (motion-fit.mjs) never hold the look's body
 {
-	const cube = { ...harness().base.env, COZYCLAY_FIGURE: "cube" }, B = lookBody("cube");
-	const at = async (scale, key) => { const { base } = harness({ clip: { frameCount: 48, characters: [{ id: "c1", ...(scale * B === 1 ? {} : { scale: scale * B }) }], props: [] } }); return runMotion({ ...base, env: cube, words: "x", memoryKey: key }); };
-	assert.equal("bodies" in await at(1, "conv-cube-1"), false, "a body at scale 1 is not named: its clip size is the look's body");
-	assert.deepEqual([...bodiesOf("conv-cube-1").values()], [{ id: "c1", scale: 1, tint: null }]);
-	assert.deepEqual(bodyFitOf(bodiesOf("conv-cube-1").get("c1"), { scale: 1 }), [], "an edit of a character at the motion's scale has no size line");
-	assert.deepEqual((await at(0.9, "conv-cube-2")).bodies, [{ id: "c1", scale: 0.9, tint: null }], "the character's scale, not 0.9 times the look's body");
-	assert.match(bodyFitOf(bodiesOf("conv-cube-2").get("c1"), { scale: 1.2 })[0], /^scale 1\.2, the motion's 0\.9: /);
+	for (const [look, named] of [["cube", { COZYCLAY_FIGURE: "cube" }], ["mannequin", {}]]) {
+		const { COZYCLAY_FIGURE: _block, ...unnamed } = harness().base.env, env = { ...unnamed, ...named }, B = lookBody(look); // the harness names the block figure
+		assert.ok(B !== 1, `the ${look} look has a body of its own`);
+		const at = async (scale, key) => { const { base } = harness({ clip: { frameCount: 48, characters: [{ id: "c1", ...(scale * B === 1 ? {} : { scale: scale * B }) }], props: [] } }); return runMotion({ ...base, env, words: "x", memoryKey: key }); };
+		assert.equal("bodies" in await at(1, `conv-${look}-1`), false, "a body at scale 1 is not named: its clip size is the look's body");
+		assert.deepEqual([...bodiesOf(`conv-${look}-1`).values()], [{ id: "c1", scale: 1, tint: null }]);
+		assert.deepEqual(bodyFitOf(bodiesOf(`conv-${look}-1`).get("c1"), { scale: 1 }), [], "an edit of a character at the motion's scale has no size line");
+		assert.deepEqual((await at(0.9, `conv-${look}-2`)).bodies, [{ id: "c1", scale: 0.9, tint: null }], "the character's scale, not 0.9 times the look's body");
+		assert.match(bodyFitOf(bodiesOf(`conv-${look}-2`).get("c1"), { scale: 1.2 })[0], /^scale 1\.2, the motion's 0\.9: /);
+	}
 	const { base } = harness({ clip: { frameCount: 48, characters: [{ id: "c1", scale: 1.2 }], props: [] } });
 	assert.deepEqual((await runMotion({ ...base, words: "x", memoryKey: "conv-block" })).bodies, [{ id: "c1", scale: 1.2, tint: null }], "the rig's own body: the clip's scale as it is");
 	console.log("PASS runMotion: bodies and the remembered body are in the character's scale under a look with a body of its own");

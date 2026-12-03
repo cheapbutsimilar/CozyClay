@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { CLIP_FPS } from "../clip.js";
 import { DEMOS } from "../demos.js";
-import { LOOKS } from "../looks/index.js";
+import { LOOKS, lookPending } from "../looks/index.js";
 import { BACKGROUND, clipBounds, clipPoints, clipUsable, createPanelScene } from "./scene.js";
 
 const params = new URLSearchParams(location.search);
@@ -67,6 +67,7 @@ function fitCamera(points, view, aspect, pad = 0.3) {
 async function start() {
 	const specs = parsePanels(params.get("panels"));
 	const clips = await Promise.all(specs.map(loadClip));
+	await Promise.all(specs.map(spec => lookPending(spec.look))); // a look drawn from a model file (mannequin): the file first
 	const loaded = clips.filter(Boolean);
 
 	// The same bounds for every panel: all clips, padded for the body around the joints (head top, hands, feet).

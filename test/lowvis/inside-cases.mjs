@@ -70,4 +70,6 @@ const reversed = base.filter(c => c.scene.props.length > 1 || c.scene.characters
 // the cube look's body is the rig's times lookBody("cube") (src/lowvis/studio/figure.js): its cases give each body the
 // scale that stands it as large as the base case's body, so the same pairs are told
 const cubeOf = c => ({ ...c, name: `${c.name} (cube look)`, figure: "cube", scene: { ...c.scene, characters: c.scene.characters.map(ch => ({ ...ch, scale: (ch.scale ?? 1) / lookBody("cube") })) } });
-export const CASES = [...base, ...scaled, ...reversed, ...base.map(cubeOf)];
+// the mannequin look (the default) has the cube look's body: the same scales, its own solids
+const mannequinOf = c => ({ ...cubeOf(c), name: `${c.name} (mannequin look)`, figure: "mannequin" });
+export const CASES = [...base, ...scaled, ...reversed, ...base.map(cubeOf), ...base.map(mannequinOf)];

@@ -48,9 +48,9 @@ const SHOULDERS = [0, REST[J.LeftArm][1] - REST[J.Hips][1], REST[J.LeftArm][2] -
 const HC = REST[J.Hips][1]; // the body's centre of mass height, about the Hips joint's
 const ELBOW = REST[J.LeftArm][1] - REST[J.Hips][1] - len(OFFSET[J.LeftForeArm]); // elbow height over the Hips, the upper arm hanging
 const FORE = REST[J.LeftArm][2] - REST[J.Hips][2] + len(OFFSET[J.LeftHand]); // the wrist ahead of the Hips with the forearm level
-const CHEST = ["block", "cube"].map(l => bodyParts(l).find(q => q.name === "Spine2"));
-const FRONT = REST[J.Spine2][2] - REST[J.Hips][2] + Math.max(...CHEST.map(p => p.c[2] + p.h[2])); // the chest's front, either look
-const HALF = Math.max(...CHEST.map(p => Math.abs(p.c[0]) + p.h[0])); // the chest's half width, either look
+const CHEST = ["block", "cube", "mannequin"].map(l => bodyParts(l).find(q => q.name === "Spine2"));
+const FRONT = REST[J.Spine2][2] - REST[J.Hips][2] + Math.max(...CHEST.map(p => p.c[2] + p.h[2])); // the chest's front, any of the looks
+const HALF = Math.max(...CHEST.map(p => Math.abs(p.c[0]) + p.h[0])); // the chest's half width, any of the looks
 /** Half of prop p's extent along world direction d (its box, as it is turned now). */
 const halfAlong = (p, d) => [0, 1, 2].reduce((sum, a) => sum + Math.abs(dot(qRotate(p.q, [0, 1, 2].map(b => +(a === b))), d)) * p.size[a] / 2, 0);
 
