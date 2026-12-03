@@ -5,7 +5,7 @@
 > engine builds it (see [`INSTALL_FOR_AGENTS.md`](../INSTALL_FOR_AGENTS.md#4-make-motion)). This guide
 > still holds for `motion.compile` through MCP (`studio_run`) and `cclay live`, and for the Agent
 > panel when the Studio is started with `COZYCLAY_MOTION_ENGINE=old`. A compile is made for the body
-> the character stands as: its scale times the figure look's body (the cube figure, the default, is
+> the character stands as: its scale times the figure look's body (the doll figure, the default, is
 > 0.943 of the rig at scale 1; `COZYCLAY_MOTION_ENGINE=old` draws the block figure, the rig's own
 > body). New characters are X Bot rigs; the Y Bot is no longer offered.
 

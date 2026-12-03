@@ -84,8 +84,9 @@ console.log(`  |skin - sole| mm by fpitch ${PITCH.join("/")}: X Bot ${gaps["x-bo
 // where the foot is flat and part ways as it pitches. Pinned as measured, so a change of either shows here.
 expect("X Bot: the sole points are within 2 mm of the drawn skin from fpitch 0 to 10, within 7 mm on tiptoe; with the toes up the drawn heel is up to 16 mm lower (documented)",
 	gaps["x-bot-tpose"].every((g, i) => g < (PITCH[i] < 0 ? 0.016 : PITCH[i] <= 10 ? 0.002 : 0.007)), JSON.stringify(gaps["x-bot-tpose"].map(mm)));
-expect("Y Bot: within 6 mm with the toes up or flat; toes down the drawn skin, the X Bot's figure on the Y Bot's joints, is up to 41 mm off the sole points (documented)",
-	gaps["y-bot-tpose"].every((g, i) => g < (PITCH[i] <= 0 ? 0.006 : 0.041)), JSON.stringify(gaps["y-bot-tpose"].map(mm)));
+// The doll look's boots sit the drawn skin lower than the sole points: flat 9.2 mm, 20 deg toes-down 44.6 mm (measured).
+expect("Y Bot: within 10 mm with the toes up or flat; toes down the drawn skin, the X Bot's figure on the Y Bot's joints, is up to 45 mm off the sole points (documented)",
+	gaps["y-bot-tpose"].every((g, i) => g < (PITCH[i] <= 0 ? 0.010 : 0.045)), JSON.stringify(gaps["y-bot-tpose"].map(mm)));
 
 // 2. the squats: soles lifted onto the floor, QA and verify_result both clean on the floor
 const ysk = yb, squat = (spec, objects) => ({ r: compileSpec(spec, { sk: ysk, scene: motionScene(objects) }), objects });

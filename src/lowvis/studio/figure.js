@@ -3,7 +3,8 @@
 // and in the agent sidecar alike, both through launchValue and launchLook: the sidecar reads its own environment (figureOf),
 // the page what the server that serves it hands over of the same environment (bin/cozyclay.mjs writes COZYCLAY_FIGURE and
 // COZYCLAY_MOTION_ENGINE into the page as window.__COZYCLAY_FIGURE__ and window.__COZYCLAY_MOTION_ENGINE__; a dev server bakes
-// launchValue in at its start, vite.config.js). Nothing given: DEFAULT_LOOK; "block": the block look; nothing given under the
+// launchValue in at its start, vite.config.js). Nothing given: DEFAULT_LOOK, the doll look (looks/doll.js; "cube" names the
+// earlier default); "block": the block look; nothing given under the
 // old motion engine (COZYCLAY_MOTION_ENGINE=old): the block look too.
 // ?figure=<look> in the page's address only draws that look, over the launched look's body; the page says the look it
 // draws in its describe answer (App.jsx), and the sidecar makes no motion for a page of another look than its own (lookClash).
@@ -14,16 +15,18 @@ const LOOK_RIG = "x-bot-tpose";
 
 /** The body of each look, as a share of the rig's own body (rig17.js, 1.82 m to the top of its head): a character of
  *  that look at scale 1 is that body, and its scale is times that body. cube: the owner's body (2026-11-23; its head 50 mm lower since
- *  2026-11-27), 1.653 m standing with the arms down (STANDS.cube x 0.943). Any other look: the rig's own body. */
-const BODY = { cube: 0.943 };
+ *  2026-11-27), 1.653 m standing with the arms down (STANDS.cube x 0.943). doll: the same body, 1.653 m standing
+ *  (STANDS.doll x 0.943, 1.653 / 1.7528 to three places), so engine bodies, takes and stages made under the cube look
+ *  keep their sizes under the doll (carriedOver has nothing to carry). Any other look: the rig's own body. */
+const BODY = { cube: 0.943, doll: 0.943 };
 
 /** How tall each look stands at the rig's own body with the arms down, in metres: the top of the drawn look over the
  *  floor in the engine's stand pose, to a tenth of a millimetre (three.js bounds; test/lowvis/verify-look-body.mjs
  *  measures them again). */
-const STANDS = { block: 1.7385, box: 1.8104, capsule: 1.8111, stick: 1.8046, man: 1.7679, woman: 1.7635, cube: 1.7524 };
+const STANDS = { block: 1.7385, box: 1.8104, capsule: 1.8111, stick: 1.8046, man: 1.7679, woman: 1.7635, cube: 1.7524, doll: 1.7528 };
 
 /** The look rig characters are drawn in when the launch names none. */
-const DEFAULT_LOOK = "cube";
+const DEFAULT_LOOK = "doll";
 /** The look a launch value names, or null for the block look: nothing (unset or empty) is DEFAULT_LOOK. */
 const launchLook = value => { const name = typeof value === "string" ? value.trim() : ""; return !name ? DEFAULT_LOOK : name === "block" ? null : name; };
 /** Whether an environment turns the old motion engine on (COZYCLAY_MOTION_ENGINE=old): the one judgement of the switch,
@@ -52,7 +55,7 @@ const LAUNCHED = typeof handed === "string" ? launchLook(handed) : typeof baked 
 /** The look this page draws rig characters in, or null for the block look. */
 export const FIGURE = (typeof location === "undefined" ? null : new URLSearchParams(location.search).get("figure")) || LAUNCHED;
 
-/** The body of the look given at launch (or `look`), as a share of the rig's own body: 1 but for the cube look. */
+/** The body of the look given at launch (or `look`), as a share of the rig's own body: 1 but for the doll and the cube looks. */
 export const lookBody = (look = LAUNCHED) => BODY[look] ?? 1;
 
 /** How large a character stands in the world, as a share of its model's own body: its scale times its look's body

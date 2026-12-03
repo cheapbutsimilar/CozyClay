@@ -4,12 +4,13 @@
 import { block } from "./block.js";
 import { box } from "./box.js";
 import { cube } from "./cube.js";
+import { doll } from "./doll.js";
 import { capsuleLook as capsule } from "./capsule.js";
 import { man, woman } from "./mannequin.js";
 import { stick } from "./stick.js";
 import { JOINT_COUNT } from "../rig17.js";
 
-export const LOOKS = { box, capsule, stick, man, woman, block, cube };
+export const LOOKS = { box, capsule, stick, man, woman, block, cube, doll };
 export { DEFAULT_TINT } from "./parts.js";
 
 /** `look` for a clip character of `scale` (clip.js): drawn that large about its joints; setPose takes the clip's arrays as before. */

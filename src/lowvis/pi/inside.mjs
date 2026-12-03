@@ -53,7 +53,7 @@ const solidsOf = name => (cache[solidsLook(name)] ??= prepared(LOOKS[solidsLook(
 /** The depth limit, metres: 25 mm times the body's scale (two props: 25 mm). The engine's own steps put the drawn sole
  *  up to about 20 mm x scale under the surface the body walks on (the foot pitches as a step ends: block look 18.9 mm,
  *  cube look 20.1 mm), so a told part is deeper than a foot that walks on a prop; the thinnest drawn limb is 50 mm (the
- *  block look's forearm at the wrist; the cube look's 58 mm). A body through a thin plate is as deep as it would have
+ *  block look's forearm at the wrist; the cube look's 58 mm, the doll look's 68 mm). A body through a thin plate is as deep as it would have
  *  to move to be clear of it, not the plate's thickness. */
 export const LIMIT = 0.025;
 const POSTURE = new Set(["sit", "stand", "kneel", "lie"]), BODY = new Set(["idle", "walk", "run", "push", "turn", ...POSTURE]);

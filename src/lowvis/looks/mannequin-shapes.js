@@ -17,7 +17,7 @@ const POINTS = 12, at = k => (2 * Math.PI * k) / POINTS;
 
 /** Radii of a round section: half width `a` to the side, depth `bf` to the front and `bb` to the back, with the
  * exponents nf and nb (2 is an ellipse, more is squarer). */
-const egg = (a, bf, bb, nf, nb = nf) => Array.from({ length: POINTS }, (_, k) => {
+export const egg = (a, bf, bb, nf, nb = nf) => Array.from({ length: POINTS }, (_, k) => {
 	const c = Math.cos(at(k)), s = Math.abs(Math.sin(at(k))), b = c >= 0 ? bf : bb, n = c >= 0 ? nf : nb;
 	return +(((s / a) ** n + (Math.abs(c) / b) ** n) ** (-1 / n)).toFixed(4);
 });
@@ -30,8 +30,8 @@ const block = (a, bf, bb, c, cb = c, ab = a) => {
 	return [...half, ...half.slice(1, 6).reverse().map(([u, v]) => [u, -v])].map(([u, v]) => [+u.toFixed(4), +v.toFixed(4)]);
 };
 /** Column rows: at height y, half width a (ab at the back), the front face at z = zf and the back at z = zb. */
-const slab = (y, a, zf, zb, c, cb = c, ab = a) => [y, 0, (zf + zb) / 2, block(a, (zf - zb) / 2, (zf - zb) / 2, c, cb, ab)];
-const oval = (y, a, zf, zb, nf, nb = nf) => [y, 0, (zf + zb) / 2, egg(a, (zf - zb) / 2, (zf - zb) / 2, nf, nb)];
+export const slab = (y, a, zf, zb, c, cb = c, ab = a) => [y, 0, (zf + zb) / 2, block(a, (zf - zb) / 2, (zf - zb) / 2, c, cb, ab)];
+export const oval = (y, a, zf, zb, nf, nb = nf) => [y, 0, (zf + zb) / 2, egg(a, (zf - zb) / 2, (zf - zb) / 2, nf, nb)];
 /** A slab row whose front swells by `s` at the two front corners and by `s - cleft` on the centre line: the bust. */
 const bust = (row, s, cleft) => {
 	const p = row[3].map(q => [...q]);

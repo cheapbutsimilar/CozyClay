@@ -11,7 +11,7 @@ const REFUSED = "Load a character to pose it";
 // Nothing refuses: Pose just opens.
 assert.deepEqual(planPoseEntry([bot("a")], bot("a"), null), { enter: true });
 
-// No character at all (#1431): the click adds the Cube figure (a rigged X Bot) and enters Pose on it.
+// No character at all (#1431): the click adds the Doll figure (a rigged X Bot) and enters Pose on it.
 const none = planPoseEntry([], { id: "charA", model: "y-bot-tpose" }, REFUSED);
 assert.deepEqual(none, { add: "x-bot-tpose" });
 
