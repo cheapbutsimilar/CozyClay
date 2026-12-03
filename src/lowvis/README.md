@@ -38,7 +38,7 @@ export const LOOKS = { box, capsule, stick, man, woman, block, cube, doll };  //
 ```
 
 `doll` (`doll.js`, proportions in `doll-shapes.js`) is the default: ivory plates over graphite ball joints at the
-shoulder, elbow, wrist, hip, knee and ankle, an egg head with a dark visor, mitten hands, rounded boots. `cube` is the
+shoulder, elbow, wrist, hip, knee and ankle, a bare egg head, mitten hands, rounded boots. `cube` is the
 marker-sketch figure that was the default before it; both are the owner's 1.653 m body at scale 1 (`studio/figure.js`).
 
 ## Viewer page (`/lowvis/`)

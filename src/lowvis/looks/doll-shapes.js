@@ -33,8 +33,8 @@ const round = rows => rows.map(([t, w, d, os = 0, of = 0]) => [t, os, of, egg(w 
  *  rounded; lift raises the sole toward the toe (the part's front is up). */
 const boot = rows => rows.map(([t, w, h, lift = 0]) => [t, 0, h * 0.4 + lift, egg(w / 2, h * 0.6, h * 0.4, 2.6, 8)]);
 
-// A smooth egg, widest at the crown, the chin a little forward, no ears and no features. Its front is a flatter face
-// plane at eye height (a squarer section, exponent 4), where the visor lies. The rows are drawn at HEAD_K of their
+// A smooth egg, widest at the crown, the chin a little forward, no ears and no features: a bare mannequin head. Its
+// front is a flatter face plane at eye height (a squarer section, exponent 4). The rows are drawn at HEAD_K of their
 // size about the crown, so the top stays where it is (STANDS.doll) and the chin comes down: 0.246 m high, 0.170 wide,
 // 0.214 deep, a figure of about 7.1 heads.
 const HEAD_TOP = 1.758, HEAD_Z = -0.008, HEAD_K = 1.05;
@@ -52,10 +52,6 @@ const HEAD = [
 
 export const DOLL = Object.freeze({
 	head: { rows: HEAD, start: "flat", end: "flat" },
-	// The visor: a dark band with round ends across the face at eye level, given in shares of the head (doll.js measures
-	// the head from the chin up): its centre `at` of the head's height above the chin, `w` of its width wide, `h` of its
-	// height tall, `proud` metres off the face plane.
-	visor: { at: 0.58, w: 0.66, h: 0.14, proud: 0.001 },
 	// A short post from inside the chest top to inside the head (z: its axis), about 20 mm of it showing under the chin.
 	neck: { z: -0.026, t0: 1.47, r0: 0.037, t1: 1.555, r1: 0.034 },
 	// The chest plate: widest at the shoulder line, a gentle flat front, its lower end rounded off so it meets the

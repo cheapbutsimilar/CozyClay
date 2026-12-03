@@ -1,9 +1,8 @@
 // The doll look: the standard humanoid mannequin of a game engine, the figure every new project draws. Smooth ivory
-// plates over graphite ball joints: an egg head with a dark face plate (the visor) at eye height, a short neck post, a
-// chest plate, a pinched abdomen and a rounded pelvis that read as one body; round tapered arms and legs; a ball on the
-// shoulder, the elbow, the wrist, the hip, the knee and the ankle; mitten hands (an open one, and a fist for a hand
-// that holds something, as the block look's hands); rounded boots on a flat sole. The proportions are doll-shapes.js;
-// the joints are the rig's and never move.
+// plates over graphite ball joints: a bare egg head, a short neck post, a chest plate, a pinched abdomen and a rounded
+// pelvis that read as one body; round tapered arms and legs; a ball on the shoulder, the elbow, the wrist, the hip, the
+// knee and the ankle; mitten hands (an open one, and a fist for a hand that holds something, as the block look's hands);
+// rounded boots on a flat sole. The proportions are doll-shapes.js; the joints are the rig's and never move.
 //
 // Every part is built in rest world space and hangs on its joint (parts.js createJointRig), so it follows that joint
 // rigidly. A ball is centred on its joint and hangs on the child, so it turns about its own centre and never leaves the
@@ -49,41 +48,9 @@ function corners({ origin, axis, side, front, rows }) {
 	return new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(out, 3));
 }
 
-/** The visor: a band with round ends, placed in shares of the head as drawn (doll-shapes.js visor: measured from the
- *  chin up, never from the crown), laid on the face (each point cast onto the head from the front) and lifted `proud`
- *  off it along the surface normal. */
-function visor(head, { at: share, w: sw, h: sh, proud }) {
-	head.computeBoundingBox();
-	const { min, max } = head.boundingBox, H = max.y - min.y, y = min.y + share * H, w = sw * (max.x - min.x), h = sh * H, r = h / 2;
-	const mesh = new THREE.Mesh(head), ray = new THREE.Raycaster(), ARC = 6, RINGS = 6, STEP = 0.005, corner = [];
-	for (const [cx, cy, from] of [[1, 1, 0], [-1, 1, 90], [-1, -1, 180], [1, -1, 270]]) for (let i = 0; i <= ARC; i++) {
-		const ang = ((from + (90 * i) / ARC) * Math.PI) / 180;
-		corner.push([cx * (w / 2 - r) + r * Math.cos(ang), cy * (h / 2 - r) + r * Math.sin(ang)]);
-	}
-	// points no further apart than STEP, so the plate bends with the face between them and never sinks into it
-	const edge = corner.flatMap((p, i) => {
-		const q = corner[(i + 1) % corner.length], n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / STEP));
-		return Array.from({ length: n }, (_, j) => [p[0] + ((q[0] - p[0]) * j) / n, p[1] + ((q[1] - p[1]) * j) / n]);
-	});
-	const place = ([x, dy]) => {
-		ray.set(new THREE.Vector3(x, y + dy, 1), new THREE.Vector3(0, 0, -1));
-		const hit = ray.intersectObject(mesh)[0], n = hit.face.normal; // a loft's facets may wind either way: lift toward the front
-		return hit.point.addScaledVector(n, n.z < 0 ? -proud : proud).toArray();
-	};
-	const position = [...place([0, 0])], index = [], N = edge.length;
-	for (let ring = 1; ring <= RINGS; ring++) for (const [x, dy] of edge) position.push(...place([(x * ring) / RINGS, (dy * ring) / RINGS]));
-	const at = (ring, i) => (ring === 0 ? 0 : 1 + (ring - 1) * N + (i % N));
-	for (let i = 0; i < N; i++) index.push(0, at(1, i), at(1, i + 1));
-	for (let ring = 1; ring < RINGS; ring++) for (let i = 0; i < N; i++) index.push(at(ring, i), at(ring + 1, i), at(ring + 1, i + 1), at(ring, i), at(ring + 1, i + 1), at(ring, i + 1));
-	const geometry = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
-	geometry.setIndex(index);
-	geometry.computeVertexNormals();
-	return geometry;
-}
-
 /** The parts of the doll with proportions `S` as { joint, geometry, dark, hand }, in rest world space. dark: "joint"
- *  for a ball, "face" for the visor; hand: [side, "open" | "fist"] for a hand shape (block.js). solid: the coarse form
- *  of every part (corners, CAP_COARSE, few-sided balls) and no visor, for the solids the measures read. */
+ *  for a ball; hand: [side, "open" | "fist"] for a hand shape (block.js). solid: the coarse form of every part
+ *  (corners, CAP_COARSE, few-sided balls), for the solids the measures read. */
 function layout(S, solid = false) {
 	const parts = [], put = (joint, geometry, dark = false, hand = null) => parts.push({ joint, geometry, dark, hand });
 	const piece = spec => (solid ? corners(spec) : loft({ start: "flat", end: "flat", ...spec }));
@@ -91,7 +58,6 @@ function layout(S, solid = false) {
 	const ball = (centre, r) => new THREE.SphereGeometry(r, ...SPHERE[solid ? "solid" : "drawn"]).translate(...centre);
 	const head = piece({ ...COLUMN, ...S.head });
 	put("Head", head);
-	if (!solid) put("Head", visor(head, S.visor), "face");
 	put("Neck", tube({ ...COLUMN, origin: [0, 0, S.neck.z] }, S.neck));
 	put("Spine2", piece({ ...COLUMN, ...S.chest }));
 	put("Spine2", piece({ ...COLUMN, ...S.waist }), "joint");
@@ -141,12 +107,10 @@ let built = null; // the drawn parts, built once for every figure
 export function doll({ tint = DEFAULT_TINT } = {}) {
 	const rig = createJointRig(), lean = new THREE.Color(tint);
 	const satin = (base, k, extra = {}) => new THREE.MeshStandardMaterial({ color: new THREE.Color(base).lerp(lean, k), roughness: 0.6, metalness: 0, ...extra });
-	// the visor lies just over the face: drawn a little nearer in depth, so the face does not show through it
-	const materials = { plate: satin(IVORY, LEAN), joint: satin(GRAPHITE, DARK_LEAN), face: satin(GRAPHITE, DARK_LEAN, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }) };
+	const materials = { plate: satin(IVORY, LEAN), joint: satin(GRAPHITE, DARK_LEAN) };
 	const hands = { Left: { open: [], fist: [] }, Right: { open: [], fist: [] } };
 	for (const { joint, geometry, dark, hand } of (built ??= layout(DOLL))) {
 		const mesh = rig.attach(joint, new THREE.Mesh(geometry, materials[dark || "plate"]), ORIGIN);
-		if (dark === "face") mesh.castShadow = false;
 		if (hand) { hands[hand[0]][hand[1]].push(mesh); mesh.userData.hand = hand.join(":"); } // the tag: which hand and shape a part is (QA reads what is drawn)
 	}
 	/** `grip` ({ Left, Right }, optional, from src/lowvis/grip.js) shows a fist on each hand that holds something. */
