@@ -43,7 +43,7 @@ import { partBoxes } from "../engine-simple/parts.js";
 import { runsOf } from "./instances.mjs";
 import { BODY_MASS } from "../engine-simple/load.js";
 
-// metres at scale 1 (frames: a count). heel: a human heel reaches behind the ankle joint; the block look draws it 60 mm behind, the cube look further
+// metres at scale 1 (frames: a count). heel: a human heel reaches behind the ankle joint; the block look draws it 60 mm behind, the doll look 68 mm, the cube look further
 export const BALANCE = Object.freeze({ still: 0.002, frames: 12, outside: 0.03, foot: 0.09, heel: 0.06, near: 0.1, on: 0.01 });
 const mm = v => Math.round(v * 1000), B = BALANCE;
 /** What the at rest lines count as rest and as a support and whose sides they name, said once in a session

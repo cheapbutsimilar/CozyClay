@@ -2,7 +2,8 @@
 
 A 17-joint figure over the X Bot's bones is the previs body. The lowvis engine answers one question: **how does
 the figure move?** People judge it by eye. Since 3.3.0 it is the Studio agent's default motion engine (the motion door,
-below); rig characters are drawn in the cube look unless the launch names another (`COZYCLAY_FIGURE`).
+below); rig characters are drawn in the doll look (an engine mannequin) unless the launch names another
+(`COZYCLAY_FIGURE`; `cube` for the earlier default).
 
 ## Fixed files (do not edit; report a needed change instead)
 
@@ -30,11 +31,15 @@ the clips and prints `buildMs` per demo.
 ## Look interface (`src/lowvis/looks/index.js`)
 
 ```js
-export const LOOKS = { box, capsule, stick, man, woman, block };  // each: ({ tint }) => look
+export const LOOKS = { box, capsule, stick, man, woman, block, cube, doll };  // each: ({ tint }) => look
 // look = { object3D, setPose(pos, quat, frame, grip) }  // pos/quat: a clip character's flat arrays
 // grip (optional) = { Left, Right }: truthy where that hand holds a prop at this frame, read from the clip by
-// src/lowvis/grip.js. A look may close such a hand (the block look shows a fist); a look may ignore it.
+// src/lowvis/grip.js. A look may close such a hand (the block, cube and doll looks show a fist); a look may ignore it.
 ```
+
+`doll` (`doll.js`, proportions in `doll-shapes.js`) is the default: ivory plates over graphite ball joints at the
+shoulder, elbow, wrist, hip, knee and ankle, an egg head with a dark visor, mitten hands, rounded boots. `cube` is the
+marker-sketch figure that was the default before it; both are the owner's 1.653 m body at scale 1 (`studio/figure.js`).
 
 ## Viewer page (`/lowvis/`)
 
@@ -48,7 +53,7 @@ export const LOOKS = { box, capsule, stick, man, woman, block };  // each: ({ ti
 
 A lowvis clip becomes ordinary Studio scene content (`install.js`): each prop a Studio object (a prop that moves
 rides a track of a take), each character an X Bot cast member whose take is the clip's motion (`take.js`: exact,
-because the 17 joints are X Bot bones). `skin.jsx` draws the launch look (`studio/figure.js`: the cube figure unless
+because the 17 joints are X Bot bones). `skin.jsx` draws the launch look (`studio/figure.js`: the doll figure unless
 `COZYCLAY_FIGURE` names another; `block` for the block figure) over every X Bot character from its bones; a new
 character is an X Bot, so that look is the one look of rig characters.
 
@@ -112,7 +117,7 @@ Switches (`bin/agent/motion-engine.mjs`, read from the environment of the agent 
   entries in the model picker and its motion tasks, and rig characters in the block look unless `COZYCLAY_FIGURE`
   names one (`studio/figure.js` `launchValue`). Unset or anything else: the lowvis engine.
 - `COZYCLAY_FIGURE=<look>`: the look rig characters are drawn in and the body the engine builds for, in the page and in
-  the agent sidecar alike (`studio/figure.js`). Unset: the cube figure; `block`: the block figure.
+  the agent sidecar alike (`studio/figure.js`). Unset: the doll figure; `cube`: the cube figure; `block`: the block figure.
 - `COZYCLAY_MOTION_MODEL=<id>`, `COZYCLAY_MOTION_EFFORT=<level>`: the motion writer's model and effort (default
   claude-opus-5-5 at medium).
 - `COZYCLAY_MOTION_DIRECT=on`: the model picker also lists "Opus 5.5 (lowvis motion)", which sends the whole request

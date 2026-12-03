@@ -1,6 +1,6 @@
 // The figure a new project starts with (#1431). A new project opened on an empty stage (#986), so the first Pose click
 // landed on a disabled tab: 101 people in 14 days clicked it. Now a project the user creates (the first open, Create
-// on the start screen, File > New Project) gets one figure on its first scene, the Cube figure (a rigged X Bot, so Pose
+// on the start screen, File > New Project) gets one figure on its first scene, the Doll figure (a rigged X Bot, so Pose
 // works on it), or a capsule figure in a capsule-cast project.
 //
 // What does NOT get one: a project file the user opens or restores (its cast is what was saved, empty or not), a
