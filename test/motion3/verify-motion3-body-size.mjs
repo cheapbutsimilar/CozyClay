@@ -21,7 +21,7 @@ import { takeSource, normalizeTakeSource, compileTakeSource } from "../../src/do
 import { resolveOverShot } from "../../src/commands/shot-held.js";
 import { takeOut } from "../../src/motion3/physics-frames.js";
 
-assert.equal(lookBody(), 0.943, "nothing named at launch: the cube look, 0.943 of the rig's body");
+assert.equal(lookBody(), 0.943, "nothing named at launch: the mannequin look, 0.943 of the rig's body (the cube look's)");
 
 function studio(character, objects = []) {
 	const takes = new Map(), owner = { replace: (id, take) => takes.set(id, take), motionFor: id => takes.get(id) ?? null };

@@ -146,7 +146,7 @@ settings and agent instructions keep working.
 
 | | |
 | --- | --- |
-| **Stage** | Build the set from primitives, place lights, add rig characters (cube figures) or capsule stand-ins, and fly the view like a 3D editor. |
+| **Stage** | Build the set from primitives, place lights, add rig characters (mannequins) or capsule stand-ins, and fly the view like a 3D editor. |
 | **Move** | Ask the Agent panel for an action: a motion writer model writes the spec and a deterministic engine builds and measures every frame. Or bring in BVH mocap (above). |
 | **Shoot** | Shots on a timeline, dolly rails in the Top-View, look through the lens, eased camera keys, per-model shot limits. |
 | **Export** | Keyframe pack, AI video reference zip, mp4, depth and normal passes, contact sheet, OTIO cut list, and the fork's Seedance shot pack and camera prompts. |

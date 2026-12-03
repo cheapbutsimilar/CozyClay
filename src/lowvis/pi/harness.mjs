@@ -80,7 +80,7 @@ async function resolveModel(id, env) {
  * off: the feature flags of the variant switched off by name (prompt.mjs OFF).
  * images: pictures given with the request, [{ data: <base64>, mimeType }], at most MAX_IMAGES. The record keeps their count only.
  * bodies: { <character id>: { scale?, tint? } }: what a character the request names already has (compile-tool.mjs).
- * env.COZYCLAY_FIGURE: the look the Studio draws characters in (src/lowvis/studio/figure.js figureOf; unset: the cube look): its body is the figure at
+ * env.COZYCLAY_FIGURE: the look the Studio draws characters in (src/lowvis/studio/figure.js figureOf; unset: the mannequin look): its body is the figure at
  * scale 1, which the system prompt states (prompt.mjs systemPrompt body) and the tool builds (compile-tool.mjs figure).
  * shapes: { <prop id>: { h, parts } | null }, the drawn shapes a Studio has (compile-tool.mjs; none given: no Studio);
  * reshape(): async, the ones it has now, asked before each motion call (a failure keeps the last ones). The record keeps

@@ -3,7 +3,7 @@
 // showed at the bottom of the screen, far from the click. Now:
 //  - exactly ONE rigged character: the click selects it and enters Pose as soon
 //    as its rig resolves (the tab is not disabled at all);
-//  - no character at all (#1431): the click adds the Cube figure and enters Pose
+//  - no character at all (#1431): the click adds the Mannequin and enters Pose
 //    once its rig resolves (the tab is not disabled either);
 //  - only capsule figures, or several to choose from: the tab looks disabled, and
 //    the click lights up what to do next (Add, or the character rows in the Outliner).

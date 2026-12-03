@@ -129,14 +129,14 @@ source checkout writes them under `lowvis-out/pi/` and `public/lowvis/clips/pi/`
 hand anchors, props, walks), compile it with `motion.compile`, and read the QA report (collisions,
 foot slide, reach, contacts). Spec format and loop: [`docs/motion3-agent-guide.md`](docs/motion3-agent-guide.md).
 Capsule figures refuse it with `TARGET_NOT_READY`. A compile is made for the body the character
-stands as (its scale times the figure look's body: the cube figure at scale 1 is 0.943 of the rig),
+stands as (its scale times the figure look's body: the mannequin, the default, at scale 1 is 0.943 of the rig),
 so the take plays at that size with its feet on the floor and its hands on the places the spec names.
 
 Switches, set in the environment of the process that starts the Studio:
 
 | Variable | Effect |
 | --- | --- |
-| `COZYCLAY_FIGURE=block` | Rig characters are drawn as the block figure instead of the cube figure. |
+| `COZYCLAY_FIGURE=block` | Rig characters are drawn as the block figure instead of the mannequin (`COZYCLAY_FIGURE=cube`: the cube figure, the earlier default). |
 | `COZYCLAY_MOTION_ENGINE=old` | The Agent panel uses the old engine (`motion.compile`, its prompt and motion tasks). Rig characters are then drawn as the block figure unless `COZYCLAY_FIGURE` names a look. |
 | `COZYCLAY_MOTION_MODEL`, `COZYCLAY_MOTION_EFFORT` | The motion writer's model and effort (default `claude-opus-5-5`, `medium`). |
 | `COZYCLAY_MOTION_DIRECT=on` | The model picker also lists "Opus 5.5 (lowvis motion)", which sends the request straight to the motion writer. |

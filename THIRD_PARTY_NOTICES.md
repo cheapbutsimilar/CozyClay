@@ -98,15 +98,35 @@ in `src/text/fonts/`, under its own permissive licence (text in the same folder)
 
 ## Character models
 
-CozyClay ships no third-party character files. The rig character is made by the
-Studio itself (`src/rig-model.js`): the bones of `src/motion3/rigs/*-tpose.json`
-with a skin that is CozyClay's own figure (`src/lowvis/looks`). Both are part of
-this repository and covered by its licence.
+The rig character is made by the Studio itself (`src/rig-model.js`): the bones
+of `src/motion3/rigs/*-tpose.json` with a skin that is the figure the Studio draws
+(`src/lowvis/looks`). The bones and every look but the mannequin are part of this
+repository and covered by its licence; the mannequin look draws the third-party
+model below.
 
 The bones keep the names and the layout of a widely used humanoid convention, so
 that takes, poses and imported characters made for it keep working. Versions up
 to 3.3.5 carried two third-party rig files in `public/models/`; they were never
 covered by this repository's licence and are no longer distributed.
+
+## Mannequin model (Quaternius, Universal Base Characters)
+
+The default figure look (`mannequin`, `src/lowvis/looks/mannequin-figure.js`)
+draws `public/lowvis/models/mannequin-male.glb`, made from a model of the
+**Universal Base Characters [Standard]** pack by Quaternius.
+
+- Author: Quaternius
+- Pack: Universal Base Characters [Standard], https://quaternius.com/packs/universalbasecharacters.html
+- Download: https://quaternius.itch.io/universal-base-characters (the free Standard zip, uploaded 2025-12-16;
+  sha256 `fdbf1804c90dfc1ea03e992bff7da2dfd1a79318e13270a660180f9308455f40`)
+- License: CC0 1.0 Universal (public domain dedication), https://creativecommons.org/publicdomain/zero/1.0/ ;
+  the pack's own license text is `public/lowvis/models/LICENSE-quaternius.txt`. No attribution is required;
+  the provenance is recorded here and in `public/lowvis/models/README.md`.
+- Source file: `Base Characters/Godot - UE/Superhero_Male_FullBody.gltf` and its `.bin`
+- What was changed: textures, images and samplers removed; `TEXCOORD_*` and `COLOR_*` attributes dropped;
+  the three materials replaced with plain colours; packed into one binary glTF. Mesh, skin weights,
+  skeleton, bone names and the T-pose are as published. When the Studio reads it, it fits the model to
+  its own rig's joints (`src/lowvis/looks/mannequin-fit.js`) without changing the file.
 
 ## posthog-js
 

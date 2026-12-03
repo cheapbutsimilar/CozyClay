@@ -72,7 +72,7 @@ generated frame matches the blocking instead of drifting off into a generic shot
 | `capture_frame` | a compressed live render with camera-plane, visibility and occlusion assertions |
 | `set_camera` | move the lens / change focal length directly |
 | `frame_shot` | frame by intent — size, view, level, side |
-| `add_character` / `place_character` / `remove_character` | the cast: a new rig character is the rig figure (`x-bot-tpose`; an older `y-bot-tpose` is added as one), drawn in the Studio as the cube figure, or as the block figure when the Studio is started with `COZYCLAY_FIGURE=block`; `add_character { model: "proxy-figure", posture: "stand" \| "sit" \| "lie" }` adds a rigless capsule figure |
+| `add_character` / `place_character` / `remove_character` | the cast: a new rig character is the rig figure (`x-bot-tpose`; an older `y-bot-tpose` is added as one), drawn in the Studio as the mannequin, or as the block figure when the Studio is started with `COZYCLAY_FIGURE=block`; `add_character { model: "proxy-figure", posture: "stand" \| "sit" \| "lie" }` adds a rigless capsule figure |
 | `focus_character` | choose who the camera frames |
 | `place_object` / `update_object` / `remove_object` | the set — `place_object` also accepts `name` and `parent`, so multi-part assets like "Building A" land as one named assembly |
 | `import_mesh` | load a local GLB, OBJ or FBX file (a filesystem path) as a mesh prop; needs a connected live editor. Optional floor position, yaw, standing height and `clay` (matte material) switch |
@@ -132,7 +132,7 @@ This is the old motion engine, which MCP and `cclay live` keep. The Studio's own
 body motion with its `motion` tool instead (a second model writes the motion, a deterministic
 engine builds it; see [`../INSTALL_FOR_AGENTS.md`](../INSTALL_FOR_AGENTS.md#4-make-motion)). A
 compile is made for the body the character stands as: its scale times the figure look's body (the
-cube figure, the default, is 0.943 of the rig at scale 1).
+mannequin, the default, is 0.943 of the rig at scale 1, as the cube figure is).
 
 ## Capsule figures
 

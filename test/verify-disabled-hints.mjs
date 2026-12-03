@@ -60,7 +60,7 @@ assert.equal(shouldAddStarterFigure({ fresh, activeSceneId: "scene-1", cast: [bo
 assert.equal(shouldAddStarterFigure({ fresh, activeSceneId: "scene-2", cast: [] }), false, "another scene is on screen by now");
 assert.equal(shouldAddStarterFigure({ fresh: null, activeSceneId: "scene-1", cast: [] }), false, "no fresh project: an opened file keeps its cast");
 assert.equal(shouldAddStarterFigure({ fresh, activeSceneId: "scene-1", cast: [], off: true }), false, "the QA harness's opt-out");
-assert.equal(starterFigureModel("hybrid"), "x-bot-tpose", "the Cube figure, which Pose works on");
+assert.equal(starterFigureModel("hybrid"), "x-bot-tpose", "the Mannequin, which Pose works on");
 assert.equal(starterFigureModel("rig"), "x-bot-tpose");
 assert.equal(starterFigureModel("capsule"), "proxy-figure");
 const store = new Map([[STARTER_FIGURE_KEY, "off"]]);

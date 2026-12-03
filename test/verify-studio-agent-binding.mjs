@@ -427,7 +427,7 @@ const implementations={
   const g=fixture({characters:[createCharacterEntry({id:'actor-a',model:'y-bot-tpose',x:0,z:0}),proxy,createCharacterEntry({id:'actor-x',model:'x-bot-tpose',x:-2,z:2,scale:1.2})]});
   try{
    const c=g.binding.context();
-   // how tall a body stands, as drawn (figure.js standingHeight: here the default cube look at its body; 2.086 under the block look), only where a look draws it
+   // how tall a body stands, as drawn (figure.js standingHeight: here the default mannequin look at its body; 2.086 under the block look), only where a look draws it
    assert.deepEqual(['actor-a','actor-cap','actor-x'].map(id=>c.entities.find(e=>e.id===id).standingHeightM),[undefined,undefined,1.983]);
    assert.equal(c.scene.previsMode,undefined,'the editor no longer reports a previs mode');
    assert.equal(c.capabilities.storyboard,undefined);

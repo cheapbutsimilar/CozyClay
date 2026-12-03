@@ -7,7 +7,7 @@ import { NEW_CHARACTER_MODEL } from "./scenes.js";
 import { setHintFixes } from "./friction-hint.js";
 import { useStudioShell } from "./shell/studio-shell-context.js";
 
-// Controls that need a posable character: with none on the stage, the fix adds the Cube figure.
+// Controls that need a posable character: with none on the stage, the fix adds the Mannequin.
 const NEEDS_RIG = new Set(["mode_pose", "tool_ik", "tool_pin"]);
 const WAIT_MS = 100, WAIT_TRIES = 30;
 
