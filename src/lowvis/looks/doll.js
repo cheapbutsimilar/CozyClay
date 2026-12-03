@@ -26,10 +26,11 @@ const IVORY = "#e9e7e2", GRAPHITE = "#3b3f45";
 const LEAN = 0.12, DARK_LEAN = 0.06;
 // A ball's segments around and from pole to pole: as drawn, and for the solid the measures read.
 const SPHERE = { drawn: [40, 24], solid: [8, 6] };
-// How far inside a ball's surface a limb end's rim lies (m): the ball fills that much past the end, so no gap shows.
-const GAP = 0.0025;
-/** How far from a joint a limb end of radius r runs into the ball of radius `ball` there: its rim GAP inside the ball. */
-const into = (ball, r) => Math.sqrt(Math.max(0, (ball - GAP) ** 2 - r * r));
+// How far a limb's rounded end dips into its joint's ball (m): the two touch across a ring, so no gap shows, and the
+// ball keeps its round outline between the limb ends.
+const DIP = 0.004;
+/** Where a limb end of radius r is centred, from a joint whose ball has radius `ball`: its rounded tip DIP inside the ball. */
+const into = (ball, r) => ball + r - DIP;
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];

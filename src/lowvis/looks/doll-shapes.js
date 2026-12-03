@@ -85,12 +85,12 @@ export const DOLL = Object.freeze({
 		start: "flat", end: "flat",
 	},
 	// Ball joints: a sphere of this radius centred on each joint and hung on it, so it turns about its own centre. At the
-	// shoulder, elbow, wrist, knee and ankle it is about 1.2 times the limb's radius there, so it shows as a ball past
+	// shoulder, elbow, wrist, knee and ankle it is 1.15 to 1.2 times the limb's radius there, so it shows as a ball between
 	// both limb ends in any rotation; the hip ball sits mostly inside the pelvis and shows at its lower corners.
-	balls: { Arm: 0.06, ForeArm: 0.053, Hand: 0.041, UpLeg: 0.07, Leg: 0.07, Foot: 0.046 },
+	balls: { Arm: 0.06, ForeArm: 0.053, Hand: 0.041, UpLeg: 0.07, Leg: 0.066, Foot: 0.046 },
 	// Limbs as round tapered capsules, radius r0 at the limb's own joint and r1 at the next (kd: depth over width). Each
-	// end runs into its joint's ball until its rim lies GAP inside the ball's surface (doll.js), so the ball fills the
-	// joint and covers the rounded end; t0 instead fixes where a limb starts (the thigh, up inside the pelvis).
+	// rounded end butts against its joint's ball, dipping a few millimetres into it (doll.js DIP), so the two touch across
+	// a ring and the ball keeps its round outline; t0 instead fixes where a limb starts (the thigh, up inside the pelvis).
 	upperArm: { r0: 0.052, r1: 0.044 },
 	foreArm: { r0: 0.044, r1: 0.034 },
 	thigh: { t0: 0.055, r0: 0.077, r1: 0.058, kd: 1.06 },
