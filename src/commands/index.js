@@ -6,6 +6,7 @@
 // action sees its own edit at once.
 import { createStudioActionRegistry, STUDIO_ACTIONS } from "../studio-actions.js";
 import * as shot from "./shot.js";
+import * as shotSequence from "./shot-sequence.js";
 import * as cast from "./cast.js";
 import * as motion from "./motion.js";
 import * as motion3 from "./motion3.js";
@@ -21,7 +22,7 @@ import * as kits from "./kits.js";
 import * as physics from "./physics.js";
 import * as motionV4 from "../motion-v4/editor/install-action.js";
 
-export const COMMAND_MODULES = Object.freeze({ shot, cast, motion, motion3, motion3Fill, physics, objects, kits, view, scene, project, export: exporting, ai, stage, motionV4 });
+export const COMMAND_MODULES = Object.freeze({ shot, shotSequence, cast, motion, motion3, motion3Fill, physics, objects, kits, view, scene, project, export: exporting, ai, stage, motionV4 });
 
 export function commandDeclarations(modules = COMMAND_MODULES) {
 	return Object.values(modules).flatMap(module => module.declarations.map(declaration => ({

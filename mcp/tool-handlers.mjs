@@ -74,6 +74,7 @@ import { classifyMove, captureFraming, moveSlate } from "../src/camera-move.js";
 import { readProjectDocument } from "../src/project.js";
 import { characterName, promptDescription } from "../src/character-name.js";
 import { serializeSavedProject, splitSavedCamera } from "./project-camera.mjs";
+import { createShotTools } from "./shot-tools.mjs";
 
 /** The authoring state. One scene document, one camera, one project name. */
 export const state = {
@@ -108,7 +109,7 @@ const liveWorkspaceTools = new Set([
 	"set_camera", "frame_shot", "add_character", "place_character", "remove_character",
 	"focus_character", "place_object", "import_mesh", "sculpt_object", "compare_sculpt", "group_objects", "update_object",
 	"remove_object", "apply_batch", "add_scene", "switch_scene", "open_project", "capture_frame",
-	"studio_commands", "studio_run",
+	"studio_commands", "studio_run", "apply_camera_preset", "add_shot", "plan_sequence", "export_shot_pack",
 ]);
 const MAX_CAPTURE_BYTES = 1_000_000;
 const CAPTURE_ARTIFACT_TTL_MS = 10 * 60_000;
@@ -687,9 +688,7 @@ export const createToolHandlers = ({ projectRootPromise } = {}) => {
 						.describe("maximum PNG byte size returned inline; larger frames are written to a local artifact"),
 				},
 			},
-			async ({ max_inline_bytes }) => {
-				return captureFrameResult(max_inline_bytes);
-			},
+			async ({ max_inline_bytes }) => captureFrameResult(max_inline_bytes),
 		),
 
 		tool(
@@ -1818,5 +1817,6 @@ export const createToolHandlers = ({ projectRootPromise } = {}) => {
 				}
 			},
 		),
+		...createShotTools({ state, scene, cast, findCharacter, filmback, subject, text, liveError, noLiveEditor, sceneReport, refreshLiveDescription, executeStudioCommand, studioResult, liveWorkspace, projectRootPromise, admission: studioAdmissionSchema, hub: () => liveHub }),
 	];
 };

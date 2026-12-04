@@ -8,9 +8,9 @@ Works two ways, with one tool catalog:
 
 - **Editor open** — tool calls drive the visible viewport live: camera, cast, set and the
   compiled motion on the timeline (`studio_run` with `motion.compile`).
-- **No editor** — scene, camera, prompt and project-file tools run in memory with no browser,
-  GPU or build step. `capture_frame`, `apply_batch`, `import_mesh`, `studio_commands` and
-  `studio_run` explicitly require a live editor.
+- **No editor** — scene, camera, shot, prompt and project-file tools run in memory with no browser,
+  GPU or build step. `capture_frame`, `export_shot_pack`, `apply_batch`, `import_mesh`,
+  `studio_commands` and `studio_run` explicitly require a live editor.
 
 ## Run it locally
 
@@ -20,6 +20,7 @@ npm install
 npm start          # speaks MCP over stdio and hosts ws://127.0.0.1:5184/live
 npm run verify     # drives the no-editor fallback as a client and checks results
 npm run verify:live # drives a fake editor over the live WebSocket protocol
+npm run verify:shot-pack # one sentence to a shot pack: no editor, then through the live hub
 ```
 
 Then point a client at it. For Claude Desktop, in `claude_desktop_config.json`:
@@ -35,7 +36,7 @@ Then point a client at it. For Claude Desktop, in `claude_desktop_config.json`:
 }
 ```
 
-Restart the client; 27 tools appear.
+Restart the client; 31 tools appear.
 
 Prefer a long-lived endpoint? `node server.mjs --http 5183` serves Streamable HTTP at
 `http://127.0.0.1:5183/mcp` (one isolated session per client), with a plain status page at `/`.
@@ -84,16 +85,55 @@ generated frame matches the blocking instead of drifting off into a generic shot
 | `mark_camera_move` / `describe_camera_move` | name a move between two camera positions |
 | `add_scene` / `switch_scene` | multiple scenes per project |
 | `open_project` / `save_project` | read and write `.cclayproject` files |
+| `apply_camera_preset` | lay one of the Studio's seven cinematic presets onto a shot as camera keys, by id, name (en / ko / zh) or 1-based index: `lowAngle`, `highAngle`, `overShoulder`, `dollyZoom`, `orbit`, `handheld`, `actionPan`. On a timeline with no shot it adds the shot that carries it |
+| `add_shot` | add one shot to the timeline: `name`, `duration_s` or `frames`, `start_frame`, and optionally a `preset` |
+| `plan_sequence` | lay the whole timeline out from a shot list (`name`, length, `preset` each), back to back from frame 0; a named shot that exists is kept and retimed. `step` sets the pose rhythm: `"1"`, `"2"`, `"3"` or `"keys"` |
+| `export_shot_pack` | render through the connected editor and write one Seedance shot pack ZIP per shot to `out_dir` under the project root; needs a connected live editor |
 
 Project file tools are restricted to `COZYCLAY_PROJECT_ROOT` (the server
 working directory by default), accept direct child `.cclayproject` files only,
 anchor relative opens to the retained project-root working-directory inode, reject symlink escapes,
 open the final name with `O_NOFOLLOW`, and require
-`overwrite: true` before replacing an existing regular file.
+`overwrite: true` before replacing an existing regular file. `export_shot_pack` writes under the
+same root: `out_dir` may be a folder inside it (made on demand), a path or link that leads outside
+is refused, and an existing ZIP is kept unless `overwrite: true`.
 
 Coordinates are metres (`x` right, `z` toward the default camera, `y` height above the floor).
 Rotations are degrees of yaw. Characters are addressed by letter (`"A"`), slot (`"2"`) or id
 (`"char-a"`).
+
+## One sentence to a shot pack
+
+The four shot tools go from a sentence to files a video model takes, with no hand on the Studio.
+Open the Studio in a Chromium tab (it is the renderer), connect this server, and say:
+
+> "Use the cozyclay tools. A courier hands a package to a detective in an alley. Three shots: a
+> 3 s wide establishing shot, a 4 s 180-degree orbit around them, a 3 s low hero angle.
+> Animate on twos and export the Seedance shot packs to `shot-packs`."
+
+1. `live_status`, `describe_scene`: is an editor connected, and what is on the stage.
+2. `add_character { subject: "a courier holding a package", x: -0.4, facing: 90 }`,
+   `add_character { subject: "a detective in a trench coat", x: 1.2, z: 0.2, facing: -90 }` (`place_character` moves one that is there).
+3. `frame_shot { size: "wide shot", view: "front" }`: the look new shots are keyed with.
+4. `plan_sequence { shots: [{ name: "Wide", duration_s: 3 }, { name: "Orbit", duration_s: 4, preset: "orbit", sweep_deg: 180 }, { name: "Hero", duration_s: 3, preset: "lowAngle" }], step: "2" }`,
+   or shot by shot: `add_shot { name, duration_s }`, then `apply_camera_preset { preset, shot }`.
+5. `capture_frame` to look at the result, `describe_scene` to read the `SHOTS` section back.
+6. `export_shot_pack { out_dir: "shot-packs" }`: each ZIP's path, byte size and frame count.
+
+```
+shot-packs/cozyclay-seedance-2-orbit.zip
+  2-orbit/rgb/{clip.mp4,first.png,last.png}       the greybox shot and its end frames
+  2-orbit/depth/depth.mp4, normal/normal.mp4      conditioning passes of the same frames
+  2-orbit/camera_prompt.txt, camera_prompt.json   Seedance 2.5 prompt: text-only and reference-clip
+  2-orbit/shot.recipe.json, camera.json           camera keys, lens, frame, lights
+  2-orbit/manifest.json, README.md                frames, fps, pose step, warnings; how to use it
+```
+
+Without an editor steps 1 to 4 run in memory and `save_project` keeps the shots for the Studio;
+`export_shot_pack` then answers an `isError` result that says to open the Studio. A pack is about
+three video exports per shot and the hub waits 300 s for each: keep shots at the 3-5 s a Seedance
+reference clip holds best. `step` is a viewer setting of that browser; the manifest records it.
+From a shell the same tools run on this server's hub: `cclay live tool export_shot_pack --args '{"out_dir":"shot-packs"}'`.
 
 ## Live editor control
 
@@ -103,13 +143,13 @@ Vite build connects to the selected loopback endpoint; `npm run dev` preserves t
 variable for the browser. A CozyClay editor tab then connects on its own; `live_status` tells you whether one is attached. With an editor connected, mutations
 forward to it and reads report its real state — the screen you are looking at is the source of
 truth. Without one, headless-capable tools keep their in-memory behaviour while `capture_frame`
-returns an explicit connected-editor error, and so do `import_mesh`, `studio_commands` and
-`studio_run` (an `isError` result). `apply_batch` returns a readable ordinary response
+returns an explicit connected-editor error, and so do `export_shot_pack`, `import_mesh`,
+`studio_commands` and `studio_run` (an `isError` result). `apply_batch` returns a readable ordinary response
 explaining that an editor is required. In `--http` mode each session
 child attempts to bind the live port, so one session owns the editor and the others
 intentionally run memory-only.
 
-The wire protocol — one WebSocket, sixteen commands, editor-side rules — is specified in
+The wire protocol — one WebSocket, seventeen commands, editor-side rules — is specified in
 [`LIVE-PROTOCOL.md`](LIVE-PROTOCOL.md).
 
 The same socket also admits a second role: a **controller** is a local terminal process
@@ -136,7 +176,7 @@ doll figure, the default, is 0.943 of the rig at scale 1, as the cube figure is)
 
 ## Capsule figures
 
-The tool list is fixed when the server starts, so it is the same 27 tools in every project. A
+The tool list is fixed when the server starts, so it is the same 31 tools in every project. A
 tool that does not apply to its target answers a structured refusal instead of acting; nothing
 changes. The refusal is the tool's only text content, with `isError: true`:
 
