@@ -18,9 +18,9 @@ import { fetchLiveHealth } from "../src/live-control.js";
 // --- body: editors -> connected, handshake time, tool count, version ---------------------------------------
 const startedAt = "2026-12-01T09:30:00.000Z";
 const handshake = "2026-12-01T09:41:00.000Z";
-const snapshot = { port: 5184, owner: "mcp", version: "0.1.0", toolCount: 27, editors: 1, heartbeatMs: 15_000, startedAt, lastHandshakeAt: handshake };
+const snapshot = { port: 5184, owner: "mcp", version: "0.1.0", toolCount: 31, editors: 1, heartbeatMs: 15_000, startedAt, lastHandshakeAt: handshake };
 assert.deepEqual(liveHealthBody(snapshot), {
-	schema: LIVE_HEALTH_SCHEMA, ok: true, port: 5184, owner: "mcp", version: "0.1.0", tools: 27,
+	schema: LIVE_HEALTH_SCHEMA, ok: true, port: 5184, owner: "mcp", version: "0.1.0", tools: 31,
 	editors: 1, connected: true, heartbeatMs: 15_000, startedAt, lastHandshakeAt: handshake,
 });
 const empty = liveHealthBody({ port: 5184, editors: 0, startedAt });
@@ -87,7 +87,7 @@ assert.deepEqual(classifyLiveHealth(200, bodyOf({})), { state: "live", health: l
 const idle = classifyLiveHealth(200, bodyOf({ editors: 0, connected: false, lastHandshakeAt: null }));
 assert.equal(idle.state, "idle");
 assert.equal(idle.reason, "no-editor");
-assert.equal(idle.health.tools, 27);
+assert.equal(idle.health.tools, 31);
 assert.equal(classifyLiveHealth(200, bodyOf({ editors: 0, connected: true })).state, "idle", "editors decides, not a stray connected flag");
 assert.deepEqual(classifyLiveHealth(404, null), { state: "foreign", reason: "http-404" });
 assert.deepEqual(classifyLiveHealth(200, { status: "ok" }), { state: "foreign", reason: "http-200" });
@@ -176,7 +176,7 @@ const pendingFetch = () => {
 // --- one real round trip: startLiveHub, GET /health, a real editor hello, GET /health again --------------------
 const { startLiveHub } = await import("../mcp/live-hub.mjs");
 const { WebSocket } = createRequire(new URL("../mcp/package.json", import.meta.url))("ws");
-const hub = await startLiveHub(0, { owner: "mcp", toolCount: 27, version: "0.1.0" });
+const hub = await startLiveHub(0, { owner: "mcp", toolCount: 31, version: "0.1.0" });
 assert.ok(hub, "a free port starts a hub");
 const raw = (path, headers = {}, method = "GET") => new Promise((resolve, reject) => {
 	const req = httpRequest({ host: "127.0.0.1", port: hub.port, path, method, headers }, (res) => {
@@ -192,13 +192,13 @@ assert.equal(before.status, 200);
 const beforeBody = JSON.parse(before.text);
 assert.equal(beforeBody.schema, LIVE_HEALTH_SCHEMA);
 assert.equal(beforeBody.port, hub.port);
-assert.equal(beforeBody.tools, 27);
+assert.equal(beforeBody.tools, 31);
 assert.equal(beforeBody.version, "0.1.0");
 assert.equal(beforeBody.owner, "mcp");
 assert.equal(beforeBody.connected, false);
 assert.equal(beforeBody.lastHandshakeAt, null);
 assert.ok(Date.parse(beforeBody.startedAt) <= Date.now());
-assert.deepEqual(await fetchLiveHealth({ port: hub.port }), { state: "idle", health: liveHealthBody({ ...beforeBody, toolCount: 27 }), reason: "no-editor" });
+assert.deepEqual(await fetchLiveHealth({ port: hub.port }), { state: "idle", health: liveHealthBody({ ...beforeBody, toolCount: 31 }), reason: "no-editor" });
 
 const editor = new WebSocket(`ws://127.0.0.1:${hub.port}/live`, { origin: "http://127.0.0.1:5180" });
 await new Promise((resolve, reject) => { editor.once("open", resolve); editor.once("error", reject); });

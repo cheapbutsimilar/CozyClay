@@ -8,6 +8,7 @@ import StudioShell from "./shell/StudioShell.jsx";
 import ViewportToolbar from "./shell/ViewportToolbar.jsx";
 import CompositionGuideButton from "./shell/CompositionGuideButton.jsx";
 import { StudioShellContext } from "./shell/studio-shell-context.js";
+import { liveSeedancePack } from "./shell/seedance-pack-live.js";
 
 import {
 	useCallback,
@@ -2384,6 +2385,8 @@ export default function App() {
 			// The Top View as the agent's plan picture: a 2D diagram of the cast,
 			// footprints and every shot camera drawn from state (src/plan-diagram.js).
 			capture_plan_png: (args = {}) => appContext.live.state.capturePlanPng(requestedCaptureOutput(args) ?? undefined),
+			// One shot's Seedance pack as base64 for the MCP server to write (seedance-pack-live.js).
+			export_shot_pack: (args = {}) => liveSeedancePack(appContext.actionPorts.shell, args),
 	};
 	liveQueries.describe = withTops(liveQueries.describe, () => mcpCaptureRef.current?.scene); // describe { tops: true }: the flat heights of each solid object (tops.js)
 	liveQueries.contact_gaps = contactGaps(() => mcpCaptureRef.current?.scene); // how far points are from what the stage draws of an object (gaps.js)
@@ -4381,6 +4384,9 @@ export default function App() {
 		// eslint-disable-next-line react-hooks/refs
 		shotCameraTransform: { x: cameraPos.x, y: cameraPos.y, z: cameraPos.z, pitch: THREE.MathUtils.radToDeg(look.current.pitch), yaw: THREE.MathUtils.radToDeg(look.current.yaw), roll: 0, tick: cameraLookTick },
 	};
+	// The live export_shot_pack command reads the committed render's shell (seedance-pack-live.js). On the port object,
+	// which outlives a render: the live state is published anew by each one.
+	useEffect(() => { appContext.updateActionPorts({ shell: shellContext }); });
 
 	return (
 		<AppContext.Provider value={appContext}>

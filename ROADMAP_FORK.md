@@ -40,7 +40,7 @@ STATUS: 포크 초기 세팅(2026-11-30). 이 문서가 이 포크의 작업 기
 | `src/panels/` | 프로젝트·오브젝트·카메라 등 인스펙터 패널 |
 | `src/domains/`, `src/store/`, `src/bus-*.js`, `src/command-bus.js` | 도메인 상태·undo·에이전트 명령 버스 |
 | `src/studio-agent-*.js`, `bin/agent/` | 스튜디오 내 에이전트(모델 로그인/모션 작성자) 경로 |
-| `mcp/` | MCP 서버(stdio + `--http 5183` Streamable HTTP), 27개 툴, 라이브 허브 `ws://127.0.0.1:5184` |
+| `mcp/` | MCP 서버(stdio + `--http 5183` Streamable HTTP), 31개 툴, 라이브 허브 `ws://127.0.0.1:5184` |
 | `bin/` | `cozyclay.mjs`(CLI), `live-endpoint.mjs`, `mcp-runtime.mjs`, `agent/` |
 | `native/pose-rs/` | Rust→WASM 크레이트(현재 `pose()` 본 편집 1종) |
 | `test/` | 444개 항목, `node tools/run-tests.mjs` 매니페스트, `test/verify-*.mjs` 관례 |
@@ -75,7 +75,7 @@ STATUS: 포크 초기 세팅(2026-11-30). 이 문서가 이 포크의 작업 기
 
 ### 1.5 에이전트·MCP 연결
 
-- `mcp/server.mjs` + `mcp/tool-handlers.mjs`: 27개 툴, 에디터 없이도 동작하는 인메모리 경로와 라이브 경로.
+- `mcp/server.mjs` + `mcp/tool-handlers.mjs`(+ `mcp/shot-tools.mjs`, `mcp/shot-pack-tool.mjs`): 31개 툴, 에디터 없이도 동작하는 인메모리 경로와 라이브 경로. 샷 툴 4개(#33)는 §6-21.
 - `src/live-control.js`: 라이브 허브 포트 해석(`VITE_COZYCLAY_LIVE_PORT`, 기본 5184).
 - `src/shell/TopBar.jsx`: MCP 상태 칩은 **숨겨져 있다**(#570에서 UI에서 제거, `data-live-workspace` 훅만 유지). 즉 사용자가 보는 연결 UI는 현재 없다.
 - 포크에서 중요: npm 패키지 이름 `cozyclay`는 업스트림 소유다. 우리 포크에서는 `npx cozyclay` 가 **업스트림**을 받는다. 연결 안내는 `npx github:cheapbutsimilar/CozyClay2-Director mcp` 또는 로컬 경로를 써야 한다.
@@ -188,7 +188,7 @@ STATUS: 포크 초기 세팅(2026-11-30). 이 문서가 이 포크의 작업 기
 - 연결 가이드: 스튜디오가 떠 있는 상태에서 "에이전트가 지금 이 창을 조작할 수 있음"을 문장으로 보여 주고, 끊김 시 원인(포트 점유, 허브 미기동, 에디터 없음)을 구분해 안내.
 - **포크 사실 고지**: npm `cozyclay`는 업스트림이므로, `npx cozyclay mcp`를 쓰면 이 포크가 아니라 업스트림이 실행된다. UI 문구를 포크 경로로 고정한다.
 
-**완료 기준**: `test/verify-connect-panel.mjs`(명령 문자열·딥링크 base64·상태 3분기), `test/verify-live-health.mjs`. 실제 Claude Code에서 `add` 후 `tools/list` 27개 확인 로그를 PR에 남긴다.
+**완료 기준**: `test/verify-connect-panel.mjs`(명령 문자열·딥링크 base64·상태 3분기), `test/verify-live-health.mjs`. 실제 Claude Code에서 `add` 후 `tools/list` 31개(#33 이전에는 27개) 확인 로그를 PR에 남긴다.
 
 ### A4. 시댄스 인풋 원클릭 Export (샷 팩)
 
@@ -349,6 +349,12 @@ export const steppedFrame = (f, hold) => Math.floor(f / hold) * hold;   // 포�
       - rest는 클립을 재생하기 전 노드 자세(FBX Lcl+PreRotation, glTF TRS)다.
       - 클립이 여럿이면 카드에서 고른다.
     - **보류**: §6-14 서비스 프리셋(서비스 FBX/GLB도 `heuristic`으로 간다), 비루트 관절의 스케일 애니메이션(무시한다), 워커 파싱, 블렌드·루프, 발 IK.
+21. **MCP로 "한 문장 → 샷 팩"**(#33): 샷 팩(A4)·시네마틱 프리셋(A2)·스텝(A5)은 스튜디오 UI에서만 닿았다(`shot.replace`는 ui-only, 스텝은 스토어). 에이전트가 닿는 문을 네 개 냈다. MCP 툴은 `apply_camera_preset`, `add_shot`, `plan_sequence`, `export_shot_pack`이고(27 → 31개), 에디터 명령은 `shot.applyPreset`, `shot.add`, `shot.planSequence`, `view.setStepMode`다(120 → 124개).
+    - **한 구현**: 샷 배치와 프리셋 적용은 `src/shot-sequence.js`(순수) 하나다. 에디터 명령(`src/commands/shot-sequence.js`)과 MCP 메모리 모드(`mcp/shot-tools.mjs`)가 같은 함수를 부른다. 프리셋 자체는 카드가 쓰는 `cinemaPresetPlan` 그대로다. 카드(`CinemaPresetsPanel.jsx`)는 건드리지 않았다.
+    - **`plan_sequence`의 뜻**: 0프레임부터 빈틈없이 다시 깐다. 이름(또는 id)이 같은 기존 샷은 지우지 않고 새 구간으로 옮기며, 카메라 키는 샷 안의 비율 위치를 유지한다(오빗이 여전히 샷 전체에 걸친다). 목록에 없는 샷은 지운다. 타임라인 길이는 시퀀스 길이가 된다.
+    - **샷 없는 타임라인의 프리셋**: `apply_camera_preset`은 프리셋을 실을 2초 샷을 먼저 만든다. "프리셋 → 샷 추가" 순서와 "샷 추가 → 프리셋" 순서가 둘 다 된다.
+    - **렌더는 에디터만 한다**: `export_shot_pack`은 `capture_frame`과 같은 라이브 허브 길로 에디터에 샷마다 `export_shot_pack` 명령(LIVE-PROTOCOL.md)을 보내고, base64로 받은 ZIP을 검사한 뒤 프로젝트 루트 아래에 쓴다. 에디터가 없으면 빈 팩을 쓰지 않고 이유를 말한다. Export 메뉴 항목은 같은 `renderSeedancePack`을 부르고 동작은 그대로다.
+    - **정할 것**: ① 스텝은 여전히 브라우저별 뷰어 설정(§6-16)이라 메모리 모드에서 저장되지 않는다. `plan_sequence { step }`은 에디터가 있을 때만 적용되고, 없으면 `export_shot_pack { step }`으로 넘기라고 답한다. ② 샷 하나는 영상 내보내기 세 번쯤 걸려서 허브 상한 300초에 묶인다. 긴 샷은 실패로 보고된다(3–5초 샷 권장). ③ 팩 한 개가 WebSocket 프레임 하나(기본 100 MiB)로 온다. 그보다 크면 조각 전송이 필요하다.
 
 ---
 

@@ -75,6 +75,8 @@ function sourceFailures(sources, pattern, label) {
 // tool between the two files cannot quietly drop it out of this contract.
 const TOOL_DECLARATION_SITES = [
 	{ path: "mcp/tool-handlers.mjs", keyword: "tool" },
+	{ path: "mcp/shot-tools.mjs", keyword: "tool" },
+	{ path: "mcp/shot-pack-tool.mjs", keyword: "tool" },
 	{ path: "mcp/server.mjs", keyword: "registerTool" },
 ];
 
@@ -134,6 +136,8 @@ function verifyG009(sources) {
 	const handlerSources = {
 		"mcp/server.mjs": server,
 		"mcp/tool-handlers.mjs": sources["mcp/tool-handlers.mjs"] ?? "",
+		"mcp/shot-tools.mjs": sources["mcp/shot-tools.mjs"] ?? "",
+		"mcp/shot-pack-tool.mjs": sources["mcp/shot-pack-tool.mjs"] ?? "",
 		"mcp/live-hub.mjs": sources["mcp/live-hub.mjs"] ?? "",
 		"src/live-control.js": sources["src/live-control.js"] ?? "",
 		"src/App.jsx": app,

@@ -43,7 +43,7 @@ const panelSource = readFileSync(new URL("../src/panels/ConnectPanel.jsx", impor
 assert.match(panelSource, /npm package cozyclay is upstream's/, "the panel states the fork fact");
 
 // --- status -> text: every branch ----------------------------------------------------------------------------
-const health = liveHealthBody({ port: 5184, owner: "mcp", version: "0.1.0", toolCount: 27, editors: 1, heartbeatMs: 15_000, startedAt: "2026-12-01T09:30:00.000Z", lastHandshakeAt: "2026-12-01T09:41:00.000Z" });
+const health = liveHealthBody({ port: 5184, owner: "mcp", version: "0.1.0", toolCount: 31, editors: 1, heartbeatMs: 15_000, startedAt: "2026-12-01T09:30:00.000Z", lastHandshakeAt: "2026-12-01T09:41:00.000Z" });
 const now = Date.parse("2026-12-01T09:41:30.000Z");
 const checking = liveStatusText(null, { port: 5184 });
 assert.equal(checking.tone, "pending");
@@ -52,7 +52,7 @@ assert.match(checking.sentence, /Checking the live hub on port 5184/);
 const here = liveStatusText({ state: "live", health }, { thisWindow: true, port: 5184, now });
 assert.equal(here.tone, "on");
 assert.equal(here.sentence, "An agent can drive this window right now.");
-assert.equal(here.facts, "27 tools · server 0.1.0 · last handshake 30 s ago");
+assert.equal(here.facts, "31 tools · server 0.1.0 · last handshake 30 s ago");
 assert.equal(here.action, null, "an MCP-owned hub needs no note");
 const elsewhere = liveStatusText({ state: "live", health }, { thisWindow: false, port: 5184, now });
 assert.equal(elsewhere.tone, "warn");
