@@ -27,7 +27,7 @@ const EXPECTED_TOOLS = [
 	"place_object", "import_mesh", "sculpt_object", "compare_sculpt", "group_objects",
 	"update_object", "remove_object", "apply_batch", "render_prompt", "mark_camera_move",
 	"describe_camera_move", "add_scene", "switch_scene", "open_project", "save_project", "studio_commands", "studio_run",
-	"apply_camera_preset", "add_shot", "plan_sequence", "export_shot_pack",
+	"apply_camera_preset", "add_shot", "plan_sequence", "export_shot_pack", "set_detail_level",
 ];
 const ANNOTATION_KEYS = ["readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"];
 // live_status reports the workspaces; it is the one tool that is not routed into one.
@@ -52,7 +52,7 @@ SET (total: 0, returned: 0, truncated: false, revision: <rev>)
   empty — add with place_object
 
 STAGE
-  shotAspect: 16:9  sensorId: fullFrame  hasCharSheet: false
+  shotAspect: 16:9  sensorId: fullFrame  hasCharSheet: false  detailLevel: detail (Lv.3 Detail)
   keyLight: x 6  y 9  z 4  intensity 0.9
 
 TIMELINE

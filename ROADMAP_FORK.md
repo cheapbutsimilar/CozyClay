@@ -75,7 +75,7 @@ STATUS: 포크 초기 세팅(2026-11-30). 이 문서가 이 포크의 작업 기
 
 ### 1.5 에이전트·MCP 연결
 
-- `mcp/server.mjs` + `mcp/tool-handlers.mjs`(+ `mcp/shot-tools.mjs`, `mcp/shot-pack-tool.mjs`): 31개 툴, 에디터 없이도 동작하는 인메모리 경로와 라이브 경로. 샷 툴 4개(#33)는 §6-21.
+- `mcp/server.mjs` + `mcp/tool-handlers.mjs`(+ `mcp/shot-tools.mjs`, `mcp/shot-pack-tool.mjs`, `mcp/detail-tool.mjs`): 32개 툴, 에디터 없이도 동작하는 인메모리 경로와 라이브 경로. 샷 툴 4개(#33)는 §6-21.
 - `src/live-control.js`: 라이브 허브 포트 해석(`VITE_COZYCLAY_LIVE_PORT`, 기본 5184).
 - `src/shell/TopBar.jsx`: MCP 상태 칩은 **숨겨져 있다**(#570에서 UI에서 제거, `data-live-workspace` 훅만 유지). 즉 사용자가 보는 연결 UI는 현재 없다.
 - 포크에서 중요: npm 패키지 이름 `cozyclay`는 업스트림 소유다. 우리 포크에서는 `npx cozyclay` 가 **업스트림**을 받는다. 연결 안내는 `npx github:cheapbutsimilar/CozyClay2-Director mcp` 또는 로컬 경로를 써야 한다.
@@ -188,7 +188,7 @@ STATUS: 포크 초기 세팅(2026-11-30). 이 문서가 이 포크의 작업 기
 - 연결 가이드: 스튜디오가 떠 있는 상태에서 "에이전트가 지금 이 창을 조작할 수 있음"을 문장으로 보여 주고, 끊김 시 원인(포트 점유, 허브 미기동, 에디터 없음)을 구분해 안내.
 - **포크 사실 고지**: npm `cozyclay`는 업스트림이므로, `npx cozyclay mcp`를 쓰면 이 포크가 아니라 업스트림이 실행된다. UI 문구를 포크 경로로 고정한다.
 
-**완료 기준**: `test/verify-connect-panel.mjs`(명령 문자열·딥링크 base64·상태 3분기), `test/verify-live-health.mjs`. 실제 Claude Code에서 `add` 후 `tools/list` 31개(#33 이전에는 27개) 확인 로그를 PR에 남긴다.
+**완료 기준**: `test/verify-connect-panel.mjs`(명령 문자열·딥링크 base64·상태 3분기), `test/verify-live-health.mjs`. 실제 Claude Code에서 `add` 후 `tools/list` 32개(#33 이전에는 27개) 확인 로그를 PR에 남긴다.
 
 ### A4. 시댄스 인풋 원클릭 Export (샷 팩)
 
@@ -315,6 +315,33 @@ export const steppedFrame = (f, hold) => Math.floor(f / hold) * hold;   // 포�
 - MCP 툴은 추가하지 않았다. 에이전트는 `run_action`으로 `stage.setBlocking`을 부를 수 있다.
 - 기존 R3F 인셋(`planview.jsx`)의 16:9 고정 부채꼴은 그대로다.
 - README는 영어와 한국어만 고쳤다. 다른 언어 README와 중국어 스크린샷은 손대지 않았다.
+
+### A10. 블록아웃 디테일 레벨 (#37) — 구현됨
+
+씬 단위 토글 하나로 모든 인물을 Lv.1 매스 / Lv.2 로우 / Lv.3 디테일 사이에서 바꾼다. 배치, 블로킹, 컷 카메라, 샷 시퀀스는 건드리지 않는다.
+
+| 파일 | 하는 일 |
+|---|---|
+| `src/blockout-detail.js` (순수) | 레벨 어휘와 라벨(en/ko/zh), `1 \| 2 \| 3 \| "lv2" \| "mass"…` 파싱, 저장 형태(`stageDetailLevel`), 레벨별 룩(`lookForLevel`)과 톤 |
+| `src/blockout-figure.js` | lowvis 룩 한 개에 대한 머티리얼 패스: Lv.1은 회색 단일 머티리얼에 엣지 라인 제거, Lv.2는 단색. 루트에 붙는 표시(`detailMarks`) |
+| `src/stage-characters.jsx`, `src/lowvis/studio/skin.jsx` | `Character`가 레벨로 `buildRigModel(model, look)`을 만들고, X Bot 위의 `LowvisSkin`도 같은 레벨을 따른다. 가져온 인물은 Lv.1/Lv.2에서 X Bot 리그의 대역 인물로 그리고 `ImportedCharacter`를 마운트하지 않는다(파일을 요청하지 않는다) |
+| `src/shell/DetailLevelControl.jsx` | 뷰포트 툴바 버튼(`data-testid="detail-level-toggle"`)과 표시(Show) 메뉴 그룹 |
+| `mcp/detail-tool.mjs` | MCP `set_detail_level`, `describe_scene`의 `detailLevel` 줄 |
+
+- **저장**: `stage.detailLevel`은 `"mass" | "low"`만 저장한다. Lv.3이면 필드를 쓰지 않으므로 이전 파일과 Lv.3 씬은 바이트 단위로 같다. `createSceneStage`가 정규화하고 모르는 값은 버린다. 버전은 그대로다.
+- **명령**: `stage.setDetailLevel { level }`(undo 도메인 `stage`, 레지스트리 126 → 127). 같은 레벨은 no-op으로 답한다. `stage.blocking`과 같은 이유로 일반 `stage.set` 경로에는 넣지 않았다(씬 영수증 readback 32개 상한). 영수증은 `summary`로 레벨을 알려 준다.
+- **Lv.2의 윤곽선 끄기**: 잉크 패스와 툰 마감이 이미 쓰는 `userData.noInk`를 피규어 루트에 붙인다. 룩이 렌더마다 손 모양의 `visible`을 직접 켜고 끄기 때문에(skin-pose.js) 메시마다 붙이면 손만 다시 그려진다.
+- **캡처와 Export**: `capture_frame`, 샷 팩, 영상 Export는 같은 뷰포트를 렌더하므로 씬의 현재 레벨로 나온다.
+- **비활성 인물의 IK 키**: 레벨을 바꾸면 모든 인물의 리그가 다시 만들어지는데, 리그가 바뀔 때 IK 체인을 다시 묶는 것은 활성 인물뿐이었다. `poseMemberAtFrame`이 `src/motion/ik-rebind.js`의 `ikEvaluableOn`으로 상태를 현재 리그에 먼저 묶는다(`domains/motion.js`의 `project()`와 같은 바인딩). 키가 없는 인물과 IK가 안 되는 리그는 그대로다.
+- **테스트**: `test/verify-blockout-detail.mjs`, `test/bus/verify-blockout-detail-commands.mjs`, `mcp/verify-detail-level.mjs`(메모리 경로와 실제 허브 경로), `test/qa-blockout-detail-browser.mjs`(리그 인물 하나와 가져온 인물 하나, 실제 브라우저).
+
+**하지 않은 것 (다음 PR 후보)**
+
+- 세트 프롭은 모든 레벨에서 그대로다(이슈의 범위 밖). Lv.1에서 프롭을 박스로 바꾸는 것은 후속 작업이다.
+- 가져온 인물의 대역은 기본 포즈로 서 있고 사람 크기다. 파일 본의 테이크는 Lv.3에서만 재생된다(대역에는 그 본이 없다).
+- 캡슐 프록시 인물은 모든 레벨에서 같다.
+- Lv.2에서 인물은 윤곽선 프리패스에서 빠지므로, 인물 뒤 프롭의 윤곽선이 인물 위로 보일 수 있다. 고치려면 마감 셰이더에 마스크가 필요하다.
+- 포즈 썸네일과 탑뷰는 레벨을 따르지 않는다.
 
 ---
 

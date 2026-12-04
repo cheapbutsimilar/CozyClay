@@ -977,10 +977,11 @@ Historical `feature:used(mcp_connected)` is a connection signal, not work.
   `sculpt_object`, `compare_sculpt`, `group_objects`, `update_object`,
   `remove_object`, `apply_batch`, `add_scene`, `switch_scene`, `open_project`,
   `capture_frame`, `studio_commands`, `studio_run`, `apply_camera_preset`,
-  `add_shot`, `plan_sequence`, `export_shot_pack`, or `other` for any name
-  outside that list (the last four from issue #33: `apply_camera_preset` counts
+  `add_shot`, `plan_sequence`, `export_shot_pack`, `set_detail_level`, or `other` for any name
+  outside that list (four from issue #33: `apply_camera_preset` counts
   as `camera`, `add_shot` and `plan_sequence` as `scene_write`,
-  `export_shot_pack` as `frame_capture`; before it they do not exist). Source: `MCP_TOOL_NAMES` in `src/analytics.js`, held equal
+  `export_shot_pack` as `frame_capture`; `set_detail_level` from issue #37
+  counts as `scene_write`; before those issues they do not exist). Source: `MCP_TOOL_NAMES` in `src/analytics.js`, held equal
   to `liveWorkspaceTools` in `mcp/tool-handlers.mjs` by
   `test/verify-analytics.mjs`. Rows sent before this change (and by older MCP
   servers) have no `tool_name`; before it, `studio_commands` counted as `other`.

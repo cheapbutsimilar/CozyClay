@@ -15,16 +15,33 @@ import { playbackFrame, usePlaybackSnapshot } from "./motion/playback-frame-stor
 import { placementAt } from "./root-path.js";
 import { shotAtFrame } from "./cuts.js";
 import { sampleAt } from "./sample-at.js";
+import { DETAIL_TONES, detailLevelOf, lookForLevel } from "./blockout-detail.js";
+import { detailMarks } from "./blockout-figure.js";
+import { FIGURE, lookBody } from "./lowvis/studio/figure.js";
+import { DEFAULT_POSE } from "./poses.js";
+
+/** The rig the stand-in of an imported character is built on at Lv.1 and Lv.2: the look's own rig. */
+const STAND_IN_RIG = "x-bot-tpose";
 
 // Memoized: unchanged cast members skip re-rendering on every playhead tick.
-export const Character = memo(function Character({ character, ...props }) {
-	// an imported character (character-import.js) plays on its own file's bones
-	if (isImportedCharacter(character)) return <ImportedCharacter {...props} character={character} />;
+// detail: the scene's blockout detail level (blockout-detail.js; none given: Lv.3). It picks the look the rig model is
+// built in and the one tone it is painted in; everything else about the character is read as before.
+export const Character = memo(function Character({ character, detail = null, ...props }) {
+	const level = detailLevelOf(detail), look = lookForLevel(level, FIGURE ?? "block");
+	if (isImportedCharacter(character)) {
+		// an imported character (character-import.js) plays on its own file's bones
+		if (level === "detail") return <ImportedCharacter {...props} character={character} />;
+		// Lv.1 and Lv.2: the block / doll figure standing where the character is placed. Its file is not asked for, and
+		// no rig is reported: a take of the file's own bones has nothing to play on here, so the figure stands, as large as
+		// the rig characters beside it (figure.js lookBody).
+		const { onRig: _file, url: _url, ...placed } = props;
+		return <RiggedCharacter {...placed} model={STAND_IN_RIG} look={look} level={level} pose={DEFAULT_POSE} scale={lookBody()} />;
+	}
 	if (isProxyFigure(props)) return <ProxyFigure {...props} />;
 	// a model the Studio cannot make (a scene from another build) falls back to the proxy figure instead of crashing the stage
 	return (
 		<CharacterLoadBoundary key={props.model} url={props.model} fallback={<ProxyFigure {...props} />}>
-			<RiggedCharacter {...props} />
+			<RiggedCharacter {...props} look={look} level={level} />
 		</CharacterLoadBoundary>
 	);
 });
@@ -53,9 +70,11 @@ export const PlaybackCharacter = memo(function PlaybackCharacter({
 	);
 });
 
-const RiggedCharacter = memo(function RiggedCharacter({ model: modelId, position, rot, tint, pose, scale = 1, onRig, pickId, partColoursEnabled = false, partColoursMode = "shaded" }) {
+const RiggedCharacter = memo(function RiggedCharacter({ model: modelId, position, rot, tint: ownTint, pose, scale = 1, onRig, pickId, partColoursEnabled: ownPartColours = false, partColoursMode = "shaded", look, level = "detail" }) {
+	// Lv.1 and Lv.2 paint the whole figure in the level's one tone: no tint, no darker joints, no part colours
+	const tone = DETAIL_TONES[level], tint = tone ?? ownTint, partColoursEnabled = ownPartColours && !tone;
 	const model = useMemo(() => {
-		const clone = buildRigModel(modelId);
+		const clone = buildRigModel(modelId, look);
 		// The rig model is in centimetres; `scale` is the FILMED person's stature.
 		// THE INVARIANT: extraction divided this take's root travel by that
 		// stature, so the clip and the scale must travel together — apply one
@@ -82,12 +101,14 @@ const RiggedCharacter = memo(function RiggedCharacter({ model: modelId, position
 				child.receiveShadow = true;
 			}
 		});
+		// the level and the look on the root; at Lv.2 the root is left out of the outline passes (blockout-figure.js)
+		Object.assign(clone.userData, detailMarks(level, look));
 		if (partColoursEnabled) applyPartColours(clone, partColoursMode);
 		// Stamp the bind pose while the rig is still untouched: the pose effect
 		// below runs immediately after and would otherwise be baked into "rest".
 		primeBindPose(clone);
 		return clone;
-	}, [modelId, partColoursEnabled, partColoursMode]);
+	}, [modelId, look, level, partColoursEnabled, partColoursMode]);
 
 	// The tint recolours the clay in place, before the next frame. It must not rebuild the clone: a colour
 	// picker streams a value every drag frame, and a new clone re-binds the rig (playback, IK, contact radii).
@@ -98,13 +119,13 @@ const RiggedCharacter = memo(function RiggedCharacter({ model: modelId, position
 	const invalidate = useThree((state) => state.invalidate);
 	useLayoutEffect(() => {
 		if (partColoursEnabled) return;
-		const bodyTint = new THREE.Color(tint).multiplyScalar(0.9);
-		const jointTint = bodyTint.clone().multiplyScalar(0.62);
+		const bodyTint = new THREE.Color(tint).multiplyScalar(tone ? 1 : 0.9);
+		const jointTint = bodyTint.clone().multiplyScalar(tone ? 1 : 0.62);
 		model.traverse((child) => {
 			if (child.isMesh) child.material.color.copy(/_Joints$/i.test(child.name) ? jointTint : bodyTint);
 		});
 		invalidate();
-	}, [model, tint, partColoursEnabled, invalidate]);
+	}, [model, tint, tone, partColoursEnabled, invalidate]);
 
 	// A new stature (a fresh extraction on this character) must not rebuild the
 	// clone — that would drop the rig the playback effects hold. Only the world

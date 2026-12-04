@@ -11,7 +11,7 @@ import { saveAutoColor } from "../auto-color.js";
 import { trackFeature } from "../analytics.js";
 import { poseTools } from "./pose-tools.js"; import { clickTool } from "../control-hints.js";
 import { GUIDE_LABELS, nextGuideMode } from "../shot-guides.js";
-import GhostsMenuGroup from "./GhostsMenuGroup.jsx"; import BlockingMenuGroup from "../blocking/BlockingMenuGroup.jsx"; import AddSceneEntries from "./AddSceneEntries.jsx";
+import GhostsMenuGroup from "./GhostsMenuGroup.jsx"; import BlockingMenuGroup from "../blocking/BlockingMenuGroup.jsx"; import { DetailLevelMenuGroup, DetailLevelToggle } from "./DetailLevelControl.jsx"; import AddSceneEntries from "./AddSceneEntries.jsx";
 import { toggleViewportTool, useViewportTools } from "../viewport-tools.js"; import AnnotateCell from "./AnnotateCell.jsx";
 import "./viewport.css";
 
@@ -399,7 +399,7 @@ export default function ViewportToolbar() {
 							</div>
 						)}
 					</div>
-					<span className="vp-pill-divider" aria-hidden="true" />
+					<span className="vp-pill-divider" aria-hidden="true" /><DetailLevelToggle /><span className="vp-pill-divider" aria-hidden="true" />
 					{/* G8 "Show" = the View menu: every what-is-on-screen toggle, in
 					    every mode. Items keep the menu open: these are toggles you
 					    compare, not commands you fire. */}
@@ -472,7 +472,7 @@ export default function ViewportToolbar() {
 									{ko("Composition guides", "구도 가이드")}
 									<small>{ko(GUIDE_LABELS[guideMode].en, GUIDE_LABELS[guideMode].ko, GUIDE_LABELS[guideMode].zh)}</small>
 								</button>
-								<GhostsMenuGroup /><BlockingMenuGroup />
+								<GhostsMenuGroup /><BlockingMenuGroup /><DetailLevelMenuGroup />
 								<MenuItem role="menuitemcheckbox" data-testid="view-xray" checked={viewportTools.xray} onClick={() => toggleViewportTool("xray")}>{ko("X-Ray", "X-Ray")}</MenuItem>
 								<MenuItem role="menuitemcheckbox" data-testid="surface-snap" checked={viewportTools.surfaceSnap} onClick={() => toggleViewportTool("surfaceSnap")}>{ko("Surface snap", "표면 스냅")}</MenuItem>
 								<MenuItem role="menuitemcheckbox" data-testid="measure-tool" checked={viewportTools.measure} onClick={() => toggleViewportTool("measure")}>{ko("Ruler — pick two surface points", "룰러 — 표면 두 점 선택")}</MenuItem>

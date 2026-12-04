@@ -68,6 +68,7 @@ frames, the shot recipe and a manifest that says what each file is for.
 | 📄 | **Shot recipes (.json).** Save a shot's camera move, lens, frame and lights as one file (`cozyclay.recipe.v1`), then lay it on another shot or a new one. A bad file is refused with the reason. | Camera › Details › Shot recipe |
 | 🕺 | **Mocap import (BVH, FBX, GLB).** Load or drop a `.bvh`, `.fbx` or `.glb` animation (pick the clip when a file has several). It is retargeted onto the X Bot / Y Bot rig, resampled to 24 fps and snapped to the floor once for the whole clip, so a jump stays a jump. Before you install, the card shows a summary and how much the feet slide. Mixamo names map exactly; CMU, Rokoko and similar names go through a heuristic. A-pose files land on the T-pose rig, and cm or m units and either facing give the same take. | Motion mode › select a character › Mocap import (.bvh .fbx .glb) |
 | 🗺️ | **2D top view and cut board.** A grid-based plan of the scene, drawn as SVG beside (or over) the 3D view: the cast with facing arrows and travel paths, prop footprints, every camera with its coverage wedge, note pins and distance measures. Markers can be dragged and turned, and the 3D scene follows. The cut board keeps the scene's cut cameras as cards (lens, FOV, frame); one click switches the viewport to that camera, and "All to sequence" lays them in as shots so the exports reach them. | Show › Top view (2D blocking) |
+| 🧱 | **Blockout detail level.** One button switches the whole cast between Lv.1 mass (block figures in one grey), Lv.2 low (the doll mannequin in one flat tone, no outline) and Lv.3 detail (each character's own look). Placement, poses, cameras and shots are untouched; captures and exports draw the level the scene is at. | Viewport toolbar › `Lv.1 / Lv.2 / Lv.3`, Show › Blockout detail level, MCP `set_detail_level` |
 
 It also adds **lens and frame presets** (18 / 35 / 85 mm, clamped to the editor range with the applied value shown) and a
 rule-of-thirds overlay (Camera › Details › Lens & frame).
@@ -112,6 +113,37 @@ Not in this version: cut cameras are not drawn as objects in the 3D view (they a
 aspect and sensor apply to all cameras of a scene; the split is fixed at half the stage; and the plan is not exported
 as an image. While a rail, a route or waypoints are being drawn, the Studio's own plan board takes the stage and the
 top view hides until the drawing ends.
+
+## Blockout detail level
+
+<p align="center">
+  <img src="docs/media/director/detail-levels.png" alt="The same scene at three levels: Lv.1 block figures in one grey, Lv.2 doll mannequins in one flat tone without outlines, Lv.3 the doll with its part colours beside an imported character's own mesh. The cube prop is the same in all three." width="900">
+</p>
+
+A director checks mass and silhouette before detail. The `Lv.` button in the viewport toolbar steps the scene through
+three densities, Lv.1 → Lv.2 → Lv.3 → Lv.1, and shows the level it is at; **Show › Blockout detail level** lists the same
+three.
+
+| Level | What the cast draws |
+|---|---|
+| **Lv.1 Mass** | Block figures of plain boxes in the blockout grey, one flat material. A rigged character keeps its pose. A character imported from a `.glb` is a block figure standing at its placement, and its file is not loaded. |
+| **Lv.2 Low** | The doll mannequin in one flat tone: no part colours, no texture, no outline. An imported character shows the doll instead of its mesh. |
+| **Lv.3 Detail** | What the project holds: an imported character's own skinned mesh, the doll with its colours and the stage finish for everyone else. The default. |
+
+- **Only the drawn cast changes.** Placement, pose playback, IK, cut cameras, the shot sequence and set props read the
+  same records at every level.
+- **Captures and exports follow it.** `capture_frame`, the Seedance shot pack and the video export render the viewport,
+  so a shot taken at Lv.1 is the mass pass. Go back to Lv.3 before a final export.
+- **Saving and undo.** The level is stored per scene in an optional `stage.detailLevel` field (`"mass"` or `"low"`); at
+  Lv.3 the field is left out, so a project saved before this and a scene at Lv.3 are the same bytes. Each change is one
+  undo step.
+- **Agents.** The MCP tool `set_detail_level { level: 1 | 2 | 3 }` (or `"mass"`, `"low"`, `"detail"`, `"lv2"`) runs the
+  same action, and `describe_scene` reports `detailLevel`.
+
+Not in this version: set props keep their own geometry at every level; an imported character's stand-in stands in the
+default pose and does not play the file's take until Lv.3; the capsule proxy figure is drawn the same at every level;
+and at Lv.2 the outline of a prop behind a character can show across the character, because the character is left out
+of the outline pass.
 
 ## Cinematic camera presets
 

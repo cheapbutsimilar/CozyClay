@@ -36,7 +36,7 @@ Then point a client at it. For Claude Desktop, in `claude_desktop_config.json`:
 }
 ```
 
-Restart the client; 31 tools appear.
+Restart the client; 32 tools appear.
 
 Prefer a long-lived endpoint? `node server.mjs --http 5183` serves Streamable HTTP at
 `http://127.0.0.1:5183/mcp` (one isolated session per client), with a plain status page at `/`.
@@ -89,6 +89,7 @@ generated frame matches the blocking instead of drifting off into a generic shot
 | `add_shot` | add one shot to the timeline: `name`, `duration_s` or `frames`, `start_frame`, and optionally a `preset` |
 | `plan_sequence` | lay the whole timeline out from a shot list (`name`, length, `preset` each), back to back from frame 0; a named shot that exists is kept and retimed. `step` sets the pose rhythm: `"1"`, `"2"`, `"3"` or `"keys"` |
 | `export_shot_pack` | render through the connected editor and write one Seedance shot pack ZIP per shot to `out_dir` under the project root; needs a connected live editor |
+| `set_detail_level` | set the scene's blockout detail level, which decides how every character is drawn: `1` / `"mass"` block figures in one grey, `2` / `"low"` the doll mannequin in one flat tone, `3` / `"detail"` each character as the project holds it (the default). `scene` names a scene (with an editor connected, the active one). Placement, poses, cameras, shots and set props are untouched; `capture_frame`, `export_shot_pack` and the video export draw the level the scene is at. `describe_scene` reports it as `detailLevel` in its STAGE block |
 
 Project file tools are restricted to `COZYCLAY_PROJECT_ROOT` (the server
 working directory by default), accept direct child `.cclayproject` files only,
@@ -176,7 +177,7 @@ doll figure, the default, is 0.943 of the rig at scale 1, as the cube figure is)
 
 ## Capsule figures
 
-The tool list is fixed when the server starts, so it is the same 31 tools in every project. A
+The tool list is fixed when the server starts, so it is the same 32 tools in every project. A
 tool that does not apply to its target answers a structured refusal instead of acting; nothing
 changes. The refusal is the tool's only text content, with `isError: true`:
 

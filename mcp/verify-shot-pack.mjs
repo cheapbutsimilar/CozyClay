@@ -65,13 +65,14 @@ let fixture, control;
 try {
 	/* ------------------------------ the surface ------------------------------ */
 	const { tools } = await client.listTools();
-	assert.equal(tools.length, 31, `tools/list returned ${tools.length} tools`);
-	assert.deepEqual(tools.slice(-4).map((tool) => tool.name), NEW_TOOLS);
-	for (const tool of tools.slice(-4)) {
+	assert.equal(tools.length, 32, `tools/list returned ${tools.length} tools`);
+	// the four sequence tools, then set_detail_level (#37, verified in verify-detail-level.mjs)
+	assert.deepEqual(tools.slice(-5).map((tool) => tool.name), [...NEW_TOOLS, "set_detail_level"]);
+	for (const tool of tools.slice(-5, -1)) {
 		assert.ok(tool.title && tool.description.length > 80 && tool.annotations, `${tool.name} is missing its title, description or annotations`);
 		assert.ok(tool.inputSchema.properties.workspace_handle, `${tool.name} does not take workspace_handle`);
 	}
-	console.log("PASS tools/list: 31 tools, the four sequence tools with titles, annotations and workspace_handle");
+	console.log("PASS tools/list: 32 tools, the four sequence tools with titles, annotations and workspace_handle");
 
 	/* ------------------- 1. one sentence, with no editor --------------------- */
 	assert.match(await call("live_status"), /No live editor connected/);

@@ -128,6 +128,7 @@ function makeCase(entry) {
 		if (field === "style") input.style = "handheld 16mm, sodium streetlight";
 		if (field === "hasEnvSheet") input.hasEnvSheet = true;
 		if (field === "floor") input.floor = false;
+		if (field === "detailLevel") input.detailLevel = "lv2";
 		if (field === "blocking") input.blocking = { cameras: [{ id: "cut-1", name: "Wide", pos: { x: 1, y: 1.6, z: 5 }, yaw: 0.5, pitch: -0.1, fovDeg: 35 }], notes: [{ id: "note-1", kind: "measure", a: { x: 0, z: 0 }, b: { x: 3, z: 4 } }] };
 		if (field.startsWith("keyLight.")) input.keyLight = { x: -1.5, y: 7.25, z: 2.5, intensity: 2.75, warmth: 0.25, color: "#9db6e6" };
 		if (field.startsWith("lighting.")) input.lighting = { preset: "night", sky: "#0b1426", skyTop: "#020408", ambient: 0.6, hemiSky: "#34507f", hemiGround: "#0a0c12", fill: 0.25, fog: 0.45, exposure: 1.4, shadowSoftness: 0.75, envLight: 1.3, ao: 0.8, hdr: "builtin:night-street", hdrRotation: 30, hdrIntensity: 1.5, hdrBackground: false };
@@ -219,6 +220,7 @@ const expected = new Map([
 	["stage.hasEnvSheet", true],
 	["stage.floor", false],
 	["stage.blocking", { cameras: [{ id: "cut-1", name: "Wide", pos: { x: 1, y: 1.6, z: 5 }, yaw: 0.5, pitch: -0.1, fovDeg: 35 }], notes: [{ id: "note-1", kind: "measure", a: { x: 0, z: 0 }, b: { x: 3, z: 4 } }] }],
+	["stage.detailLevel", "low"],
 	["shot.targetModel", "seedance-2.5"],
 	["shot.cameraRail", rail],
 	["object.renderer", "sphere"],

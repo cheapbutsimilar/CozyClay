@@ -1,6 +1,8 @@
 import { elementSetSchema, registerElementSet } from './elements.js';
 import { normalizeStage } from './elements/stage.js';
 import { applyLightingRecipe, LIGHTING_KEEP_PATHS, LIGHTING_PRESETS } from '../stage-lighting.js';
+import { DETAIL_LEVELS, detailLevelLabel, detailLevelOf, parseDetailLevel } from '../blockout-detail.js';
+import { fail } from './shared.js';
 export { STAGE_FIELDS, normalizeStage } from './elements/stage.js';
 
 const input = elementSetSchema('stage');
@@ -20,21 +22,33 @@ const setBlocking = { id: 'stage.setBlocking', label: 'Set blocking', kind: 'mut
   description: 'Replace the scene\'s blocking: { cameras: [{ id, name, pos: { x, y, z }, yaw, pitch (radians), fovDeg (vertical), rollDeg }], notes: [{ kind: "note", x, z, text, heightM } or { kind: "measure", a: { x, z }, b: { x, z } }] }. Cut cameras are the cut board\'s cards and the top view\'s camera markers; the stage normalizes the value.',
   input: { type: 'object', properties: { blocking: { type: 'object', properties: {}, additionalProperties: true },
     viewport: { type: 'object', properties: Object.fromEntries(['x', 'y', 'z', 'lookAtX', 'lookAtY', 'lookAtZ', 'focalMm'].map(key => [key, number])), required: ['x', 'y', 'z', 'lookAtX', 'lookAtY', 'lookAtZ', 'focalMm'], additionalProperties: false } }, required: [], additionalProperties: false } };
+// The blockout detail level of the cast (src/blockout-detail.js). The level is given as the toolbar and an agent name
+// it (a name, 1 to 3, "lv2"); the stage keeps the name and leaves the field out at Lv.3.
+const setDetailLevel = { id: 'stage.setDetailLevel', label: 'Set detail level', kind: 'mutation', undoDomain: 'stage',
+  description: 'Set the scene\'s blockout detail level: how densely every character is drawn. "mass" (Lv.1): block figures of plain boxes in the blockout grey, each rigged character in its pose; an imported character is a block figure standing at its placement and its file is not loaded. "low" (Lv.2): the doll mannequin in one flat tone, with no part colours, texture or outline; an imported character shows the doll. "detail" (Lv.3, the default): each character as the project holds it. level is a name, 1 to 3, or "lv1" to "lv3". Only the drawn cast changes: placement, poses, cameras, shots and set props stay as they are, and captures and exports draw the level the scene is at. One undo step; the level the scene already has changes nothing.',
+  input: { type: 'object', properties: { level: { oneOf: [{ type: 'string', minLength: 1, maxLength: 16 }, { type: 'integer', minimum: 1, maximum: DETAIL_LEVELS.length }] } }, required: ['level'], additionalProperties: false } };
 export const declarations = Object.freeze([
   declaration('stage.set'),
   declaration('stage.setKeyLight', { keyLight: input.properties.keyLight }),
   declaration('stage.setEnvironment', Object.fromEntries(['environment', 'environmentImage', 'hasEnvSheet'].map(key => [key, input.properties[key]]))),
   declaration('stage.setStyle', { style: input.properties.style }),
   declaration('stage.setFilmback', Object.fromEntries(['shotAspect', 'cameraPresetId', 'sensorId'].filter(key => input.properties[key]).map(key => [key, input.properties[key]]))),
-  setBlocking, applyLighting,
+  setBlocking, setDetailLevel, applyLighting,
 ]);
 export function register(registry, ports) {
-  for (const declaration of declarations.filter(entry => entry !== applyLighting && entry !== setBlocking)) registerElementSet(registry, ports, declaration);
+  for (const declaration of declarations.filter(entry => entry !== applyLighting && entry !== setBlocking && entry !== setDetailLevel)) registerElementSet(registry, ports, declaration);
   registry.register({ ...setBlocking, available: () => true, run({ blocking, viewport }) {
     const domain = ports.storeDomain('stage'), before = domain.read();
     const next = blocking === undefined ? before : normalizeStage({ ...before, blocking });
     if (JSON.stringify(next) !== JSON.stringify(before) || viewport) domain.setBlocking(next.blocking, viewport);
     return { affectedIds: [ports.state().activeSceneId], summary: `Blocking: ${next.blocking?.cameras.length ?? 0} cut cameras, ${next.blocking?.notes.length ?? 0} notes.` };
+  } });
+  registry.register({ ...setDetailLevel, available: () => true, run({ level }) {
+    const next = parseDetailLevel(level);
+    if (!next) fail('INVALID_ARGUMENT', `No detail level "${level}": give ${DETAIL_LEVELS.map((name, index) => `${index + 1} or "${name}"`).join(', ')}.`);
+    const domain = ports.storeDomain('stage');
+    if (detailLevelOf(domain.read()) !== next) domain.write(before => ({ ...before, detailLevel: next }));
+    return { affectedIds: [ports.state().activeSceneId], summary: `Detail level: ${detailLevelLabel(next)}.` };
   } });
   registry.register({ ...applyLighting, available: () => true, run({ preset, keep = [] }) {
     const domain = ports.storeDomain('stage'), before = domain.read();
