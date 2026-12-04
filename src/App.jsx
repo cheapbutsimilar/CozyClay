@@ -32,7 +32,7 @@ import { playTakeFrame as applyTakeFrame } from "./character-playback.js";
 import { FlyControls, aimAt, forwardFrom } from "./controls.jsx";
 import { useCameraPerformance, RailRecordingRig } from "./use-rail-recording.jsx";
 import ViewportMeasurement from "./viewport-measurement.jsx"; import { ContextChipTools } from "./context-chip-tools.jsx"; import { PoseKeyGhosts } from "./pose-key-ghosts.jsx"; import { FixOriginalGhost } from "./fix-original-ghost.jsx";
-import ReviewOverlay from "./review-overlay.jsx";
+import ReviewOverlay from "./review-overlay.jsx"; import BlockingLayer from "./blocking/BlockingLayer.jsx";
 import "./previs.css";
 import { applyCameraOptics, focusDistance } from "./camera-optics.js";
 import { burnInRgba, reviewSlate } from "./review-burn-in.js";
@@ -482,7 +482,7 @@ export default function App() {
 		get objects() { return storeRef.current.objects; },
 	}));
 	const {
-		preset, shotAspectKey, environmentImage, cameraPresetId, sensorId, keyLight, lighting, floor, changeKeyLight,
+		preset, shotAspectKey, environmentImage, cameraPresetId, sensorId, keyLight, lighting, floor, blocking, changeKeyLight,
 		hasEnvSheet, environment, style, publishStudioStage,
 	} = stageDomain;
 	const shotsDomain = useShots(appContext.forRender({
@@ -2032,7 +2032,7 @@ export default function App() {
 		shotAspect: shotAspectKey,
 		cameraPresetId,
 		sensorId,
-		keyLight, lighting, floor,
+		keyLight, lighting, floor, blocking,
 		// What this location IS and how it should look. Session state until #345:
 		// a reopened scene came back with another room's description.
 		environment,
@@ -2271,7 +2271,7 @@ export default function App() {
 		filmback,
 		// keyLight rides the live stage envelope: it is authored, undoable and
 		// patchable state, so every reader sees the body the save path writes.
-		stage: { shotAspect: shotAspectKey, cameraPresetId, sensorId, hasCharSheet, environmentImage, environment, style, hasEnvSheet, keyLight, lighting, floor },
+		stage: { shotAspect: shotAspectKey, cameraPresetId, sensorId, hasCharSheet, environmentImage, environment, style, hasEnvSheet, keyLight, lighting, floor, blocking },
 		timeline: { currentFrame: tlFrame, frameCount: tlFrameCount, fps: tlFps },
 		activeCharacterId: characters.length ? activeCharacterId : null,
 		partColours: partColoursEnabled ? PART_COLOURS : null,
@@ -2460,7 +2460,7 @@ export default function App() {
 		dirtyRef.current = true;
 		const timer = setTimeout(flushScenes, 400);
 		return () => clearTimeout(timer);
-	}, [sceneObjects, shots, waypoints, tlFrameCount, characters, hasCharSheet, environmentImage, environment, style, hasEnvSheet, shotAspectKey, sensorId, keyLight, scenes, activeSceneId, motionLayers]);
+	}, [sceneObjects, shots, waypoints, tlFrameCount, characters, hasCharSheet, environmentImage, environment, style, hasEnvSheet, shotAspectKey, sensorId, keyLight, blocking, scenes, activeSceneId, motionLayers]);
 	useEffect(() => {
 		const onPageHide = () => flushScenes();
 		const onVisibility = () => {
@@ -2480,7 +2480,7 @@ export default function App() {
 	appContext.patchLive({ setTlFrameCount });
 
 	// Dirty tracking: any divergence from the last saved file lights the dot.
-	useEffect(scenesDomain.refreshProjectDirty, [scenes, activeSceneId, workspaceLayout, characters, shots, waypoints, projectName, keyLight, sceneObjects, shotAspectKey, environmentImage, environment, style, hasEnvSheet, sensorId, tlFrameCount, workflowRevision]);
+	useEffect(scenesDomain.refreshProjectDirty, [scenes, activeSceneId, workspaceLayout, characters, shots, waypoints, projectName, keyLight, blocking, sceneObjects, shotAspectKey, environmentImage, environment, style, hasEnvSheet, sensorId, tlFrameCount, workflowRevision]);
 
 	// The untrimmed take per CHARACTER. Trims are non-destructive views of the
 	// full take, so re-trimming and "restore full" always cut from the
@@ -4379,7 +4379,7 @@ export default function App() {
 		exportStatus: exportStatus && { ...exportStatus, cancel: stopShotRecording, retry: retryExport },
 		subscribeToasts: (listener) => { toastSinkRef.current.add(listener); return () => toastSinkRef.current.delete(listener); },
 		enterShotLook, startCameraPerformance: () => cameraPerformance.start(), stopCameraPerformance: () => cameraPerformance.stop(), cameraPerformanceRecording: cameraPerformance.active,
-		lookThroughShot, exitShotLook: exitPreview, setShotCameraTransform, cameraReadoutAt: createCameraReadout({ scene: playbackScene, shots, filmback, subjectAt: (sampledShot, sampledFrame) => subjectsCenter(cameraSubjectsAt(sampledShot, sampledFrame)), fallback: { shot, transform: null, camera: null } }),
+		lookThroughShot, exitShotLook: exitPreview, setShotCameraTransform, shotCamRef, shotLook: look, cameraReadoutAt: createCameraReadout({ scene: playbackScene, shots, filmback, subjectAt: (sampledShot, sampledFrame) => subjectsCenter(cameraSubjectsAt(sampledShot, sampledFrame)), fallback: { shot, transform: null, camera: null } }),
 		// The no-shot fallback remains the live manual transform used by Details.
 		// eslint-disable-next-line react-hooks/refs
 		shotCameraTransform: { x: cameraPos.x, y: cameraPos.y, z: cameraPos.z, pitch: THREE.MathUtils.radToDeg(look.current.pitch), yaw: THREE.MathUtils.radToDeg(look.current.yaw), roll: 0, tick: cameraLookTick },
@@ -4395,7 +4395,7 @@ export default function App() {
 			viewport={
 				<div className="viewport" data-drop={viewportDrop.over ? "over" : undefined} {...viewportDrop.handlers}>
 				<ViewportToolbar />
-				<ReviewOverlay />
+				<ReviewOverlay /><BlockingLayer />
 				{(embedMode || playgroundMode) && <CompositionGuideButton guideMode={guideMode} onCycle={(mode) => runStudioAction("view.setGuideMode", { mode })} />}
 				{sculptMode && !sculptTarget && (
 					<div className="vp-sculpt-hint" role="status" data-testid="sculpt-empty">

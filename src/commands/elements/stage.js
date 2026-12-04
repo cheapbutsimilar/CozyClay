@@ -7,6 +7,7 @@ const elements = STUDIO_ELEMENTS.filter(row => row.path.startsWith('stage.'));
 export const STAGE_FIELDS = [...new Set(elements.map(element => (element.documentPath ?? element.path.slice(6)).split('.')[0]))];
 export function normalizeStage(source) {
   const normalized = createSceneStage(source);
-  return Object.fromEntries(STAGE_FIELDS.map(key => [key, normalized[key]]));
+  // a field the stage leaves out (an empty blocking) is left out here too
+  return Object.fromEntries(STAGE_FIELDS.filter(key => normalized[key] !== undefined).map(key => [key, normalized[key]]));
 }
 registerElementKind('stage', { elements, read: readStage, normalize: normalizeStage });

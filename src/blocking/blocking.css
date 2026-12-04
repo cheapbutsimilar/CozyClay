@@ -1,0 +1,189 @@
+/* The 2D blocking view (BlockingLayer.jsx): a glass panel over the stage with
+   the SVG top view and the cut board. Colours are the shell's tokens: cameras
+   wear --camera, the cast --chip-cast, the selection --select. */
+.blocking-layer {
+	--bv-center-w: calc(100% - var(--shell-center-left, 12px) - var(--shell-center-right, 12px));
+	position: absolute;
+	z-index: 7;
+	top: calc(var(--shell-stage-top, 56px) + var(--sp-2, 12px));
+	bottom: var(--shell-center-bottom, 12px);
+	left: var(--shell-center-left, 12px);
+	right: var(--shell-center-right, 12px);
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr) auto;
+	min-width: 0;
+	overflow: hidden;
+	border-radius: var(--float-radius, 10px);
+	background: var(--glass-panel, var(--surface-panel));
+	-webkit-backdrop-filter: var(--glass-blur, none);
+	backdrop-filter: var(--glass-blur, none);
+	color: var(--text-1);
+	font: 11px/1.3 var(--sans);
+	box-shadow: var(--shadow-md);
+}
+/* Split: the left half of the stage; the 3D view shows in the right half. */
+.blocking-layer[data-mode="split"] { right: calc(var(--shell-center-right, 12px) + var(--bv-center-w) / 2); }
+
+/* Looking through the shot camera beside the split top view: the shot pane (shell.css) is the right half, so the
+   whole frame stays visible. DualRender fits the frame into this pane; the editor view re-centres on its own
+   (viewport-visible-rect.js). */
+.app[data-shot-look]:not([data-embed-mode]):has(.blocking-layer[data-mode="split"]) .vp-main,
+.app[data-shot-look]:not([data-embed-mode]):has(.blocking-layer[data-mode="split"]) .shot-guides.lookthrough {
+	left: calc(var(--shell-center-left) + (100% - var(--shell-center-left) - var(--shell-center-right)) / 2 + var(--shell-gap) * 2);
+}
+
+.blocking-head {
+	display: flex;
+	align-items: center;
+	gap: var(--sp-1, 8px);
+	height: var(--h-control, 28px);
+	padding: 0 var(--sp-1, 8px);
+	border-bottom: 1px solid var(--row-divider);
+}
+.blocking-head strong { font-weight: 600; }
+.blocking-layouts { display: flex; gap: 2px; margin-left: auto; }
+.blocking-layer button {
+	height: 20px;
+	padding: 0 6px;
+	border: 0;
+	border-radius: var(--r-1, 4px);
+	background: var(--surface-raised);
+	color: var(--text-row);
+	font: inherit;
+	white-space: nowrap;
+	cursor: pointer;
+}
+.blocking-layer button:hover:not(:disabled) { background: var(--surface-active); color: var(--text-1); }
+.blocking-layer button:disabled { color: var(--text-off); cursor: not-allowed; }
+.blocking-layer button.active { background: var(--select-tint); color: var(--select); }
+.blocking-layer button.danger:hover:not(:disabled) { color: var(--danger); }
+.blocking-layer button:focus-visible, .blocking-layer input:focus-visible { outline: 1px solid var(--select); outline-offset: 1px; }
+.blocking-layer input {
+	height: 20px;
+	min-width: 0;
+	padding: 0 4px;
+	border: 1px solid var(--row-divider);
+	border-radius: var(--r-1, 4px);
+	background: var(--field);
+	color: var(--text-1);
+	font: inherit;
+}
+.blocking-close { width: 20px; padding: 0; font-size: 14px; line-height: 1; }
+
+.blocking-topview { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: var(--field-deep); }
+.blocking-topview svg { display: block; touch-action: none; user-select: none; cursor: grab; }
+.blocking-topview[data-tool="note"] svg, .blocking-topview[data-tool="measure"] svg { cursor: crosshair; }
+.blocking-topview text { fill: var(--text-2); font: 10px var(--sans); pointer-events: none; }
+.blocking-tools { position: absolute; top: 6px; left: 6px; display: flex; align-items: center; gap: 2px; }
+.blocking-scale { margin-left: 6px; color: var(--text-3); font-family: var(--mono); font-size: 10px; }
+.blocking-note-editor {
+	position: absolute;
+	left: 6px;
+	bottom: 6px;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 6px;
+	border-radius: var(--r-2, 6px);
+	background: var(--surface-panel);
+	box-shadow: var(--shadow);
+}
+.blocking-note-editor label { display: flex; align-items: center; gap: 4px; color: var(--text-2); }
+.blocking-note-editor input[type="number"] { width: 56px; }
+
+.bv-grid line { stroke: var(--row-divider); stroke-width: 1; shape-rendering: crispEdges; }
+.bv-grid line.major { stroke: var(--divider-strong); }
+.bv-grid line.axis-x { stroke: var(--axis-x); opacity: .45; }
+.bv-grid line.axis-z { stroke: var(--axis-z); opacity: .45; }
+
+.bv-prop polygon { fill: var(--surface-raised); stroke: var(--text-3); stroke-width: 1; cursor: move; }
+.bv-prop text { fill: var(--text-3); }
+.bv-prop.selected polygon { stroke: var(--select); stroke-width: 1.5; }
+
+.bv-path polyline { fill: none; stroke: var(--chip-cast); stroke-width: 1.5; stroke-dasharray: 5 4; opacity: .8; }
+.bv-path path { fill: none; stroke: var(--chip-cast); stroke-width: 1.5; }
+
+.bv-character { cursor: move; }
+.bv-character circle { fill: var(--chip-cast); fill-opacity: .25; stroke: var(--chip-cast); stroke-width: 1.5; }
+.bv-character .facing { fill: none; stroke: var(--chip-cast); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bv-character text { fill: var(--text-1); }
+.bv-character.selected circle { stroke: var(--select); fill: var(--select-tint); }
+
+.bv-camera .wedge { fill: var(--camera); fill-opacity: .12; stroke: var(--camera); stroke-opacity: .7; stroke-width: 1; pointer-events: none; }
+.bv-camera .footprint { fill: none; stroke: var(--camera); stroke-opacity: .55; stroke-width: 1; stroke-dasharray: 3 3; pointer-events: none; }
+.bv-camera [data-kind] { cursor: move; }
+.bv-camera .body { fill: var(--surface-panel); stroke: var(--camera); stroke-width: 1.5; stroke-linejoin: round; }
+.bv-camera .number { fill: var(--camera); font-weight: 600; }
+.bv-camera .name { fill: var(--text-1); }
+.bv-camera .height { fill: var(--text-3); font-family: var(--mono); font-size: 9px; }
+.bv-camera.live .wedge { fill-opacity: .05; stroke-dasharray: 4 3; }
+.bv-camera.live .body { stroke-dasharray: 3 2; }
+.bv-camera.active .wedge { fill-opacity: .24; stroke-opacity: 1; }
+.bv-camera.active .body { fill: var(--camera); }
+.bv-camera.active .number { fill: var(--surface-0); }
+.bv-camera.selected .body { stroke: var(--select); }
+.bv-camera.selected .wedge { stroke: var(--select); }
+
+.bv-range line { stroke: var(--text-3); stroke-width: 1; stroke-dasharray: 2 4; }
+.bv-range text, .bv-measure text { fill: var(--text-1); font-family: var(--mono); paint-order: stroke; stroke: var(--field-deep); stroke-width: 3px; }
+.bv-measure line { stroke: var(--ok); stroke-width: 1.5; cursor: move; }
+.bv-measure circle { fill: var(--ok); cursor: move; }
+.bv-measure.selected line { stroke: var(--select); }
+.bv-measure.selected circle { fill: var(--select); }
+.bv-rubber { stroke: var(--ok); stroke-width: 1.5; stroke-dasharray: 4 3; pointer-events: none; }
+.bv-note { cursor: move; }
+.bv-note path { fill: var(--chip-light); stroke: var(--surface-0); stroke-width: 1; }
+.bv-note text { fill: var(--text-1); paint-order: stroke; stroke: var(--field-deep); stroke-width: 3px; }
+.bv-note.selected path { fill: var(--select); }
+.bv-turn line { stroke: var(--select); stroke-width: 1; stroke-dasharray: 2 3; pointer-events: none; }
+.bv-turn circle { fill: var(--select); stroke: var(--surface-0); stroke-width: 1.5; cursor: grab; }
+
+.cut-board { min-width: 0; border-top: 1px solid var(--row-divider); }
+.cut-board header { display: flex; align-items: center; gap: 6px; height: var(--h-control, 28px); padding: 0 var(--sp-1, 8px); }
+.cut-board h3 { margin: 0 auto 0 0; font-size: 11px; font-weight: 600; }
+.cut-board h3 small { margin-left: 4px; color: var(--text-3); font-family: var(--mono); font-weight: 400; }
+.cut-empty { margin: 0; padding: 4px var(--sp-1, 8px) 10px; color: var(--text-2); }
+.cut-cards { display: flex; gap: 6px; margin: 0; padding: 0 var(--sp-1, 8px) var(--sp-1, 8px); overflow-x: auto; list-style: none; }
+.cut-card {
+	flex: none;
+	display: grid;
+	gap: 4px;
+	width: 212px;
+	padding: 6px;
+	border: 1px solid transparent;
+	border-radius: var(--r-2, 6px);
+	background: var(--surface-panel);
+}
+.cut-card.selected { border-color: var(--select); }
+.cut-card.active { background: var(--clip-camera); }
+.blocking-layer .cut-card-main { display: flex; align-items: center; gap: 6px; height: 22px; padding: 0 4px; background: none; text-align: left; }
+.cut-card-main strong { overflow: hidden; text-overflow: ellipsis; font-weight: 600; color: var(--text-1); }
+.cut-card-main input { flex: 1; }
+.cut-number {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	background: var(--camera);
+	color: var(--surface-0);
+	font: 600 10px var(--mono);
+}
+.cut-shot { margin-left: auto; padding: 0 4px; border-radius: 3px; background: var(--clip-camera-alt); color: var(--camera); font-style: normal; font-size: 10px; }
+.cut-lens { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; margin: 0; }
+.cut-lens .wide { grid-column: 1 / -1; }
+.cut-lens div { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.cut-lens dt { color: var(--text-3); }
+.cut-lens dd { margin: 0; color: var(--text-row); font-family: var(--mono); font-size: 10px; white-space: nowrap; }
+.cut-lens input { width: 40px; }
+.cut-actions { display: flex; flex-wrap: wrap; gap: 2px; }
+
+/* The look-through exit pill is centred on the window; beside the split top view it centres on the 3D half. */
+.app:not([data-embed-mode]):has(.blocking-layer[data-mode="split"]) .vp-inset-tag.vp-look-through-exit {
+	left: calc(var(--shell-center-left) + (100% - var(--shell-center-left) - var(--shell-center-right)) * .75);
+}
+
+/* Drawing a rail, a route or root waypoints opens the Studio's own plan board over the stage (glass.css); the
+   blocking view steps aside for it and comes back when the drawing ends. */
+.app[data-plan-draw] .blocking-layer { display: none; }
