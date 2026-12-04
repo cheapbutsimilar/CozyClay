@@ -9,7 +9,8 @@
 // -> Lv.3 and at each level the test reads what the 3D scene draws for each character: the look, the colours of the
 // visible meshes, whether the imported file's own bones are on stage. The placements and the shot camera are compared
 // before and after, the saved project is read for the level, one undo is pressed, the View menu's group is used, a
-// reload at Lv.1 shows the imported character's file is not asked for, and the button is read in ko and zh.
+// reload at Lv.1 shows the imported character's file is not asked for, an inactive character's keyed IK pose is
+// read on the rig each level rebuilds, and the button is read in ko and zh.
 // OUT=<path prefix> also saves screenshots of the three levels.
 import { mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -237,6 +238,31 @@ expect("Lv.3 -> Lv.1: the button cycles", await levelIs("mass"));
 await click("detail-level-toggle");
 await click("detail-level-toggle");
 await levelIs("detail");
+
+/* ------- an inactive character's keyed IK pose survives the rig the level rebuilds --- */
+
+// A second rigged character with a keyed head turn at frame 0, while the first stays the active one: its corrections
+// are evaluated by the cast pass every other character goes through (playback and exports pose through it too).
+const keyed = "char-ik", turn = { x: 0, y: 0.5, z: 0, w: 0.8660254 };
+await evaluate(`window.__cozyclay.runStudioAction("character.add", { character: { id: ${JSON.stringify(keyed)}, model: "x-bot-tpose", x: -1.6, z: 0 } })`);
+expect("a second rigged character joins with its rig", await waitFor(`Boolean(window.__cozyclay.rigs?.[${JSON.stringify(keyed)}]?.parent)`, 60000));
+await evaluate(`window.__cozyclay.runStudioAction("view.select", { selection: { kind: "character", id: ${JSON.stringify(rigged)} } })`);
+expect("the first character is the active one again", await waitFor(`window.__cozyclay.activeChar?.id === ${JSON.stringify(rigged)}`, 10000));
+const keyReceipt = await evaluate(`Promise.resolve(window.__cozyclay.runStudioAction("character.setIkKey", { characterId: ${JSON.stringify(keyed)}, frame: 0, tracks: { head: { q: [${JSON.stringify(turn)}] } } })).then((r) => ({ ok: Boolean(r?.ok), message: r?.message ?? null }))`);
+expect("the inactive character takes an IK key on its head", keyReceipt.ok, JSON.stringify(keyReceipt));
+/** Page expression: how far the keyed character's head is from the keyed turn (0: on the key; about 0.5: not applied). */
+const headOff = `(() => { const head = window.__cozyclay.rigs[${JSON.stringify(keyed)}]?.getObjectByName("mixamorigHead"); if (!head) return 9; const q = head.quaternion; return 1 - Math.abs(q.x * ${turn.x} + q.y * ${turn.y} + q.z * ${turn.z} + q.w * ${turn.w}); })()`;
+const scrub = async () => { await evaluate("window.__cozyclay.setFrame(12)"); await waitFor("window.__cozyclay.tlFrame === 12", 5000); await evaluate("window.__cozyclay.setFrame(0)"); await waitFor("window.__cozyclay.tlFrame === 0", 5000); };
+await scrub();
+expect("at Lv.3 the inactive character holds its keyed head turn", await waitFor(`${headOff} < 1e-4`, 10000), String(await evaluate(headOff)));
+for (const [level, short] of [["mass", "Lv.1"], ["low", "Lv.2"], ["detail", "Lv.3"]]) {
+	await evaluate(`window.__keyedRig = window.__cozyclay.rigs[${JSON.stringify(keyed)}]; true`);
+	await click("detail-level-toggle");
+	expect(`${short}: the level rebuilt the inactive character's rig`, await levelIs(level) && await waitFor(`Boolean(window.__cozyclay.rigs[${JSON.stringify(keyed)}]?.parent) && window.__cozyclay.rigs[${JSON.stringify(keyed)}] !== window.__keyedRig`, 30000));
+	expect(`${short}: its keyed head turn is still applied on the new rig`, await waitFor(`${headOff} < 1e-4`, 10000), String(await evaluate(headOff)));
+	await scrub();
+	expect(`${short}: and after a scrub away and back`, await waitFor(`${headOff} < 1e-4`, 10000), String(await evaluate(headOff)));
+}
 
 /* ------------------------------------------------------- ko and zh --- */
 

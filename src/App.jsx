@@ -195,7 +195,7 @@ import {
 	ikSeedTargets,
 	resolveIkRig,
 	shareContactMeasurements,
-} from "./motion/ik.js";
+} from "./motion/ik.js"; import { ikEvaluableOn } from "./motion/ik-rebind.js";
 
 import {
 	Toast,
@@ -351,7 +351,7 @@ function poseMemberAtFrame(rig, clip, ikState, frame, blendFrames = 0, pose = nu
 		applyPose(rig, pose);
 		applyHipsOffset(rig, pose.rootY ?? 0);
 	}
-	if (ikState && ikState.keys.size > 0 && ikState.chains && ikState.rig === rig) {
+	if (ikEvaluableOn(ikState, rig)) { // bound to this rig first when a rebuilt one replaced the rig its chains were on (motion/ik-rebind.js)
 		ikEvaluate(ikState.chains, ikState, heldFrame(frame, clip), ikState.fkJoints, clip ? blendFrames : 0);
 	}
 }

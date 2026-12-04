@@ -332,6 +332,7 @@ export const steppedFrame = (f, hold) => Math.floor(f / hold) * hold;   // 포�
 - **명령**: `stage.setDetailLevel { level }`(undo 도메인 `stage`, 레지스트리 126 → 127). 같은 레벨은 no-op으로 답한다. `stage.blocking`과 같은 이유로 일반 `stage.set` 경로에는 넣지 않았다(씬 영수증 readback 32개 상한). 영수증은 `summary`로 레벨을 알려 준다.
 - **Lv.2의 윤곽선 끄기**: 잉크 패스와 툰 마감이 이미 쓰는 `userData.noInk`를 피규어 루트에 붙인다. 룩이 렌더마다 손 모양의 `visible`을 직접 켜고 끄기 때문에(skin-pose.js) 메시마다 붙이면 손만 다시 그려진다.
 - **캡처와 Export**: `capture_frame`, 샷 팩, 영상 Export는 같은 뷰포트를 렌더하므로 씬의 현재 레벨로 나온다.
+- **비활성 인물의 IK 키**: 레벨을 바꾸면 모든 인물의 리그가 다시 만들어지는데, 리그가 바뀔 때 IK 체인을 다시 묶는 것은 활성 인물뿐이었다. `poseMemberAtFrame`이 `src/motion/ik-rebind.js`의 `ikEvaluableOn`으로 상태를 현재 리그에 먼저 묶는다(`domains/motion.js`의 `project()`와 같은 바인딩). 키가 없는 인물과 IK가 안 되는 리그는 그대로다.
 - **테스트**: `test/verify-blockout-detail.mjs`, `test/bus/verify-blockout-detail-commands.mjs`, `mcp/verify-detail-level.mjs`(메모리 경로와 실제 허브 경로), `test/qa-blockout-detail-browser.mjs`(리그 인물 하나와 가져온 인물 하나, 실제 브라우저).
 
 **하지 않은 것 (다음 PR 후보)**
