@@ -12,7 +12,7 @@ import { elementSetSchema, registerElementSet } from './elements.js';
 import './elements/shot.js';
 import { changedIds, fail, shotLabel } from './shared.js';
 import { repairOptics } from '../camera-optics.js';
-import { repairReview } from '../shot-review.js';
+import { repairReview } from '../shot-review.js'; import { layCutShots } from '../blocking/cut-sequence.js';
 import { heldReport, resolveOverShot } from './shot-held.js'; import { travelFrame } from './shot-travel.js'; import { normalizeFrameSubjects } from '../agent-arg-shapes.js';
 import { CANDIDATE_INPUT, CANDIDATE_PROPERTIES, framedOrCandidates, normalizeCandidateArgs } from './shot-candidates.js';
 
@@ -43,6 +43,7 @@ const extra = [
   mutation('shot.frame', 'Frame the shot', { ...input({ ...STUDIO_TOOL_SCHEMAS.frame_shot.properties, preset: { type: 'string' }, ...CANDIDATE_PROPERTIES }, []), oneOf: [STUDIO_TOOL_SCHEMAS.frame_shot, input({ preset: { type: 'string' } }), CANDIDATE_INPUT] },
     'Frame a shot on its named characters together (the frame_shot tool), by framing.intent { size, level, view, side, focalMm } or framing.exact { position, lookAt, focalMm }. Without keyAtFrame, a shot that holds one framing is reframed whole (a held shot). keyAtFrame adds a camera key at that frame; keys ease in and out by default, and shot.setKeyEase changes the segment that leaves a key. Key a pan or zoom from one spot with two keys, its start and its end; lay a moving camera as a rail (shot.setCameraRail); cut to a new shot for a new view. On a rail shot this puts the shot back on camera keys and keeps the rail (shot.setCameraMode rail rides it again). over: "shot" (with intent, once a take is installed) fits one held camera to every pose of the shot and turns it off the asked view only as far as walls need; over: "travel" lays a rail that travels with the subjects (held when they stay in a held frame) and answers checks.travel over its frames. The answer gives checks { derivedSize, screenFraction, clipped, behindCamera, occluded, cameraSide } for the subjects at that frame, plus checks.held { frames, hidden, outOfFrame, askedDeg, chosenDeg } and a HELD_SHOT warning for what a still camera misses over the shot.'),
   { ...mutation('shot.replace', 'Replace shot authoring', input({ shots: { type: 'array', items: { type: 'object', properties: {}, additionalProperties: true } } })), exposure: 'ui-only' },
+  { ...mutation('shot.layCuts', 'Lay cut cameras into the sequence', input({ cuts: { type: 'array', maxItems: 32, items: { type: 'object', properties: {}, additionalProperties: true } } })), exposure: 'ui-only' },
   { ...mutation('shot.captureCamera', 'Capture camera framing', input({ shotId: id }, [])), exposure: 'ui-only' },
   { ...mutation('shot.placeCamera', 'Place camera', input(Object.fromEntries(['x', 'y', 'z', 'lookAtX', 'lookAtY', 'lookAtZ', 'focalMm'].map(key => [key, number])), [])), exposure: 'ui-only' },
 ];
@@ -180,6 +181,8 @@ export function register(registry, ports) {
     'shot.replace': ({ shots }) => owner().write(shots),
     'shot.captureCamera': args => owner().captureCamera(args.shotId),
     'shot.placeCamera': args => owner().placeCamera(args),
+    // cut cameras become shots (blocking/cut-sequence.js); the take grows in the same write, so one undo takes both back
+    'shot.layCuts': ({ cuts }) => { const laid = layCutShots(owner().read(), owner().state().frameCount, cuts, TAKE_FRAME_MAX); owner().writeState(before => ({ ...before, shots: laid.shots, frameCount: laid.frameCount })); return { note: `${laid.added.length} added, ${laid.updated.length} updated, ${laid.skipped.length} left as they are` }; },
   };
   const hasShots = state => state.shots.length > 0 || 'There are no shots yet; add one with shot.create.';
   const availability = {

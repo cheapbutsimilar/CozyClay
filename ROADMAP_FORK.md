@@ -21,7 +21,7 @@ STATUS: 포크 초기 세팅(2026-11-30). 이 문서가 이 포크의 작업 기
 
 1. `CLAUDE.md`의 규칙(브랜치, 이슈, PR, 테스트, 250줄 래칫, knip, 커밋 서명 금지)을 먼저 따른다.
 2. 이 저장소는 **포크**다. PR은 `HaD0Yun/CozyClay`가 아니라 **이 포크의 `main`** 으로 연다. `upstream` 원격은 fetch 전용으로만 쓴다.
-3. 작업은 아래 **A1~A8** 중 하나의 이슈 단위로 자른다. 한 PR이 두 축을 건드리면 쪼갠다.
+3. 작업은 아래 **A1~A9** 중 하나의 이슈 단위로 자른다. 한 PR이 두 축을 건드리면 쪼갠다.
 4. 1번 구현 전에 §1(현재 구조)을 실제 코드로 확인한다. 이 문서의 "현재" 서술은 v3.3.6 기준이며, 코드와 다르면 코드가 사실이다.
 5. 새 UI 문자열은 전부 `ko(en, koText, zhText)`를 통과시킨다(`src/locale.js`). 중국어는 `src/locale-zh.js` 사전에 키를 추가한다.
 6. 애매하면 이 문서를 고치는 PR을 먼저 열고, 구현은 그 결정 뒤에 한다.
@@ -123,7 +123,7 @@ STATUS: 포크 초기 세팅(2026-11-30). 이 문서가 이 포크의 작업 기
 
 ---
 
-## 3. 기능 축 A1~A8
+## 3. 기능 축 A1~A9
 
 각 축은 **현재 / 만들 것 / 진입점 / 완료 기준** 순서다. 완료 기준은 테스트 파일명까지 정한다.
 
@@ -280,6 +280,40 @@ export const steppedFrame = (f, hold) => Math.floor(f / hold) * hold;   // 포�
 - id 충돌: 다른 프로젝트에 적용할 때 캐릭터·오브젝트 id는 이름 기반 리매핑.
 
 **완료 기준**: `test/verify-shot-recipe.mjs` — 왕복(직렬화→역직렬화→샷 비교 동등), 손상 파일 거부, 리매핑, 구버전 마이그레이션.
+
+### A9. 2D 탑뷰 블로킹 뷰 & 컷 보드 (#35) — 1차 구현됨
+
+**이전**: 평면도는 R3F 인셋(`planview.jsx`, 3D 렌더 루프 안, 카메라 1대, 부채꼴은 16:9 고정)과 에이전트용 다이어그램(`plan-diagram.js`)뿐이었다. 씬에 여러 카메라를 두고 오가는 개념은 타임라인 샷밖에 없었다.
+
+**만든 것** (`src/blocking/`)
+
+| 파일 | 하는 일 |
+|---|---|
+| `topview-math.js` (순수) | 월드↔2D 변환, 맞춤·이동·확대, 그리드 간격, 방위각, 풋프린트 |
+| `camera-fov.js` (순수) | 수평/수직 FOV, 카메라 기저, 프러스텀 네 모서리의 평면 투영 부채꼴(yaw·pitch·roll·화면비 반영), 도달 거리, 바닥 풋프린트 |
+| `blocking-model.js` (순수) | `stage.blocking = { cameras, notes }` 정규화, 컷 카메라·노트 CRUD, 렌즈 표시값, 뷰포트 배치 인자 |
+| `cut-sequence.js` (순수) | 컷 카메라 → 타임라인 샷(`cutCameraId` 링크), 고정 샷 갱신 |
+| `topview-scene.js` (순수) | 에디터 상태 → 탑뷰가 그리는 모델 |
+| `TopView.jsx`, `topview-markers.jsx`, `NoteEditor.jsx` | SVG 탑뷰와 포인터 조작 |
+| `CutBoard.jsx`, `BlockingLayer.jsx`, `BlockingMenuGroup.jsx`, `use-blocking.js`, `blocking-view-store.js` | 컷 보드, 패널, 표시(Show) 메뉴 항목, 명령 버스 접근, 뷰 상태 |
+
+- **저장**: `stage.blocking`은 스테이지 봉투의 선택 필드다. `SCENES_VERSION`(5)과 `PROJECT_VERSION`(5)은 그대로이고, 필드가 없는 본문은 빈 값으로 읽는다. 샷에는 선택 필드 `cutCameraId`만 더했다(`shot-authoring.js` v8 그대로).
+- **명령**: `stage.setBlocking`(undo 도메인 `stage`, 드래그는 `run.begin` 트랜잭션 하나), `shot.layCuts`(UI 전용, 샷과 테이크 길이를 한 번에 써서 undo 한 번). 뷰포트 전환은 기존 `shot.placeCamera`를 쓴다.
+- **`stage.blocking`을 일반 set 경로에 넣지 않은 이유**: 씬 영수증의 readback은 경로 32개가 상한인데 스테이지 필드가 이미 32개다. 33번째를 넣으면 씬을 대상으로 하는 모든 명령의 영수증이 `INVALID_RECEIPT`가 된다. 그래서 요소 표에는 `actions: ["stage.setBlocking"]`로 올렸다(`stage.set`은 이 필드를 받지 않는다).
+- **분할 배치**: 패널은 스테이지 왼쪽 절반을 덮는 DOM이다. 에디터 뷰는 `viewport-visible-rect.js`가 남은 영역 가운데로 다시 맞추고, 샷 카메라 시점일 때는 `.vp-main`의 왼쪽 경계를 CSS로 옮긴다(`blocking.css`).
+- **테스트**: `test/verify-blocking-topview.mjs`, `test/verify-blocking-fov.mjs`(three.js `PerspectiveCamera`와 대조), `test/verify-blocking-cuts.mjs`(CRUD, 전환, 시퀀스, 왕복, 구버전 픽스처), `test/bus/verify-blocking-commands.mjs`(실제 스테이지·샷 도메인, undo), 브라우저 QA `test/qa-blocking-view-browser.mjs`.
+
+**하지 않은 것 (다음 PR 후보)**
+
+- 3D 뷰에 컷 카메라 기즈모가 없다. 3D에서 잡은 앵글은 카드의 "뷰에서"로 가져온다.
+- 탑뷰는 배치 위치와 웨이포인트만 그린다. 플레이헤드 시점의 테이크 루트 이동, 카메라 레일, 키 라이트는 그리지 않는다.
+- 컷 카메라의 높이·pitch·roll을 카드에서 숫자로 고치는 입력이 없다(초점 거리만 있다).
+- 화면비와 센서는 씬 단위다. 카메라별 화면비는 없다.
+- 컷 카메라를 직접 내보내는 Export 항목은 없다. 시퀀스에 넣은 뒤 기존 샷 Export를 쓴다. 평면도 이미지 내보내기도 없다.
+- 분할 폭 조절, 좁은 화면(1000px 이하) 전용 배치, 단축키가 없다.
+- MCP 툴은 추가하지 않았다. 에이전트는 `run_action`으로 `stage.setBlocking`을 부를 수 있다.
+- 기존 R3F 인셋(`planview.jsx`)의 16:9 고정 부채꼴은 그대로다.
+- README는 영어와 한국어만 고쳤다. 다른 언어 README와 중국어 스크린샷은 손대지 않았다.
 
 ---
 

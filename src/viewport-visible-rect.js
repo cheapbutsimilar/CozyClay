@@ -22,7 +22,8 @@ export function visibleViewOffset({ canvas, leftColumn, rightColumn, topbar, doc
 export function updateVisibleViewOffsets({ editorCam, poserCam, canvas, aspect }) {
 	const offset = visibleViewOffset({
 		canvas,
-		leftColumn: document.querySelector(".studio-left-column")?.getBoundingClientRect(),
+		// The split top view (blocking/BlockingLayer.jsx) covers the stage's left half: the 3D view centres in what is left.
+		leftColumn: (document.querySelector('.blocking-layer[data-mode="split"]') ?? document.querySelector(".studio-left-column"))?.getBoundingClientRect(),
 		rightColumn: document.querySelector(".studio-right-column")?.getBoundingClientRect(),
 		topbar: document.querySelector(".topbar")?.getBoundingClientRect(),
 		dock: document.querySelector(".studio-dock-slot")?.getBoundingClientRect(),

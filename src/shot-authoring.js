@@ -171,6 +171,8 @@ function repairShots(entries, frameCount, inheritedCamera = null, ids = new Set(
 			...targetModel,
 			...(optics ? { optics } : {}),
 			...(review ? { review } : {}),
+			// the cut camera this shot was laid from (blocking/cut-sequence.js); absent on every other shot
+			...(typeof entry.cutCameraId === "string" && entry.cutCameraId ? { cutCameraId: entry.cutCameraId } : {}),
 		};
 	});
 }

@@ -67,9 +67,49 @@ frames, the shot recipe and a manifest that says what each file is for.
 | ⏱️ | **1s / 2s / 3s stepping.** Preview and export on ones, twos or threes (24, 12 or 8 poses a second), or hold each key pose, for a hand-animated rhythm. The mp4 and shot-pack exports follow it. | Timeline transport, next to the frame counter |
 | 📄 | **Shot recipes (.json).** Save a shot's camera move, lens, frame and lights as one file (`cozyclay.recipe.v1`), then lay it on another shot or a new one. A bad file is refused with the reason. | Camera › Details › Shot recipe |
 | 🕺 | **Mocap import (BVH, FBX, GLB).** Load or drop a `.bvh`, `.fbx` or `.glb` animation (pick the clip when a file has several). It is retargeted onto the X Bot / Y Bot rig, resampled to 24 fps and snapped to the floor once for the whole clip, so a jump stays a jump. Before you install, the card shows a summary and how much the feet slide. Mixamo names map exactly; CMU, Rokoko and similar names go through a heuristic. A-pose files land on the T-pose rig, and cm or m units and either facing give the same take. | Motion mode › select a character › Mocap import (.bvh .fbx .glb) |
+| 🗺️ | **2D top view and cut board.** A grid-based plan of the scene, drawn as SVG beside (or over) the 3D view: the cast with facing arrows and travel paths, prop footprints, every camera with its coverage wedge, note pins and distance measures. Markers can be dragged and turned, and the 3D scene follows. The cut board keeps the scene's cut cameras as cards (lens, FOV, frame); one click switches the viewport to that camera, and "All to sequence" lays them in as shots so the exports reach them. | Show › Top view (2D blocking) |
 
 It also adds **lens and frame presets** (18 / 35 / 85 mm, clamped to the editor range with the applied value shown) and a
 rule-of-thirds overlay (Camera › Details › Lens & frame).
+
+## Top view and cut board
+
+<p align="center">
+  <img src="docs/media/director/blocking.png" alt="The split layout: on the left the 2D top view with two characters, a travel path, a prop, four numbered cut cameras with their coverage wedges, two note pins and a distance measure, and the cut board's cards under it; on the right the 3D view looking through cut camera 2" width="1000">
+</p>
+
+**Show › Top view (2D blocking)** opens a plan of the scene. *Split* lays it over the left half of the stage and the 3D
+view moves to the right half; *Full* covers the stage. It is an SVG layer outside the 3D canvas: it redraws when the
+scene changes, not on every frame.
+
+- **What it draws.** The cast (a disc, a facing arrow, the travel path through the character's root waypoints), prop
+  footprints, the viewport's shot camera, every cut camera (number, name, height) and the annotations.
+- **Camera coverage.** A camera's wedge is computed from its real lens: the vertical FOV, the frame's aspect, and the
+  camera's yaw, pitch and roll. The four frustum corner rays are projected onto the floor plan, so a level camera's
+  wedge is exactly its horizontal FOV and a tilted or rolled camera's wedge widens or leans the way the frame does.
+  When the whole frame looks at the floor, the dashed outline is the patch of floor inside it. The wedge is drawn to
+  where the optical axis lands, 6 m at most: that length is a drawing distance, not a focus distance.
+- **Editing.** Drag a marker to move it (Shift snaps to 0.5 m) and drag its dot to turn it. Characters and props are
+  moved through the same commands as in the 3D view, so both views show one scene and Undo covers each drag.
+  Drag the paper or use the middle or right button to pan; the wheel zooms.
+- **Notes.** *Note pin* drops a pin with a line of text and an optional height; *Measure* drags a line that shows its
+  length. The selected camera also shows its floor distance to each cast member.
+- **Cut board.** *+ Camera* adds a cut camera where the viewport's shot camera stands. A card shows the focal length
+  (editable), the horizontal and vertical FOV, the frame's aspect and the camera height, and has Rename, Duplicate,
+  Delete and *From view* (move the camera to the current view). Click a card, or a camera marker in the top view, and
+  the viewport looks through that camera at its angle and lens.
+- **Export.** Exports work on timeline shots. *To sequence* (one card) or *All to sequence* lays cut cameras in as
+  40-frame shots that hold the camera on one key, growing the take when needed; after that the shot pack, keyframe
+  pack, mp4 and cut list include them like any other shot. Pressing it again brings a held shot up to date with its
+  camera, and leaves a shot you have keyed a move onto alone.
+- **Saving.** Cut cameras and notes are stored per scene in a new optional `stage.blocking` field. The file version
+  did not change: a project saved before this opens as it was, with an empty cut board.
+
+Not in this version: cut cameras are not drawn as objects in the 3D view (they are edited in the top view or with
+*From view*); the top view shows where the cast is placed and its waypoints, not the pose at the playhead; one frame
+aspect and sensor apply to all cameras of a scene; the split is fixed at half the stage; and the plan is not exported
+as an image. While a rail, a route or waypoints are being drawn, the Studio's own plan board takes the stage and the
+top view hides until the drawing ends.
 
 ## Cinematic camera presets
 
