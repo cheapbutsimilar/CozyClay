@@ -38,7 +38,7 @@ flowchart LR
 ```
 
 <p align="center">
-  <img src="docs/media/director/studio-ui.gif" alt="One pass over the whole studio window: the playhead is dragged through a kong vault, the camera gets the Low angle and then the Orbit preset and is looked through, the editor view is orbited with Alt-drag, the Shading and Show menus switch Toon look and onion-skin ghosts, and File › Export › Seedance shot pack renders the RGB, depth and normal clips into one ZIP" width="1100">
+  <img src="docs/media/director/studio-ui.gif" alt="One pass over the whole studio window: the camera gets the Low angle and then the Orbit preset and is looked through, the playhead is dragged through a mocap take, the shot camera is orbited with Alt-drag, the Shading and Show menus switch Toon look and onion-skin ghosts, and File › Export › Seedance shot pack renders the RGB, depth and normal clips into one ZIP" width="1100">
 </p>
 <p align="center"><sub>The same workflow in the studio, in one pass: scrub the take, lay a camera preset and look through it, orbit the view, switch the look, export the Seedance shot pack. Recorded live with the cursor; the export is time-lapsed.</sub></p>
 

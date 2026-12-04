@@ -37,7 +37,7 @@ flowchart LR
 ```
 
 <p align="center">
-  <img src="docs/media/director/studio-ui.gif" alt="一次走完整个工作室窗口：拖动播放头扫过猴式跳跃，给摄像机套用低角度和环绕预设并从镜头视角看，用 Alt 拖动环绕编辑视角，在着色和显示菜单里切换卡通外观和洋葱皮残影，再用 文件 › 导出 › Seedance 镜头包 把 RGB、深度和法线片段渲染进一个 ZIP" width="1100">
+  <img src="docs/media/director/studio-ui.gif" alt="一次走完整个工作室窗口：先给摄像机套用低角度和环绕预设并从镜头视角看，拖动播放头扫过动作捕捉片段，用 Alt 拖动环绕镜头摄像机，在着色和显示菜单里切换卡通外观和洋葱皮残影，再用 文件 › 导出 › Seedance 镜头包 把 RGB、深度和法线片段渲染进一个 ZIP" width="1100">
 </p>
 <p align="center"><sub>同一套流程在工作室里走一遍：拖动动作、套用摄像机预设并从镜头视角看、环绕视角、切换外观、导出 Seedance 镜头包。带光标实时录制，导出部分为延时。</sub></p>
 
