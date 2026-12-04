@@ -161,6 +161,8 @@ const COMMAND_INPUTS = {
 	"shot.clearKeys": { shotId: "shot-1" }, "shot.setTimeline": { frameCount: 96 }, "shot.setLens": { fovDeg: 35 },
 	"shot.frame": { preset: "mocapInteraction" }, "shot.replace": { shots: [createShot("Replacement", 0, 23)] },
 	"shot.captureCamera": { shotId: "shot-1" }, "shot.placeCamera": { x: 2 },
+	"shot.layCuts": { cuts: [{ cutCameraId: "cut-1", name: "Cam 1", framing: { pos: { x: 0, y: 1.6, z: 5 }, yaw: 0, pitch: 0, fovDeg: 40 } }] },
+	"stage.setBlocking": { blocking: { cameras: [{ id: "cut-1", name: "Cam 1", pos: { x: 0, y: 1.6, z: 5 }, yaw: 0, pitch: 0, fovDeg: 40 }], notes: [] } },
 	'character.set': { id: 'actor', set: { subject: 'Generic' } },
 	'character.add': { character: { id: 'actor-new', subject: 'New' } },
 	'character.remove': { characterId: 'actor-other' },
@@ -327,7 +329,7 @@ const cases = {
 	async "every command mutation writes inside one entry of its undo domain"() {
 		const mutations = Object.values(COMMAND_MODULES).flatMap(module => module.declarations).filter(entry => entry.kind === "mutation");
 		// Every mutation of the listed modules, shot.setKeyEase included, runs below.
-		assert.equal(mutations.length, 75);
+		assert.equal(mutations.length, 76);
 		for (const declaration of mutations) {
 			// A new shot needs free room at the playhead; the others act inside shot-1.
 			const f = commandFixture({ frame: declaration.id === "shot.create" ? 24 : 8 }), [name] = Object.entries(COMMAND_MODULES).find(([, module]) => module.declarations.includes(declaration));
