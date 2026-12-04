@@ -14,6 +14,7 @@
 		"verify:live": "node verify-live.mjs && node verify-live-p0.mjs && node verify-live-routing.mjs && node verify-live-controller.mjs && node verify-live-scene-parity.mjs && node verify-live-batch.mjs && node verify-live-editor-model.mjs && node verify-live-port.mjs",
 		"verify:capture": "node verify-live-capture.mjs",
 		"verify:shot-pack": "node verify-shot-pack.mjs",
+		"verify:detail-level": "node verify-detail-level.mjs",
 		"verify:shot-pack:live": "node verify-live-shot-pack.mjs"
 	},
 	"engines": {

@@ -6,9 +6,11 @@ import { createKeyLight } from '../stage-lighting.js';
 import { shotAspectRatio } from '../shot.js';
 import { normalizeStage } from '../commands/stage.js';
 
-// The owned fields laid over an envelope. `blocking` is left out of the store while it is empty (scenes.js), and a
-// spread alone would keep the envelope's old one after the last cut camera is removed.
-const overlay = (envelope, own) => { const next = { ...envelope, ...own }; if (!Object.hasOwn(own, 'blocking')) delete next.blocking; return next; };
+// The owned fields laid over an envelope. `blocking` is left out of the store while it is empty and `detailLevel` at
+// Lv.3 (scenes.js), and a spread alone would keep the envelope's old one after the last cut camera is removed or the
+// level goes back to Lv.3.
+const OPTIONAL = ['blocking', 'detailLevel'];
+const overlay = (envelope, own) => { const next = { ...envelope, ...own }; for (const key of OPTIONAL) if (!Object.hasOwn(own, key)) delete next[key]; return next; };
 // The facade composes this store's sessions with the other document owners.
 export function createStageDomain(appContext) {
   const documentStore = createSceneStageStore(normalizeStage(appContext.shared.startupStage));

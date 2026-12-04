@@ -8,7 +8,7 @@ import { normalizeStableItems } from "./stable-items.js"; import { noteLayerFiel
 import { elementByPath } from "./studio-elements.js";
 import { wrapAngle } from "./scene-objects.js"; import { retireObjectKind } from "./retired-kinds.js";
 import { normalizeTakeSource } from "./domains/motion/take-source.js"; import { importedRigOf, isImportedCharacter } from "./character-rig.js";
-import { createKeyLight, normalizeLighting } from "./stage-lighting.js"; import { stageBlocking } from "./blocking/blocking-model.js";
+import { createKeyLight, normalizeLighting } from "./stage-lighting.js"; import { stageBlocking } from "./blocking/blocking-model.js"; import { stageDetailLevel } from "./blockout-detail.js";
 // The timeline clock lives in timeline-fps.js (three-free, so the agent
 // sidecar can import it); re-exported here for every scene-side caller.
 import { TIMELINE_FRAME_FPS, toTimelineFrame } from "./timeline-fps.js"; import { carriedOver, lookBody, scaleRoom } from "./lowvis/studio/figure.js";
@@ -247,7 +247,7 @@ function migrateLegacyCast(source) {
 }
 
 const LEGACY_CAST_KEYS = Object.freeze(["charA", "charB", "showB", "poseA", "poseB", "subject", "subject2"]), STAGE_ENVELOPE_KEYS = new Set([
-	"characters", "hasCharSheet", "floor", "environmentImage", "environment", "style", "hasEnvSheet", "shotAspect", "cameraPresetId", "sensorId", "keyLight", "lighting", "figureBody", "blocking",
+	"characters", "hasCharSheet", "floor", "environmentImage", "environment", "style", "hasEnvSheet", "shotAspect", "cameraPresetId", "sensorId", "keyLight", "lighting", "figureBody", "blocking", "detailLevel",
 	...LEGACY_CAST_KEYS,
 ]);
 
@@ -295,6 +295,7 @@ export function createSceneStage(stage = null) {
 		// colour) and the stage look; a stage saved before either renders as it did.
 		keyLight: createKeyLight(source.keyLight),
 		lighting: normalizeLighting(source.lighting), ...stageBlocking(source.blocking), // cut cameras and top-view notes: absent while there are none, so a stage without them is stored as before
+		...stageDetailLevel(source.detailLevel), // the blockout detail level (blockout-detail.js): absent at Lv.3 and for an unknown value
 	};
 }
 

@@ -92,6 +92,10 @@ const entries = [
 	// The scene's cut cameras and top-view annotations (src/blocking/blocking-model.js), written whole by its own action
 	// (commands/stage.js): read-only to the generic set, so a scene receipt's readback (at most 32 paths) does not carry it.
 	{ path: "stage.blocking", type: "object", persisted: true, undoDomain: "stage", normalizer: "createSceneStage", readOnly: true, note: "written by the stage.setBlocking action. { cameras: [{ id, name, pos: {x,y,z}, yaw, pitch (radians), fovDeg (vertical), rollDeg }], notes: [{ kind: \"note\", x, z, text, heightM } | { kind: \"measure\", a: {x,z}, b: {x,z} }] }; the whole value is replaced" },
+	// The blockout detail level of the cast (src/blockout-detail.js), absent at Lv.3. Written by its own action like the
+	// blocking above, and read-only to the generic set for the same reason: one more settable stage path would take a scene
+	// receipt's readback past its 32 paths.
+	{ path: "stage.detailLevel", type: "enum", persisted: true, readOnly: true, undoDomain: "stage", normalizer: "createSceneStage", enum: ["mass", "low"], note: "written by the stage.setDetailLevel action. How densely the cast is drawn: \"mass\" (Lv.1, block figures in the blockout grey), \"low\" (Lv.2, the doll mannequin in one flat tone), absent at Lv.3 detail (each character's own look and colours, the default); set props are not changed" },
 	{ path: "shot.crud", type: "array", persisted: true, undoDomain: "shot", normalizer: null, actions: ["shot.create", "shot.split", "shot.duplicate", "shot.remove", "shot.setRange", "shot.reorder"], note: "create/split/duplicate/reorder/remove/range through the shared action registry" },
 	{ path: "shot.cameraKeys", type: "array", persisted: true, undoDomain: "shot", normalizer: null, frameMin: 0 },
 	{ path: "shot.cameraRail", type: "array", persisted: true, undoDomain: "shot", normalizer: "repairCamera", actions: ["shot.setCameraRail", "shot.clearCameraRail"], note: "rail points; crane/dolly timing follow the shot's camera block" },

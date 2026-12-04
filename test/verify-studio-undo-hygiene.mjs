@@ -162,6 +162,7 @@ const COMMAND_INPUTS = {
 	"shot.frame": { preset: "mocapInteraction" }, "shot.replace": { shots: [createShot("Replacement", 0, 23)] },
 	"shot.captureCamera": { shotId: "shot-1" }, "shot.placeCamera": { x: 2 },
 	"shot.layCuts": { cuts: [{ cutCameraId: "cut-1", name: "Cam 1", framing: { pos: { x: 0, y: 1.6, z: 5 }, yaw: 0, pitch: 0, fovDeg: 40 } }] },
+	"stage.setDetailLevel": { level: "low" },
 	"stage.setBlocking": { blocking: { cameras: [{ id: "cut-1", name: "Cam 1", pos: { x: 0, y: 1.6, z: 5 }, yaw: 0, pitch: 0, fovDeg: 40 }], notes: [] } },
 	'character.set': { id: 'actor', set: { subject: 'Generic' } },
 	'character.add': { character: { id: 'actor-new', subject: 'New' } },

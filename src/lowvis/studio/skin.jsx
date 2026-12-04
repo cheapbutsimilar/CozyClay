@@ -7,10 +7,15 @@ import { useThree } from "@react-three/fiber";
 import { LOOKS } from "../looks/index.js";
 import { FIGURE } from "./figure.js";
 import { fingerBones, followBones, jointBones } from "./skin-pose.js";
+import { detailLevelOf, lookForLevel } from "../../blockout-detail.js";
+import { detailMarks, paintForDetail } from "../../blockout-figure.js";
 
 // FIGURE (figure.js, prototype): draw every rig character with that look of src/lowvis/looks instead of the block figure.
-export function LowvisSkin({ rig, tint, colour = null, scale = 1, pickId = null, look = FIGURE ?? "block" }) {
-	const body = useMemo(() => (LOOKS[look] ?? LOOKS.block)({ tint, colour }), [look, tint, colour]);
+// detail: the scene's blockout detail level (blockout-detail.js). Lv.1 draws the block look and Lv.2 the doll, each in
+// the level's one tone (blockout-figure.js) whatever the character's tint; Lv.3, or none given, draws `look` as before.
+export function LowvisSkin({ rig, tint, colour = null, scale = 1, pickId = null, look = FIGURE ?? "block", detail = null }) {
+	const level = detailLevelOf(detail), own = level === "detail", drawn = lookForLevel(level, look), paint = own ? tint : null, shade = own ? colour : null;
+	const body = useMemo(() => { const made = (LOOKS[drawn] ?? LOOKS.block)(own ? { tint: paint, colour: shade } : {}); paintForDetail(made.object3D, level); return made; }, [drawn, own, level, paint, shade]);
 	const bones = useMemo(() => (rig ? jointBones(rig) : null), [rig]);
 	const fingers = useMemo(() => (rig ? fingerBones(rig) : null), [rig]); // a hand the take holds closed curls its fingers (take.js)
 	const invalidate = useThree(state => state.invalidate);
@@ -34,5 +39,5 @@ export function LowvisSkin({ rig, tint, colour = null, scale = 1, pickId = null,
 	}, [body]);
 	useLayoutEffect(() => (bones ? followBones(body, bones, scale, fingers) : undefined), [body, bones, scale, fingers]);
 	// the stage picker walks up from a hit mesh to a characterPick tag (object-gizmo.jsx): the figure is the click target the rig's meshes were
-	return rig && bones?.every(Boolean) ? <primitive object={body.object3D} userData={pickId ? { characterPick: pickId } : {}} /> : null;
+	return rig && bones?.every(Boolean) ? <primitive object={body.object3D} userData={{ ...(pickId ? { characterPick: pickId } : {}), ...detailMarks(level, drawn) }} /> : null;
 }
