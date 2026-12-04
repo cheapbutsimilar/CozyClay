@@ -40,7 +40,13 @@ export function useBlocking() {
 		if (!shell.lookThroughShot) shell.enterShotLook();
 		return true;
 	}
-	const viewFraming = () => framingOfTransform(shell.shotCameraTransform, shell.fovDeg);
+	// The mounted shot camera is what the viewport shows: a keyed or rail shot plays its own lens and roll onto it,
+	// which the shot domain's fovDeg and the Details transform (roll 0) do not carry.
+	const viewFraming = () => {
+		const camera = shell.shotCamRef?.current, look = shell.shotLook?.current;
+		if (!camera || !look) return framingOfTransform(shell.shotCameraTransform, shell.fovDeg);
+		return { pos: { x: camera.position.x, y: camera.position.y, z: camera.position.z }, yaw: look.yaw, pitch: look.pitch, fovDeg: camera.fov, rollDeg: ((look.roll ?? 0) * 180) / Math.PI };
+	};
 
 	return {
 		blocking, filmback, switchToCut, dragWrite, endDrag,
