@@ -297,7 +297,7 @@ export const steppedFrame = (f, hold) => Math.floor(f / hold) * hold;   // 포�
 | `TopView.jsx`, `topview-markers.jsx`, `NoteEditor.jsx` | SVG 탑뷰와 포인터 조작 |
 | `CutBoard.jsx`, `BlockingLayer.jsx`, `BlockingMenuGroup.jsx`, `use-blocking.js`, `blocking-view-store.js` | 컷 보드, 패널, 표시(Show) 메뉴 항목, 명령 버스 접근, 뷰 상태 |
 
-- **저장**: `stage.blocking`은 스테이지 봉투의 선택 필드다. `SCENES_VERSION`(5)과 `PROJECT_VERSION`(5)은 그대로이고, 필드가 없는 본문은 빈 값으로 읽는다. 샷에는 선택 필드 `cutCameraId`만 더했다(`shot-authoring.js` v8 그대로).
+- **저장**: `stage.blocking`은 스테이지 봉투의 선택 필드다. `SCENES_VERSION`(5)과 `PROJECT_VERSION`(5)은 그대로이고, 필드가 없는 본문은 빈 보드로 읽고, 컷 카메라와 노트가 하나도 없으면 필드를 쓰지 않는다(기존 스테이지가 바이트 단위로 그대로 저장된다). 샷에는 선택 필드 `cutCameraId`만 더했다(`shot-authoring.js` v8 그대로).
 - **명령**: `stage.setBlocking`(undo 도메인 `stage`, 드래그는 `run.begin` 트랜잭션 하나), `shot.layCuts`(UI 전용, 샷과 테이크 길이를 한 번에 써서 undo 한 번). 뷰포트 전환은 기존 `shot.placeCamera`를 쓴다.
 - **`stage.blocking`을 일반 set 경로에 넣지 않은 이유**: 씬 영수증의 readback은 경로 32개가 상한인데 스테이지 필드가 이미 32개다. 33번째를 넣으면 씬을 대상으로 하는 모든 명령의 영수증이 `INVALID_RECEIPT`가 된다. 그래서 요소 표에는 `readOnly`로 올리고 전용 액션 `stage.setBlocking`이 쓴다(`stage.set`은 이 필드를 받지 않는다).
 - **분할 배치**: 패널은 스테이지 왼쪽 절반을 덮는 DOM이다. 에디터 뷰는 `viewport-visible-rect.js`가 남은 영역 가운데로 다시 맞추고, 샷 카메라 시점일 때는 `.vp-main`의 왼쪽 경계를 CSS로 옮긴다(`blocking.css`).

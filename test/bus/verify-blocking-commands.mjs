@@ -18,7 +18,7 @@ const cameras = [
 {
   const f = stageFixture();
   try {
-    assert.deepEqual(f.stage.read().blocking, { cameras: [], notes: [] }, 'a stage starts with an empty blocking');
+    assert.equal('blocking' in f.stage.read(), false, 'a stage with no cut cameras carries no blocking field');
     const authored = createBlocking({ cameras, notes: [{ id: 'n1', kind: 'note', x: 1, z: 1, text: 'mark', heightM: null }] });
     const set = f.run('stage.setBlocking', { blocking: authored });
     assert.equal(set.ok, true, JSON.stringify(set));
@@ -53,9 +53,13 @@ const cameras = [
     assert.equal(f.run('stage.set', { blocking: authored }, 'agent').ok, false, 'stage.set does not take the field');
     const scene = f.binding.handlers.run_action(f.request('run_action', { action: 'stage.set', args: { floor: false } }));
     assert.equal(scene.ok, true, `a scene receipt still validates with the blocking on the stage: ${JSON.stringify(scene)}`);
+    // removing the last camera and note takes the field out of the stage, the live read and the saved scene
+    assert.equal(f.run('stage.setBlocking', { blocking: { cameras: [], notes: [] } }).ok, true);
+    assert.equal('blocking' in f.stage.read() || 'blocking' in f.live.current.stage || 'blocking' in f.stage.document().stage, false, 'an emptied board leaves no field behind');
+    f.run('stage.setBlocking', { blocking: authored });
     // loading another scene's stage replaces it
     f.stage.load({ ...f.stage.document().stage, blocking: undefined });
-    assert.deepEqual(f.stage.read().blocking, { cameras: [], notes: [] }, 'a stage without the field loads empty');
+    assert.equal('blocking' in f.stage.read(), false, 'a stage without the field loads without one');
     console.log('PASS stage.setBlocking: one entry, a drag is one entry, undo, save and load, the agent door, load');
   } finally { f.dispose(); }
 }

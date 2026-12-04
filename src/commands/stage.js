@@ -30,7 +30,7 @@ export function register(registry, ports) {
     const domain = ports.storeDomain('stage'), before = domain.read();
     const next = blocking === undefined ? before : normalizeStage({ ...before, blocking });
     if (JSON.stringify(next) !== JSON.stringify(before)) domain.write(next);
-    return { affectedIds: [ports.state().activeSceneId], summary: `Blocking: ${next.blocking.cameras.length} cut cameras, ${next.blocking.notes.length} notes.` };
+    return { affectedIds: [ports.state().activeSceneId], summary: `Blocking: ${next.blocking?.cameras.length ?? 0} cut cameras, ${next.blocking?.notes.length ?? 0} notes.` };
   } });
   registry.register({ ...applyLighting, available: () => true, run({ preset, keep = [] }) {
     const domain = ports.storeDomain('stage'), before = domain.read();

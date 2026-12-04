@@ -80,6 +80,12 @@ export function createBlocking(source = null) {
 	return { cameras, notes };
 }
 
+/** The stage envelope's field: present only when there is something in it, so a stage with no cut cameras and no notes is stored byte for byte as it was before the field existed. */
+export function stageBlocking(source) {
+	const blocking = createBlocking(source);
+	return blocking.cameras.length || blocking.notes.length ? { blocking } : {};
+}
+
 const withCameras = (blocking, cameras) => createBlocking({ ...blocking, cameras });
 const withNotes = (blocking, notes) => createBlocking({ ...blocking, notes });
 

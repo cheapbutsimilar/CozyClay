@@ -6,15 +6,18 @@ import { createKeyLight } from '../stage-lighting.js';
 import { shotAspectRatio } from '../shot.js';
 import { normalizeStage } from '../commands/stage.js';
 
+// The owned fields laid over an envelope. `blocking` is left out of the store while it is empty (scenes.js), and a
+// spread alone would keep the envelope's old one after the last cut camera is removed.
+const overlay = (envelope, own) => { const next = { ...envelope, ...own }; if (!Object.hasOwn(own, 'blocking')) delete next.blocking; return next; };
 // The facade composes this store's sessions with the other document owners.
 export function createStageDomain(appContext) {
   const documentStore = createSceneStageStore(normalizeStage(appContext.shared.startupStage));
   const read = () => documentStore.read('stage');
   const publish = () => {
-    if (appContext.live.state) appContext.patchLive({ stage: { ...appContext.live.state.stage, ...read() },
+    if (appContext.live.state) appContext.patchLive({ stage: overlay(appContext.live.state.stage, read()),
       filmback: { sensorId: read().sensorId, aspectRatio: shotAspectRatio(read().shotAspect) } });
     const persisted = appContext.shared.actorStageRef;
-    if (persisted?.current) persisted.current = { ...persisted.current, ...read() };
+    if (persisted?.current) persisted.current = overlay(persisted.current, read());
   };
   const release = documentStore.subscribe(publish);
   function beginAction() { return documentStore.beginAction('stage'); }
@@ -34,7 +37,7 @@ export function createStageDomain(appContext) {
   const setters = Object.fromEntries(Object.entries({ 'setKeyLight': 'keyLight', 'setEnvironmentImage': 'environmentImage', 'setEnvironment': 'environment',
     'setStyle': 'style', 'setHasEnvSheet': 'hasEnvSheet', 'setShotAspectKey': 'shotAspect', 'setCameraPresetId': 'cameraPresetId', 'setSensorFormat': 'sensorId' })
     .map(([name, key]) => [name, value => write(before => ({ ...before, [key]: typeof value === 'function' ? value(before[key]) : value }))]));
-  const document = () => ({ stage: { ...appContext.shared.actorStageRef.current, ...read() } });
+  const document = () => ({ stage: overlay(appContext.shared.actorStageRef.current, read()) });
   const domain = { documentStore, document, read, write, beginAction, recordAction, canUndo, stepHistory, ...setters,
     publish: state => write(state.stage), commitDraft: write,
     load(stage) { documentStore.load(normalizeStage(stage)); },

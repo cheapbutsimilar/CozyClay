@@ -5,7 +5,7 @@
 // field existed.
 import { readFileSync } from "node:fs";
 import { BLOCKING_LIMITS, addCutCamera, addNote, createBlocking, cutCameraFraming, cutCameraLens, cutCameraPlacement, duplicateCutCamera, fovDegOfFocal,
-	framingOfTransform, nextCameraName, removeCutCamera, removeNote, updateCutCamera, updateNote } from "../src/blocking/blocking-model.js";
+	framingOfTransform, nextCameraName, removeCutCamera, removeNote, stageBlocking, updateCutCamera, updateNote } from "../src/blocking/blocking-model.js";
 import { CUT_SHOT_FRAMES, layCutShots, shotOfCutCamera } from "../src/blocking/cut-sequence.js";
 import { horizontalFov } from "../src/blocking/camera-fov.js";
 import { SCENES_VERSION, createScene, createSceneStage, duplicateScene, migrateScenesDocument, readSceneDocument, serializeSceneDocument } from "../src/scenes.js";
@@ -150,20 +150,22 @@ expect("project file: save -> open returns the blocking unchanged", opened.ok &&
 const { blocking: _dropped, ...oldStage } = stage;
 const oldBody = JSON.stringify({ version: SCENES_VERSION, activeSceneId: scene.id, scenes: [{ ...scene, stage: oldStage }] });
 const oldRead = readSceneDocument(oldBody);
-expect("a v5 scene saved without the field opens with an empty blocking", oldRead.status === "valid" && same(oldRead.document.scenes[0].stage.blocking, empty));
+expect("a v5 scene saved without the field opens without one", oldRead.status === "valid" && !("blocking" in oldRead.document.scenes[0].stage));
+expect("and is written back byte for byte", serializeSceneDocument(oldRead.document) === serializeSceneDocument(readSceneDocument(oldBody).document) && !serializeSceneDocument(oldRead.document).includes("blocking"));
 expect("and nothing else in its stage changes", same({ ...oldRead.document.scenes[0].stage, blocking: undefined }, { ...readSceneDocument(serialized).document.scenes[0].stage, blocking: undefined }));
 expect("the scene version did not move", SCENES_VERSION === 5 && PROJECT_VERSION === 5);
 for (const file of ["previs-v5.cclayproject", "cast-pair-v2.cclayproject"]) {
 	const raw = readFileSync(new URL(`./fixtures/${file}`, import.meta.url), "utf8"), read = readProjectDocument(raw);
 	const migrated = read.ok ? readSceneDocument(JSON.stringify(migrateScenesDocument(read.project.scenesDocument))) : null;
 	expect(`${file} opens as before`, read.ok && ["valid", "migrated"].includes(migrated.status) && migrated.document.scenes.length === read.project.scenesDocument.scenes.length, migrated?.status);
-	expect(`${file} gets an empty blocking in every scene`, migrated?.document.scenes.every((entry) => same(entry.stage.blocking, empty)));
+	expect(`${file} gains no blocking field in any scene`, migrated?.document.scenes.every((entry) => !("blocking" in entry.stage)));
 	expect(`${file} keeps its cast and objects`, migrated?.document.scenes.every((entry, index) => entry.objects.length === read.project.scenesDocument.scenes[index].objects.length && entry.stage.characters.length > 0));
 	const resaved = readSceneDocument(serializeSceneDocument(migrated.document));
 	expect(`${file} saved by this build opens again unchanged`, same(resaved.document, migrated.document));
 }
 const legacy = readSceneDocument(JSON.stringify({ version: 2, activeSceneId: "s1", scenes: [{ id: "s1", name: "Old", objects: [] }], stage: { charA: { x: 1, z: 2 }, showB: false } }));
-expect("a v2 body with the fixed cast migrates and gets an empty blocking", legacy.document.scenes[0].stage.blocking.cameras.length === 0 && legacy.document.scenes[0].stage.characters.length === 1);
+expect("a v2 body with the fixed cast migrates and gains no blocking field", !("blocking" in legacy.document.scenes[0].stage) && legacy.document.scenes[0].stage.characters.length === 1);
+expect("an emptied board is stored as no field", !("blocking" in createSceneStage({ blocking: { cameras: [], notes: [] } })) && same(stageBlocking(null), {}) && same(stageBlocking(authored), { blocking: authored }));
 expect("a body from a newer build is left for that build", readSceneDocument(JSON.stringify({ version: SCENES_VERSION + 1, scenes: [] })).status === "future");
 
 if (failed) { console.error(`${failed} failed`); process.exit(1); }
