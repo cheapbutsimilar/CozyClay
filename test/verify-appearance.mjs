@@ -21,7 +21,7 @@ const cloneDeps = stageCharacters.match(/\}, \[modelId[^\]]*\]\);/)?.[0] ?? "";
 expect("a new character tint does not rebuild the rig clone", cloneDeps !== "" && !cloneDeps.includes("tint"), cloneDeps || "clone memo not found");
 expect(
 	"the tint recolours the clay materials in place and asks for a frame",
-	stageCharacters.includes("child.material.color.copy(") && stageCharacters.includes("[model, tint, partColoursEnabled, invalidate]"),
+	stageCharacters.includes("child.material.color.copy(") && stageCharacters.includes("[model, tint, tone, partColoursEnabled, invalidate]"),
 );
 expect(
 	"legacy per-mesh outline modules are removed",
