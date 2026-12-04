@@ -8,7 +8,8 @@
 // It drives the REAL studio: the View menu's Top view toggle, the markers the
 // top view draws, a marker drag that moves the character in the 3D scene, cut
 // cameras added to the board, the viewport switching to each camera's angle and
-// lens on a card click or a marker click, rename / duplicate / delete, cuts sent
+// lens on a card click or a marker click, a drag of the live cut camera undone in
+// one step with its viewport, rename / duplicate / delete, cuts sent
 // to the shot sequence, and the blocking coming back after a reload.
 // OUT=<path prefix> also saves screenshots. Evidence script; not part of the manifest.
 import { writeFileSync } from "node:fs";
@@ -169,6 +170,36 @@ await mouse("mousePressed", second.x, second.y);
 await mouse("mouseReleased", second.x, second.y);
 expect("a click on the top-view marker switches the viewport", await waitFor(`Math.abs(window.__cozyclay.shotCam.fov - ${close.fov}) < 0.01 && document.querySelectorAll('[data-testid="cut-card"]')[1].hasAttribute('data-active')`));
 await shot("3-marker-switch");
+
+/* ------------------- dragging the live cut camera: one drag, one undo --- */
+
+const key = async (code, keyName, virtualKey, modifiers = 0) => {
+	for (const type of ["keyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, code, key: keyName, windowsVirtualKeyCode: virtualKey, modifiers });
+};
+const liveMarker = '[data-testid="blocking-cut-camera"].active [data-kind="cut"] .body';
+const markerAt = () => centre(liveMarker);
+await evaluate("document.activeElement?.blur?.()");
+expect("the live cut camera wears the active marker", await waitFor(`!!document.querySelector(${JSON.stringify(liveMarker)})`));
+const viewBefore = await shotCam(), markerBefore = await markerAt();
+await drag(markerBefore, { x: markerBefore.x + 70, y: markerBefore.y + 50 });
+expect("dragging the live cut camera carries the viewport along", await waitFor(`Math.hypot(window.__cozyclay.shotCam.position.x - ${viewBefore.x}, window.__cozyclay.shotCam.position.z - ${viewBefore.z}) > 0.3`), JSON.stringify(await shotCam()));
+const viewDragged = await shotCam(), markerDragged = await markerAt();
+expect("the marker moved with the pointer", Math.hypot(markerDragged.x - markerBefore.x, markerDragged.y - markerBefore.y) > 40);
+expect("the dragged camera keeps its lens and stays live", near(viewDragged.fov, viewBefore.fov, 0.01) && await evaluate(`document.querySelectorAll('[data-testid="cut-card"]')[1].hasAttribute('data-active')`));
+await key("KeyZ", "z", 90, 2);
+expect("one Undo puts the viewport back where the drag began", await waitFor(`Math.abs(window.__cozyclay.shotCam.position.x - ${viewBefore.x}) < 0.01 && Math.abs(window.__cozyclay.shotCam.position.z - ${viewBefore.z}) < 0.01`), JSON.stringify({ now: await shotCam(), viewBefore }));
+const markerUndone = await markerAt();
+expect("the same Undo puts the cut marker back", near(markerUndone.x, markerBefore.x, 1.5) && near(markerUndone.y, markerBefore.y, 1.5), JSON.stringify({ markerUndone, markerBefore }));
+expect("and it took one step: the camera's lens, set before the drag, is still 70 mm", Number(await evaluate(`document.querySelectorAll('[data-testid="cut-card-focal"]')[1].value`)) === 70 && (await count("cut-card")) === 2);
+await key("KeyZ", "z", 90, 10);
+expect("one Redo brings the marker and the viewport to the drag's end together", await waitFor(`Math.abs(window.__cozyclay.shotCam.position.x - ${viewDragged.x}) < 0.01 && Math.abs(window.__cozyclay.shotCam.position.z - ${viewDragged.z}) < 0.01`) && near((await markerAt()).x, markerDragged.x, 1.5), JSON.stringify(await shotCam()));
+// turning it is one step too
+const liveHandle = await centre('[data-testid="blocking-turn-handle"]'), turnFrom = await shotCam();
+await drag(liveHandle, { x: liveHandle.x + 45, y: liveHandle.y + 30 });
+expect("turning the live cut camera turns the viewport", await waitFor(`Math.abs(window.__cozyclay.shotCam.rotation.y - ${turnFrom.yaw}) > 0.05`), JSON.stringify(await shotCam()));
+await key("KeyZ", "z", 90, 2);
+expect("one Undo turns the viewport back and leaves it at the drag's end", await waitFor(`Math.abs(window.__cozyclay.shotCam.rotation.y - ${turnFrom.yaw}) < 0.001 && Math.abs(window.__cozyclay.shotCam.position.x - ${viewDragged.x}) < 0.01`), JSON.stringify(await shotCam()));
+await shot("3b-live-drag");
 
 /* ------------------------------------------- the sequence and the save --- */
 

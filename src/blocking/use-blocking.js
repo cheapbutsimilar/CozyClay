@@ -22,11 +22,18 @@ export function useBlocking() {
 	// The field as the store holds it now: a drag writes several times between renders.
 	const now = () => app.storeDomain("stage").read().blocking ?? EMPTY;
 
-	const write = (next) => tx.run("stage.setBlocking", { blocking: next });
+	// While the viewport looks through a cut camera, an edit of that camera carries the viewport along in the same
+	// command (stage.setBlocking's `viewport`): the stage and the shot camera change in one history entry, so one
+	// undo puts the marker and the view back together.
+	const viewportOf = (next, cameraId) => {
+		const camera = shell.lookThroughShot && blockingView().activeCutId === cameraId && next.cameras.find((entry) => entry.id === cameraId);
+		return camera ? { viewport: cutCameraPlacement(camera, filmback) } : {};
+	};
+	const write = (next, cameraId = null) => tx.run("stage.setBlocking", { blocking: next, ...viewportOf(next, cameraId) });
 	// A drag is one history entry: begin once, update the whole field, commit on release.
-	const dragWrite = (next) => {
+	const dragWrite = (next, cameraId = null) => {
 		drag.current ??= tx.begin("stage.setBlocking");
-		if (drag.current) tx.run("run.update", { txId: drag.current, args: { blocking: next } });
+		if (drag.current) tx.run("run.update", { txId: drag.current, args: { blocking: next, ...viewportOf(next, cameraId) } });
 	};
 	const endDrag = (cancel = false) => { if (!drag.current) return; drag.current = null; (cancel ? tx.cancel : tx.commit)(); };
 
@@ -70,17 +77,15 @@ export function useBlocking() {
 			setBlockingView({ activeCutId: view.activeCutId === cameraId ? null : view.activeCutId, selection: view.selection?.id === cameraId ? null : view.selection });
 		},
 		patchCut(cameraId, patch) {
-			const next = updateCutCamera(blocking, cameraId, patch);
-			write(next);
-			// the viewport follows the camera it is looking through
-			if (blockingView().activeCutId === cameraId && !("name" in patch && Object.keys(patch).length === 1)) switchToCut(cameraId, next);
+			// the viewport follows the camera it is looking through, in the same entry
+			write(updateCutCamera(blocking, cameraId, patch), cameraId);
 		},
 		/** Bring a cut camera to where the viewport's shot camera stands now. */
 		updateCutFromView(cameraId) {
 			write(updateCutCamera(blocking, cameraId, viewFraming()));
 			if (shell.lookThroughShot) setBlockingView({ activeCutId: cameraId });
 		},
-		dragCut(cameraId, patch) { dragWrite(updateCutCamera(now(), cameraId, patch)); },
+		dragCut(cameraId, patch) { dragWrite(updateCutCamera(now(), cameraId, patch), cameraId); },
 		addNote(note) {
 			const { blocking: next, id } = addNote(blocking, note);
 			if (id) { write(next); setBlockingView({ selection: { kind: "note", id } }); }

@@ -32,13 +32,22 @@ export function createStageDomain(appContext) {
       return JSON.stringify(before) === JSON.stringify(next) ? before : next;
     });
   }
+  // The cut cameras and top-view notes, and with `viewport` the shot camera standing on one of them. The camera
+  // lives in the shot document; placed here, nested, it joins the transaction this write is in (app-context.js
+  // beginAction), so moving the cut camera the viewport looks through is one history entry across both documents.
+  function setBlocking(blocking, viewport = null) {
+    const next = write(before => ({ ...before, blocking }));
+    const shots = viewport && appContext.storeDomain('shot');
+    if (shots) appContext.recordAction('shot', () => shots.placeCamera(viewport), null, true);
+    return next;
+  }
   const canUndo = id => documentStore.canUndo(id);
   function stepHistory(redo) { return Boolean((redo ? documentStore.redo : documentStore.undo)()); }
   const setters = Object.fromEntries(Object.entries({ 'setKeyLight': 'keyLight', 'setEnvironmentImage': 'environmentImage', 'setEnvironment': 'environment',
     'setStyle': 'style', 'setHasEnvSheet': 'hasEnvSheet', 'setShotAspectKey': 'shotAspect', 'setCameraPresetId': 'cameraPresetId', 'setSensorFormat': 'sensorId' })
     .map(([name, key]) => [name, value => write(before => ({ ...before, [key]: typeof value === 'function' ? value(before[key]) : value }))]));
   const document = () => ({ stage: overlay(appContext.shared.actorStageRef.current, read()) });
-  const domain = { documentStore, document, read, write, beginAction, recordAction, canUndo, stepHistory, ...setters,
+  const domain = { documentStore, document, read, write, setBlocking, beginAction, recordAction, canUndo, stepHistory, ...setters,
     publish: state => write(state.stage), commitDraft: write,
     load(stage) { documentStore.load(normalizeStage(stage)); },
     dispose() { unregister(); release(); documentStore.dispose(); },

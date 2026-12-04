@@ -299,13 +299,13 @@ export const steppedFrame = (f, hold) => Math.floor(f / hold) * hold;   // 포�
 
 - **저장**: `stage.blocking`은 스테이지 봉투의 선택 필드다. `SCENES_VERSION`(5)과 `PROJECT_VERSION`(5)은 그대로이고, 필드가 없는 본문은 빈 보드로 읽고, 컷 카메라와 노트가 하나도 없으면 필드를 쓰지 않는다(기존 스테이지가 바이트 단위로 그대로 저장된다). 샷에는 선택 필드 `cutCameraId`만 더했다(`shot-authoring.js` v8 그대로).
 - **명령**: `stage.setBlocking`(undo 도메인 `stage`, 드래그는 `run.begin` 트랜잭션 하나), `shot.layCuts`(UI 전용, 샷과 테이크 길이를 한 번에 써서 undo 한 번). 뷰포트 전환은 기존 `shot.placeCamera`를 쓴다.
+- **보고 있는 컷 카메라의 편집은 undo 한 번**: 컷 카메라는 스테이지 문서, 뷰포트 카메라는 샷 문서에 있다. `stage.setBlocking`의 `viewport` 인자가 있으면 스테이지 도메인이 같은 트랜잭션 안에서 샷 카메라 배치를 중첩 기록한다(`domains/stage.js` `setBlocking`, `app-context.js`의 합성). 드래그·회전은 `run.begin` 트랜잭션의 매 업데이트가 `viewport`를 싣고, 카드의 렌즈 수정은 명령 한 번이다. 어느 쪽이든 히스토리 엔트리는 하나이고, 실행 취소·다시 실행 한 번에 마커와 뷰포트가 함께 움직인다. 보고 있지 않은 카메라의 드래그는 스테이지 엔트리 하나다. (§6-8의 레시피 undo는 이 방식으로 바꾸지 않았다.)
 - **`stage.blocking`을 일반 set 경로에 넣지 않은 이유**: 씬 영수증의 readback은 경로 32개가 상한인데 스테이지 필드가 이미 32개다. 33번째를 넣으면 씬을 대상으로 하는 모든 명령의 영수증이 `INVALID_RECEIPT`가 된다. 그래서 요소 표에는 `readOnly`로 올리고 전용 액션 `stage.setBlocking`이 쓴다(`stage.set`은 이 필드를 받지 않는다).
 - **분할 배치**: 패널은 스테이지 왼쪽 절반을 덮는 DOM이다. 에디터 뷰는 `viewport-visible-rect.js`가 남은 영역 가운데로 다시 맞추고, 샷 카메라 시점일 때는 `.vp-main`의 왼쪽 경계를 CSS로 옮긴다(`blocking.css`).
-- **테스트**: `test/verify-blocking-topview.mjs`, `test/verify-blocking-fov.mjs`(three.js `PerspectiveCamera`와 대조), `test/verify-blocking-cuts.mjs`(CRUD, 전환, 시퀀스, 왕복, 구버전 픽스처), `test/bus/verify-blocking-commands.mjs`(실제 스테이지·샷 도메인, undo), 브라우저 QA `test/qa-blocking-view-browser.mjs`.
+- **테스트**: `test/verify-blocking-topview.mjs`, `test/verify-blocking-fov.mjs`(three.js `PerspectiveCamera`와 대조), `test/verify-blocking-cuts.mjs`(CRUD, 전환, 시퀀스, 왕복, 구버전 픽스처), `test/bus/verify-blocking-commands.mjs`(실제 스테이지·샷 도메인, undo), `test/bus/verify-blocking-undo.mjs`(두 도메인을 한 앱에 올려 히스토리 엔트리 수를 센다), 브라우저 QA `test/qa-blocking-view-browser.mjs`.
 
 **하지 않은 것 (다음 PR 후보)**
 
-- 지금 보고 있는 컷 카메라를 탑뷰에서 끌면 실행 취소가 두 단계다(스테이지의 컷 카메라, 샷 도메인의 뷰포트 카메라). §6-8과 같은 도메인 간 undo 한계다.
 - 3D 뷰에 컷 카메라 기즈모가 없다. 3D에서 잡은 앵글은 카드의 "뷰에서"로 가져온다.
 - 탑뷰는 배치 위치와 웨이포인트만 그린다. 플레이헤드 시점의 테이크 루트 이동, 카메라 레일, 키 라이트는 그리지 않는다.
 - 컷 카메라의 높이·pitch·roll을 카드에서 숫자로 고치는 입력이 없다(초점 거리만 있다).

@@ -91,6 +91,8 @@ scene changes, not on every frame.
   where the optical axis lands, 6 m at most: that length is a drawing distance, not a focus distance.
 - **Editing.** Drag a marker to move it (Shift snaps to 0.5 m) and drag its dot to turn it. Characters and props are
   moved through the same commands as in the 3D view, so both views show one scene and Undo covers each drag.
+  Dragging or turning the cut camera the viewport is looking through moves the view with it, and that is one step
+  too: one Undo puts the marker and the view back together.
   Drag the paper or use the middle or right button to pan; the wheel zooms.
 - **Notes.** *Note pin* drops a pin with a line of text and an optional height; *Measure* drags a line that shows its
   length. The selected camera also shows its floor distance to each cast member.

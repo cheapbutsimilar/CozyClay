@@ -12,10 +12,14 @@ const applyLighting = { id: 'stage.applyLighting', label: 'Apply lighting', kind
   input: { type: 'object', properties: { preset: { type: 'string', enum: [...LIGHTING_PRESETS] },
     keep: { type: 'array', items: { type: 'string', enum: [...LIGHTING_KEEP_PATHS] }, minItems: 1, maxItems: LIGHTING_KEEP_PATHS.length, uniqueItems: true } }, required: ['preset'], additionalProperties: false } };
 // The cut cameras and top-view annotations (src/blocking/blocking-model.js), replaced whole. A marker drag is a
-// run.begin transaction of this action, so `blocking` is optional: the begin carries none.
+// run.begin transaction of this action, so `blocking` is optional: the begin carries none. `viewport` also puts the
+// viewport's shot camera there (shot.placeCamera's arguments) inside the same history entry: the cut camera the
+// viewport looks through moves with its view, and one undo takes both back (domains/stage.js setBlocking).
+const number = { type: 'number' };
 const setBlocking = { id: 'stage.setBlocking', label: 'Set blocking', kind: 'mutation', undoDomain: 'stage',
   description: 'Replace the scene\'s blocking: { cameras: [{ id, name, pos: { x, y, z }, yaw, pitch (radians), fovDeg (vertical), rollDeg }], notes: [{ kind: "note", x, z, text, heightM } or { kind: "measure", a: { x, z }, b: { x, z } }] }. Cut cameras are the cut board\'s cards and the top view\'s camera markers; the stage normalizes the value.',
-  input: { type: 'object', properties: { blocking: { type: 'object', properties: {}, additionalProperties: true } }, required: [], additionalProperties: false } };
+  input: { type: 'object', properties: { blocking: { type: 'object', properties: {}, additionalProperties: true },
+    viewport: { type: 'object', properties: Object.fromEntries(['x', 'y', 'z', 'lookAtX', 'lookAtY', 'lookAtZ', 'focalMm'].map(key => [key, number])), required: ['x', 'y', 'z', 'lookAtX', 'lookAtY', 'lookAtZ', 'focalMm'], additionalProperties: false } }, required: [], additionalProperties: false } };
 export const declarations = Object.freeze([
   declaration('stage.set'),
   declaration('stage.setKeyLight', { keyLight: input.properties.keyLight }),
@@ -26,10 +30,10 @@ export const declarations = Object.freeze([
 ]);
 export function register(registry, ports) {
   for (const declaration of declarations.filter(entry => entry !== applyLighting && entry !== setBlocking)) registerElementSet(registry, ports, declaration);
-  registry.register({ ...setBlocking, available: () => true, run({ blocking }) {
+  registry.register({ ...setBlocking, available: () => true, run({ blocking, viewport }) {
     const domain = ports.storeDomain('stage'), before = domain.read();
     const next = blocking === undefined ? before : normalizeStage({ ...before, blocking });
-    if (JSON.stringify(next) !== JSON.stringify(before)) domain.write(next);
+    if (JSON.stringify(next) !== JSON.stringify(before) || viewport) domain.setBlocking(next.blocking, viewport);
     return { affectedIds: [ports.state().activeSceneId], summary: `Blocking: ${next.blocking?.cameras.length ?? 0} cut cameras, ${next.blocking?.notes.length ?? 0} notes.` };
   } });
   registry.register({ ...applyLighting, available: () => true, run({ preset, keep = [] }) {

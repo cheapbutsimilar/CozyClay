@@ -152,9 +152,9 @@ export default function TopView({ api }) {
 			setBlockingView({ tool: "select" });
 			return;
 		}
-		// A click on a cut camera looks through it; a moved or turned one takes the viewport along when it is the live one.
-		const cutId = state.kind === "cut" ? state.id : state.kind === "turn" && state.target.kind === "cut" ? state.target.id : null;
-		if (cutId && (!state.moved || ui.activeCutId === cutId)) api.switchToCut(cutId);
+		// A click on a cut camera looks through it. A moved or turned one already took the viewport along inside its
+		// own transaction when it is the live one (use-blocking.js viewportOf), so nothing is placed here.
+		if (state.kind === "cut" && !state.moved) api.switchToCut(state.id);
 	}
 
 	const chosen = selection && entityOf(selection.kind, selection.id);
