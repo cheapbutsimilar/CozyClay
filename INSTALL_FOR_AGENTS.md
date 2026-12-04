@@ -87,11 +87,46 @@ Add this server to the client's MCP config, then restart the client:
 For Claude Code: `claude mcp add cozyclay -- npx -y cozyclay mcp`.
 
 - The first start installs the MCP SDK (about 95 packages). This takes some time once.
-- Without an editor tab, the scene, camera, prompt and project-file tools work in memory.
+- Without an editor tab, the scene, camera, shot, prompt and project-file tools work in memory.
 - With an editor tab connected, the tools move the visible viewport. `live_status` tells you if
-  a tab is connected. `capture_frame`, `apply_batch`, `import_mesh`, `studio_commands` and
-  `studio_run` need a connected tab.
-- Tool list and protocol: [`mcp/README.md`](mcp/README.md).
+  a tab is connected. `capture_frame`, `export_shot_pack`, `apply_batch`, `import_mesh`,
+  `studio_commands` and `studio_run` need a connected tab.
+- Tool list (31 tools) and protocol: [`mcp/README.md`](mcp/README.md).
+
+### c. Recipe: one sentence to a Seedance shot pack (MCP)
+
+This fork's shot tools (`apply_camera_preset`, `add_shot`, `plan_sequence`, `export_shot_pack`) take a
+sentence to files a video model accepts, with no click in the Studio. The upstream npm package does not
+have them: point the client at the clone (`node /path/to/CozyClay2-Director/bin/cozyclay.mjs mcp`) and
+keep a Studio tab open (`npm run dev`), because the tab renders. A prompt to paste:
+
+> Use the cozyclay tools. A courier hands a package to a detective in an alley. Three shots: a 3 s wide
+> establishing shot, a 4 s 180-degree orbit around them, a 3 s low hero angle.
+> Animate on twos and export the Seedance shot packs to `shot-packs`.
+
+1. `live_status`, `describe_scene`: the export needs "Live editor connected".
+2. `add_character { subject: "a courier holding a package", x: -0.4, facing: 90 }`,
+   `add_character { subject: "a detective in a trench coat", x: 1.2, z: 0.2, facing: -90 }` (`place_character` moves one that is there).
+3. `frame_shot { size: "wide shot", view: "front" }`: new shots are keyed with this camera.
+4. `plan_sequence { shots: [{ name: "Wide", duration_s: 3 }, { name: "Orbit", duration_s: 4, preset: "orbit", sweep_deg: 180 }, { name: "Hero", duration_s: 3, preset: "lowAngle" }], step: "2" }`.
+   Shot by shot: `add_shot { name, duration_s }`, then `apply_camera_preset { preset, shot }`. Presets, by name
+   or index 1-7: `lowAngle`, `highAngle`, `overShoulder`, `dollyZoom`, `orbit`, `handheld`, `actionPan`.
+5. `capture_frame` to look at it, `describe_scene` to read the `SHOTS` list back.
+6. `export_shot_pack { out_dir: "shot-packs" }`: one ZIP per shot under the server's project root.
+
+```
+shot-packs/cozyclay-seedance-2-orbit.zip
+  2-orbit/rgb/{clip.mp4,first.png,last.png}       greybox shot; clip.mp4 is the Seedance reference clip
+  2-orbit/depth/depth.mp4, normal/normal.mp4      conditioning passes of the same frames
+  2-orbit/camera_prompt.txt, camera_prompt.json   Seedance 2.5 prompt, text-only and reference-clip
+  2-orbit/shot.recipe.json, camera.json, manifest.json, README.md
+```
+
+No editor: steps 1 to 4 run in memory and `save_project` keeps the shots, but `export_shot_pack` answers an
+error that says to open the Studio; report an export only when the tool lists the files. A shot takes about
+three video exports (the hub waits 300 s for each), so keep shots at 3-5 s. `overwrite: true` replaces a ZIP.
+From a shell, against the hub that MCP server hosts: `cclay live tool plan_sequence --args '{...}'`, then
+`cclay live tool export_shot_pack --args '{"out_dir":"shot-packs"}'`.
 
 ### One hub per port
 

@@ -12,7 +12,9 @@
 		"verify": "node verify.mjs && node verify-protocol-version.mjs && node verify-http-origin.mjs && node verify-import-mesh.mjs",
 		"verify:annotations": "node verify-tool-annotations.mjs",
 		"verify:live": "node verify-live.mjs && node verify-live-p0.mjs && node verify-live-routing.mjs && node verify-live-controller.mjs && node verify-live-scene-parity.mjs && node verify-live-batch.mjs && node verify-live-editor-model.mjs && node verify-live-port.mjs",
-		"verify:capture": "node verify-live-capture.mjs"
+		"verify:capture": "node verify-live-capture.mjs",
+		"verify:shot-pack": "node verify-shot-pack.mjs",
+		"verify:shot-pack:live": "node verify-live-shot-pack.mjs"
 	},
 	"engines": {
 		"node": ">=22.13"

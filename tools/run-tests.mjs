@@ -195,7 +195,7 @@ const NODE_FILES = ["test/motion3/verify-motion3-pocket.mjs", "test/motion3/veri
 	"mcp/verify-protocol-version.mjs",
 	"mcp/verify-tool-annotations.mjs",
 	"mcp/verify-import-mesh.mjs",
-	"mcp/verify-sculpt-object.mjs", "mcp/verify-project-camera.mjs",
+	"mcp/verify-sculpt-object.mjs", "mcp/verify-project-camera.mjs", "mcp/verify-shot-pack.mjs", "test/verify-shot-sequence.mjs",
 	"test/verify-object-path.mjs",
 	"test/verify-object-travel.mjs",
 	"test/verify-object-travel-lean.mjs",
@@ -332,7 +332,7 @@ const SERIAL_ONLY = new Set([
 	"mcp/verify-live-controller.mjs",
 	"mcp/verify-live-p0.mjs",
 	"mcp/verify-live-port.mjs",
-	"mcp/verify-live-routing.mjs",
+	"mcp/verify-live-routing.mjs", "mcp/verify-shot-pack.mjs",
 ]);
 
 async function runAll(files, jobs) {
@@ -375,7 +375,7 @@ const categories = new Map([
 	["test/verify-agent-script-tool.mjs", { kind: "node", reason: "runs directly under Node" }],
 	...BROWSER_FILES.map((file) => [file, { kind: "browser", reason: "requires the QA browser wrapper and a running Vite app" }]),
 	["test/process/verify-mcp-package-isolation.mjs", { kind: "package-integration", reason: "installs the MCP runtime from the npm registry with an isolated cache" }],
-	...["mcp/verify-live-batch.mjs", "mcp/verify-live-capture.mjs", "mcp/verify-live-editor-model.mjs", "mcp/verify-live-scene-parity.mjs", "test/qa-live-reconnect-browser.mjs"].map(
+	...["mcp/verify-live-batch.mjs", "mcp/verify-live-capture.mjs", "mcp/verify-live-editor-model.mjs", "mcp/verify-live-scene-parity.mjs", "mcp/verify-live-shot-pack.mjs", "test/qa-live-reconnect-browser.mjs"].map(
 		(file) => [file, { kind: "browser", reason: "drives a real Chrome editor over the live socket" }],
 	),
 ]);

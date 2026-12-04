@@ -34,6 +34,10 @@ const EXPECTED_ANNOTATIONS = Object.freeze({
 	save_project: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
 	studio_commands: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
 	studio_run: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
+	apply_camera_preset: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+	add_shot: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+	plan_sequence: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+	export_shot_pack: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
 });
 const SIBLING_PAIRS = [
 	["place_character", "add_character"],
@@ -42,6 +46,7 @@ const SIBLING_PAIRS = [
 	["sculpt_object", "place_object"],
 	["compare_sculpt", "sculpt_object"],
 	["frame_shot", "set_camera"],
+	["add_shot", "plan_sequence"],
 ];
 
 const firstSentence = (description) => description.match(/^[\s\S]*?[.!?](?:\s|$)/)?.[0].trim() ?? description.trim();
