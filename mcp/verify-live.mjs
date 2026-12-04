@@ -374,7 +374,7 @@ const RECORDED_TOOLS = [
 	"describe_scene", "live_status", "describe_shot", "capture_frame", "set_camera", "frame_shot", "add_character", "place_character",
 	"remove_character", "focus_character", "place_object", "import_mesh", "sculpt_object", "compare_sculpt", "group_objects",
 	"update_object", "remove_object", "apply_batch", "render_prompt", "mark_camera_move", "describe_camera_move",
-	"add_scene", "switch_scene", "open_project", "save_project", "studio_commands", "studio_run", "apply_camera_preset", "add_shot", "plan_sequence", "export_shot_pack", "set_detail_level",
+	"add_scene", "switch_scene", "open_project", "save_project", "studio_commands", "studio_run", "apply_camera_preset", "add_shot", "plan_sequence", "export_shot_pack", "set_detail_level", "set_reference_sheet",
 ];
 cases.toolList = async () => {
 	const s = await studio({ withCast: true });

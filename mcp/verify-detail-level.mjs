@@ -62,13 +62,13 @@ try {
 	const { tools } = await client.listTools();
 	const tool = tools.find((entry) => entry.name === "set_detail_level");
 	assert.ok(tool, "tools/list has no set_detail_level");
-	assert.equal(tools.length, 32, `tools/list returned ${tools.length} tools`);
+	assert.equal(tools.length, 33, `tools/list returned ${tools.length} tools`);
 	assert.ok(tool.title && tool.description.length > 80, "set_detail_level is missing its title or description");
 	assert.deepEqual(tool.inputSchema.required, ["level"]);
 	assert.deepEqual(Object.keys(tool.inputSchema.properties).slice(0, 2), ["level", "scene"]);
 	assert.ok(tool.inputSchema.properties.workspace_handle, "set_detail_level does not take workspace_handle");
 	assert.deepEqual(tool.annotations, { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false });
-	console.log("PASS tools/list: 32 tools, set_detail_level with its title, schema and annotations");
+	console.log("PASS tools/list: 33 tools, set_detail_level with its title, schema and annotations");
 
 	/* --------------------------- 1. the memory path -------------------------- */
 	assert.deepEqual(reported(await call("describe_scene")), ["detail", "Lv.3 Detail"], "a new scene is at Lv.3");

@@ -36,7 +36,7 @@ Then point a client at it. For Claude Desktop, in `claude_desktop_config.json`:
 }
 ```
 
-Restart the client; 32 tools appear.
+Restart the client; 33 tools appear.
 
 Prefer a long-lived endpoint? `node server.mjs --http 5183` serves Streamable HTTP at
 `http://127.0.0.1:5183/mcp` (one isolated session per client), with a plain status page at `/`.
@@ -90,6 +90,7 @@ generated frame matches the blocking instead of drifting off into a generic shot
 | `plan_sequence` | lay the whole timeline out from a shot list (`name`, length, `preset` each), back to back from frame 0; a named shot that exists is kept and retimed. `step` sets the pose rhythm: `"1"`, `"2"`, `"3"` or `"keys"` |
 | `export_shot_pack` | render through the connected editor and write one Seedance shot pack ZIP per shot to `out_dir` under the project root; needs a connected live editor |
 | `set_detail_level` | set the scene's blockout detail level, which decides how every character is drawn: `1` / `"mass"` block figures in one grey, `2` / `"low"` the doll mannequin in one flat tone, `3` / `"detail"` each character as the project holds it (the default). `scene` names a scene (with an editor connected, the active one). Placement, poses, cameras, shots and set props are untouched; `capture_frame`, `export_shot_pack` and the video export draw the level the scene is at. `describe_scene` reports it as `detailLevel` in its STAGE block |
+| `set_reference_sheet` | bind the user's own reference pictures and a style note to a cast member or a prop: `target: { kind: "character" \| "object", id }`, `images: [{ assetId or dataUrl, tag?, role?, note? }]` in order (`assetId` a stored picture id `img-<32 hex>`, `dataUrl` a base64 PNG / JPEG / WebP / GIF that is stored for you; `tag` the prompt tag, a-z 0-9 `-`, at most 32, made from the slot's name when omitted; `role` one of `turnaround`, `outfit`, `prop`, `expression`, `style`), `styleNote` free prompt text. An omitted `images` or `styleNote` keeps what the slot has; `images: []` and `styleNote: null` remove them. The scene keeps ids, never bytes; without an editor a `dataUrl` is kept as an asset that `save_project` embeds (longest edge at most 2048). The answer is the sheet the slot now has. `describe_scene` lists each slot's tags as `sheet: …`, and `export_shot_pack` packs the sheets of the slots a shot uses under `refs/` (pictures at longest edge 1024, `refs/sheets.json`, `refs/assemble.md`) and answers `refs: { files, slots }` |
 
 Project file tools are restricted to `COZYCLAY_PROJECT_ROOT` (the server
 working directory by default), accept direct child `.cclayproject` files only,
@@ -177,7 +178,7 @@ doll figure, the default, is 0.943 of the rig at scale 1, as the cube figure is)
 
 ## Capsule figures
 
-The tool list is fixed when the server starts, so it is the same 32 tools in every project. A
+The tool list is fixed when the server starts, so it is the same 33 tools in every project. A
 tool that does not apply to its target answers a structured refusal instead of acting; nothing
 changes. The refusal is the tool's only text content, with `isError: true`:
 

@@ -75,7 +75,7 @@ STATUS: 포크 초기 세팅(2026-11-30). 이 문서가 이 포크의 작업 기
 
 ### 1.5 에이전트·MCP 연결
 
-- `mcp/server.mjs` + `mcp/tool-handlers.mjs`(+ `mcp/shot-tools.mjs`, `mcp/shot-pack-tool.mjs`, `mcp/detail-tool.mjs`): 32개 툴, 에디터 없이도 동작하는 인메모리 경로와 라이브 경로. 샷 툴 4개(#33)는 §6-21.
+- `mcp/server.mjs` + `mcp/tool-handlers.mjs`(+ `mcp/shot-tools.mjs`, `mcp/shot-pack-tool.mjs`, `mcp/detail-tool.mjs`, `mcp/sheet-tool.mjs`): 33개 툴, 에디터 없이도 동작하는 인메모리 경로와 라이브 경로. 샷 툴 4개(#33)는 §6-21.
 - `src/live-control.js`: 라이브 허브 포트 해석(`VITE_COZYCLAY_LIVE_PORT`, 기본 5184).
 - `src/shell/TopBar.jsx`: MCP 상태 칩은 **숨겨져 있다**(#570에서 UI에서 제거, `data-live-workspace` 훅만 유지). 즉 사용자가 보는 연결 UI는 현재 없다.
 - 포크에서 중요: npm 패키지 이름 `cozyclay`는 업스트림 소유다. 우리 포크에서는 `npx cozyclay` 가 **업스트림**을 받는다. 연결 안내는 `npx github:cheapbutsimilar/CozyClay2-Director mcp` 또는 로컬 경로를 써야 한다.
@@ -344,6 +344,36 @@ export const steppedFrame = (f, hold) => Math.floor(f / hold) * hold;   // 포�
 - 포즈 썸네일과 탑뷰는 레벨을 따르지 않는다.
 
 ---
+
+### A11. 레퍼런스 에셋 시트 (#39) — 구현됨
+
+인물과 프롭에 사용자의 레퍼런스 이미지(턴어라운드, 의상, 소품 디테일)와 스타일 메모를 붙이고, 샷이 쓰는 슬롯의 시트를 샷 팩에 매핑 표와 함께 넣는다. 그레이박스가 담지 못하는 "누구인지, 무슨 재질인지"를 생성 단계로 넘기는 3단계다.
+
+| 파일 | 하는 일 |
+|---|---|
+| `src/reference-sheet.js` (순수) | 역할 어휘와 라벨(en/ko/zh), 태그 규칙(`[a-z0-9-]`, 32자, 슬롯 안에서 유일), 쓰기 전 검사(`sheetProblems`), 저장 정규화(`normalizeSheet`, 비면 필드 없음), 샷이 쓰는 슬롯(`shotSheetSlots`), 매핑 표와 파일 이름(`buildSheetRefs`), 디코더 없이 이미지 크기 읽기(`imageHeader`) |
+| `src/commands/reference-sheet.js` | `cast.setReferenceSheet { characterId, sheet }`, `object.setReferenceSheet { objectId, sheet }` |
+| `src/panels/ReferenceSheetPanel.jsx`, `src/panels/SheetBadge.jsx` | 세부 정보의 레퍼런스 시트 카드(파일 선택·드롭, 썸네일, 태그, 역할, 메모, 순서, 스타일 메모)와 아웃라이너 줄의 배지(`sheet-badge-<id>`) |
+| `src/shell/sheet-pack-files.js` | 팩에 넣을 이미지를 에셋 저장소에서 읽어 긴 변 1024로 다시 인코딩(PNG 또는 WebP). 저장된 원본은 그대로다 |
+| `src/shell/sheet-live.js` | 라이브 명령 `import_sheet_image`: data URL 이미지를 `importImageFile`로 저장하고 id를 답한다 |
+| `mcp/sheet-tool.mjs` | MCP `set_reference_sheet`, `describe_scene`의 `sheet:` 표시, 메모리 모드의 에셋 레코드 |
+
+- **저장**: `character.sheets`, `object.sheets`는 `{ images: [{ assetId, tag, role, note? }], styleNote? }`다. `assetId`는 에셋 저장소의 `img-<32 hex>`이고 씬 문서에는 바이트가 들어가지 않는다. 시트가 비면 필드를 쓰지 않으므로 이전 파일과 시트 없는 씬은 바이트 단위로 같다. `createCharacterEntry`와 `normalizeSceneObject`가 정규화한다. 버전은 그대로다. `character.identityImage`는 별개 필드로 남는다.
+- **명령**: 두 액션 모두 시트 전체를 바꾸고 undo 한 단계다(레지스트리 127 → 129). 같은 시트는 no-op으로 답하고, `{ images: [], styleNote: null }`은 시트를 지운다. 두 요소 경로는 `stage.blocking`과 같은 이유로 일반 set에 `readOnly`다(씬 영수증 readback 32개 상한). 영수증 `summary`가 시트를 가진 슬롯 수를 알려 준다.
+- **에셋 저장소**: 어떤 액션도 에셋을 지우지 않는다. `referencedAssetIds`가 시트의 id를 참조로 세므로 붙여 둔 이미지는 미사용 정리 대상이 되지 않고, 프로젝트 저장 때 함께 임베드된다. 저장소에 없는 id도 받아들인다(카드에 "없음"으로 표시).
+- **샷 팩**: 샷이 쓰는 슬롯은 `shot.subjectIds`가 있으면 그 인물·프롭과 그 인물이 든 프롭, 없으면 보이는 인물과 프롭이다. 팩 끝에 `refs/<tag>.<ext>`, `refs/sheets.json`(`cozyclay.sheets.v1`), `refs/assemble.md`가 붙고 기존 항목의 이름과 순서는 그대로다. `manifest.json`에 `refs: { files, slots }`와 파일 목록이 들어간다. 없는 이미지는 건너뛰고 `manifest.warnings`에 `missing-reference`로 남긴다. 내보내기를 거절하지 않는다.
+- **MCP**: `set_reference_sheet`(32 → 33개 툴). 에디터가 연결돼 있으면 위 액션을 실행하고 `dataUrl`은 에디터가 저장한다. 에디터가 없으면 메모리 씬에 쓰고 `dataUrl`은 `save_project`가 임베드하는 에셋 레코드로 둔다. `describe_scene`은 슬롯별 태그를, `export_shot_pack`은 `refs: { files, slots }`를 답한다.
+- **테스트**: `test/verify-reference-sheet.mjs`, `test/bus/verify-sheet-commands.mjs`, `test/verify-seedance-pack-refs.mjs`, `mcp/verify-reference-sheet.mjs`(메모리 경로와 실제 허브 경로), `test/qa-reference-sheet-browser.mjs`(실제 브라우저: 카드, 배지, 새로고침, undo, 내보낸 팩의 `refs/`).
+
+**하지 않은 것 (다음 PR 후보)**
+
+- 태그는 슬롯 안에서만 유일하다. 한 샷의 두 슬롯이 같은 태그를 쓰면 팩에서 뒤쪽 파일에 번호를 붙이고 경고를 남긴다. 씬 전체에서 유일하게 강제하지는 않는다.
+- `subjectIds`가 없는 샷은 보이는 프롭을 모두 쓴다. 카메라 시야로 걸러 내지는 않는다.
+- 카드에는 자르기·매트 도구와 에셋 선반에서 고르는 버튼이 없다(파일 선택과 드롭만 있다).
+- 에셋 저장소 관리 화면은 시트 이미지를 "사용 중" 목록에 세지 않는다(미사용 목록에는 나오지 않고 삭제도 막힌다).
+- Studio 에이전트의 레퍼런스 목록과 `capture_framing_png`의 `references`는 그대로다. 시트 이미지를 거기에 싣지 않는다.
+- 에디터가 연결된 상태의 `save_project`는 이전처럼 에셋 바이트를 싣지 않는다(바이트는 브라우저 저장소에 있다). 이미지까지 담으려면 Studio에서 저장한다.
+- README는 영어와 한국어만 고쳤다.
 
 ## 4. 마일스톤과 PR 순서 (제안)
 

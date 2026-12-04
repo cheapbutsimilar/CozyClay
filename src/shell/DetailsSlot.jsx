@@ -14,7 +14,7 @@ import PoseImagePanel from "../panels/PoseImagePanel.jsx";
 import EnvironmentPanel from "../panels/EnvironmentPanel.jsx";
 import PropsPanel from "../panels/PropsPanel.jsx";
 import ObjectTransformPanel from "../panels/ObjectTransformPanel.jsx";
-import ObjectLookPanel from "../panels/ObjectLookPanel.jsx";
+import ObjectLookPanel from "../panels/ObjectLookPanel.jsx"; import ReferenceSheetPanel from "../panels/ReferenceSheetPanel.jsx";
 import { PoseStudioPanel } from "../posestudio.jsx";
 import { posePanelControls } from "./pose-controls.js";
 import "../panels/details.css";
@@ -257,7 +257,7 @@ export default function DetailsSlot() {
 			objectColorDraft={objectColorDraft}
 			setObjectColorDraft={setObjectColorDraft}
 		/>
-		<ObjectLookPanel />
+		<ObjectLookPanel /><ReferenceSheetPanel />
 		</>)}
 			</div>
 			{selectedSceneObject && (

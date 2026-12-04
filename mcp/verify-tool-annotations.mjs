@@ -39,6 +39,7 @@ const EXPECTED_ANNOTATIONS = Object.freeze({
 	plan_sequence: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
 	export_shot_pack: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
 	set_detail_level: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+	set_reference_sheet: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
 });
 const SIBLING_PAIRS = [
 	["place_character", "add_character"],

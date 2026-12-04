@@ -78,6 +78,7 @@ const TOOL_DECLARATION_SITES = [
 	{ path: "mcp/shot-tools.mjs", keyword: "tool" },
 	{ path: "mcp/shot-pack-tool.mjs", keyword: "tool" },
 	{ path: "mcp/detail-tool.mjs", keyword: "tool" },
+	{ path: "mcp/sheet-tool.mjs", keyword: "tool" },
 	{ path: "mcp/server.mjs", keyword: "registerTool" },
 ];
 
@@ -140,6 +141,7 @@ function verifyG009(sources) {
 		"mcp/shot-tools.mjs": sources["mcp/shot-tools.mjs"] ?? "",
 		"mcp/shot-pack-tool.mjs": sources["mcp/shot-pack-tool.mjs"] ?? "",
 		"mcp/detail-tool.mjs": sources["mcp/detail-tool.mjs"] ?? "",
+		"mcp/sheet-tool.mjs": sources["mcp/sheet-tool.mjs"] ?? "",
 		"mcp/live-hub.mjs": sources["mcp/live-hub.mjs"] ?? "",
 		"src/live-control.js": sources["src/live-control.js"] ?? "",
 		"src/App.jsx": app,

@@ -52,6 +52,9 @@ function packBytes(pack) {
 	return bytes;
 }
 
+/** A pack's reference sheet count: the pictures under refs/ and the slots of the shot that carry a sheet. */
+const refsOf = (manifest) => ({ files: Number(manifest?.refs?.files) || 0, slots: Number(manifest?.refs?.slots) || 0 });
+
 const tool = (name, config, handler) => ({ name, title: config.title, description: config.description, inputSchema: config.inputSchema, annotations: ANNOTATIONS, live: true, handler });
 
 export const createShotPackTool = (context) => {
@@ -94,7 +97,8 @@ export const createShotPackTool = (context) => {
 			title: "Export Seedance shot packs",
 			description:
 				"Unlike capture_frame, export_shot_pack renders whole shots through the connected editor and writes one Seedance shot pack ZIP per shot to a local folder instead of returning a preview frame. " +
-				"Each ZIP holds the shot's RGB, depth and normal clips (frame for frame through one camera), its first and last frame, the Seedance camera prompt (text-only and reference-clip), the shot recipe, camera.json, a manifest and a README. " +
+				"Each ZIP holds the shot's RGB, depth and normal clips (frame for frame through one camera), its first and last frame, the Seedance camera prompt (text-only and reference-clip), the shot recipe, camera.json, a manifest and a README; " +
+				"when a cast member or prop of the shot carries a reference sheet (set_reference_sheet) it also holds refs/ with the pictures, refs/sheets.json (slot, prompt tag, file) and refs/assemble.md, and the answer counts them as refs: { files, slots }. " +
 				"It exports every shot on the timeline, or the ones named in shots; step sets the pose rhythm first. The files go to out_dir under the project root as cozyclay-seedance-<n>-<shot>.zip and the answer lists each path, byte size, frame count and warning. " +
 				"It needs a connected CozyClay editor to render (memory-only MCP has no renderer) and takes about as long as three video exports per shot, so keep shots short: 3-5 s is also what a Seedance reference clip holds best.",
 			inputSchema: {
@@ -134,12 +138,14 @@ export const createShotPackTool = (context) => {
 						const bytes = packBytes(pack), path = join(out.path, seedancePackName(shot, index));
 						await writePack(path, bytes, overwrite);
 						packs.push({ shot: named, path, file: relative(out.root, path), byteSize: bytes.length, files: pack.files?.length ?? null,
-							frames: pack.manifest?.frames?.count ?? null, durationS: pack.manifest?.durationS ?? null, stepMode: pack.manifest?.stepMode ?? null, warnings: pack.manifest?.warnings ?? [] });
+							frames: pack.manifest?.frames?.count ?? null, durationS: pack.manifest?.durationS ?? null, stepMode: pack.manifest?.stepMode ?? null, refs: refsOf(pack.manifest), warnings: pack.manifest?.warnings ?? [] });
 					} catch (error) {
 						failed.push({ shot: named, ...(typeof error?.code === "string" ? { code: error.code } : {}), error: error?.message ?? String(error) });
 					}
 				}
-				const report = { outDir: out.path, exported: packs.length, packs, ...(failed.length ? { failed } : {}) };
+				// refs: the reference sheet files packed under refs/ and the slots they belong to, per pack and summed over the packs
+				const packed = { files: packs.reduce((sum, pack) => sum + pack.refs.files, 0), slots: packs.reduce((sum, pack) => sum + pack.refs.slots, 0) };
+				const report = { outDir: out.path, exported: packs.length, refs: packed, packs, ...(failed.length ? { failed } : {}) };
 				return failed.length ? { content: [{ type: "text", text: JSON.stringify(report) }], isError: true } : text(JSON.stringify(report));
 			} catch (error) {
 				return liveError(error);

@@ -131,6 +131,7 @@
     "mcp/shot-tools.mjs",
     "mcp/shot-pack-tool.mjs",
     "mcp/detail-tool.mjs",
+    "mcp/sheet-tool.mjs",
     "mcp/runtime",
     "mcp/package.json",
     "mcp/README.md",
