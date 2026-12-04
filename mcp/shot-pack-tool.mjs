@@ -8,8 +8,8 @@
  * tool says so instead of writing an empty pack.
  */
 import { constants as fsConstants } from "node:fs";
-import { mkdir, open, realpath } from "node:fs/promises";
-import { join, relative, resolve, sep } from "node:path";
+import { lstat, mkdir, open, realpath } from "node:fs/promises";
+import { dirname, join, relative, resolve, sep } from "node:path";
 
 import { z } from "zod";
 
@@ -32,6 +32,18 @@ export const shotHint = (shots) => (shots.length
 
 const inside = (root, path) => path === root || path.startsWith(root.endsWith(sep) ? root : root + sep);
 
+/** The deepest part of `path` that is on disk, by lstat: a link counts even when what it names is gone. */
+async function existingAncestor(path) {
+	for (let current = path; ; current = dirname(current)) {
+		try {
+			await lstat(current);
+			return current;
+		} catch (error) {
+			if (!["ENOENT", "ENOTDIR"].includes(error?.code) || dirname(current) === current) throw error;
+		}
+	}
+}
+
 /** The pack the editor answered, as the bytes of one ZIP; anything else is refused before it reaches the disk. */
 function packBytes(pack) {
 	if (!pack || pack.mimeType !== "application/zip" || pack.encoding !== "base64" || typeof pack.data !== "string") throw new Error("Live editor returned an invalid shot pack payload.");
@@ -45,14 +57,20 @@ const tool = (name, config, handler) => ({ name, title: config.title, descriptio
 export const createShotPackTool = (context) => {
 	const { scene, text, liveError } = context;
 	// Packs go under the project root, like project files: a folder there is made on demand, a link out of it refused.
+	// The realpath after mkdir stays as the second check, for a path that changed between the first one and the making.
 	const resolveOutDir = async (outDir) => {
 		const root = await context.projectRootPromise;
 		if (!root) throw new Error("export_shot_pack needs a project root to write under (COZYCLAY_PROJECT_ROOT).");
 		const requested = resolve(root, outDir);
 		if (!inside(root, requested)) throw new Error(`Shot packs are written under the project root ${root}; "${outDir}" is outside it.`);
+		const escapes = new Error(`"${outDir}" leads outside the project root ${root}.`);
+		// Before anything is made: mkdir follows a link on the way, so the part of the path that exists is
+		// resolved first and a refused request leaves the disk as it was. A link to nowhere is refused too.
+		const anchor = await realpath(await existingAncestor(requested)).catch(() => null);
+		if (!anchor || !inside(root, anchor)) throw escapes;
 		await mkdir(requested, { recursive: true });
 		const real = await realpath(requested);
-		if (!inside(root, real)) throw new Error(`"${outDir}" leads outside the project root ${root}.`);
+		if (!inside(root, real)) throw escapes;
 		return { root, path: real };
 	};
 	const writePack = async (path, bytes, overwrite) => {

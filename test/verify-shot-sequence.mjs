@@ -2,6 +2,7 @@
 // shots found by name or index, one shot added, a whole sequence planned, a cinematic preset laid onto a shot.
 import assert from "node:assert/strict";
 import { CINEMA_PRESETS, cinemaPresetPlan } from "../src/camera-presets-cinema.js";
+import { activeAt, resolveRailSchedule } from "../src/camera-rail-schedule.js";
 import { createShot } from "../src/cuts.js";
 import { SEQUENCE_MAX_FRAMES, SEQUENCE_REFUSALS, SEQUENCE_SHOT_FRAMES, addSequenceShot, findCinemaPreset, findShot, layCinemaPreset, planSequence } from "../src/shot-sequence.js";
 
@@ -62,6 +63,27 @@ assert.equal(planSequence([], [{ frames: 6 }]).frameCount, 24, "the timeline is 
 assert.deepEqual(planSequence(before, [{ name: "Wide", frames: 10 }, { name: "Wide", frames: 10 }]).created.length, 1, "a name is one shot: the second entry is a new shot");
 assert.equal(planSequence([], [{ frames: SEQUENCE_MAX_FRAMES }, { frames: 1 }]).refusal, "too-long");
 console.log("PASS plan: back to back from frame 0, named shots kept and retimed with their keys, the rest new, unnamed shots removed");
+
+/* a kept rail shot: its clip (frames from the shot's first) is scaled with the shot */
+const railShot = (railFollow) => ({ ...createShot("Dolly", 24, 71, [], { mode: "rail", cameraRail: [{ x: -2, z: 4 }, { x: 2, z: 4 }], railFollow }), id: "shot-dolly" });
+const onRail = (entry, local) => activeAt(resolveRailSchedule({ ...entry.camera, frameCount: entry.endFrame - entry.startFrame + 1 }), local);
+const whole = railShot({ mode: "range", startFrame: 0, endFrame: 47 });
+const longer = planSequence([whole], [{ name: "Dolly", frames: 96 }]).shots[0];
+assert.deepEqual(longer.camera.railFollow, { mode: "range", startFrame: 0, endFrame: 95 }, "a rail ridden over the whole shot is ridden over the whole longer shot");
+assert.deepEqual([onRail(longer, 48), onRail(longer, 95)], [true, true], "the frames added after the old end are on the rail");
+assert.deepEqual([onRail({ ...longer, camera: whole.camera }, 48), onRail({ ...longer, camera: whole.camera }, 95)], [false, false], "left as stored, the clip would end where the old shot ended");
+assert.deepEqual(planSequence([whole], [{ name: "Dolly", frames: 24 }]).shots[0].camera.railFollow, { mode: "range", startFrame: 0, endFrame: 23 }, "and over the whole shorter one");
+const middle = railShot({ mode: "range", startFrame: 12, endFrame: 35 });
+assert.deepEqual(planSequence([middle], [{ name: "Dolly", frames: 96 }]).shots[0].camera.railFollow, { mode: "range", startFrame: 24, endFrame: 71 }, "a clip over part of the shot keeps its place in it");
+assert.deepEqual(planSequence([middle], [{ name: "Dolly", frames: 12 }]).shots[0].camera.railFollow, { mode: "range", startFrame: 2, endFrame: 11 }, "a clip squeezed under ten frames is held at the shortest clip, inside the shot");
+const moved = planSequence([middle], [{ frames: 10 }, { name: "Dolly", frames: 48 }]).shots[1];
+assert.deepEqual([moved.startFrame, moved.camera], [10, middle.camera], "a shot moved at its own length keeps its camera record: the clip is counted from the shot's first frame");
+for (const railFollow of [null, { mode: "off" }]) {
+	const kept = planSequence([railShot(railFollow)], [{ name: "Dolly", frames: 96 }]).shots[0];
+	assert.deepEqual(kept.camera.railFollow, railFollow, "a rail with no authored range (the whole shot, or off) is left as it is");
+}
+assert.deepEqual(whole.camera.railFollow, { mode: "range", startFrame: 0, endFrame: 47 }, "the shot handed in is not changed");
+console.log("PASS plan: a kept rail shot's clip is scaled with the shot, so a longer shot rides its rail to the end");
 
 /* a cinematic preset laid onto a shot: what the Cinematic presets card writes */
 const target = shot("Hero", 24, 95, [{ frame: 24, framing: framing() }]), others = [shot("Wide", 0, 23), target];

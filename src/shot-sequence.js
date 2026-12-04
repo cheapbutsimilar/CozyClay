@@ -9,6 +9,7 @@
 // Pure: no three.js, no React.
 
 import { CINEMA_PRESETS, cinemaPresetPlan } from "./camera-presets-cinema.js";
+import { clampRailRange } from "./camera-rail-schedule.js";
 import { createShot, shotAtFrame } from "./cuts.js";
 import { TIMELINE_FPS } from "./timeline-defaults.js";
 
@@ -62,14 +63,28 @@ export function addSequenceShot(shots, frameCount, { name, frames = SEQUENCE_SHO
 	return { shots: [...list, shot].sort(byStart), frameCount: Math.max(Number.isFinite(frameCount) ? frameCount : 0, end + 1), shot };
 }
 
-/** The shot on a new range: its camera keys keep their place in the shot, so a move still spans it. */
+/**
+ * A rail shot's clip on the shot's new length. The authored range is in frames from the shot's first (camera-rail-
+ * schedule.js), so it is scaled like the keys: a rail ridden over the whole shot is still ridden over the whole shot.
+ * Left as stored it would end where the old shot ended, and the frames added after it would have no rail. A shot
+ * without an authored range (the whole shot, or off) needs nothing. A recorded aim take is per frame and stays as recorded.
+ */
+function retimedRail(camera, scale, frames) {
+	const follow = camera?.railFollow;
+	if (follow?.mode !== "range" || scale === 1) return camera;
+	const scaled = { startFrame: Math.round(follow.startFrame * scale), endFrame: Math.round(follow.endFrame * scale) };
+	// fitted to the shot and to the clip's shortest length; a shot too short to hold a clip keeps the scaled range
+	return { ...camera, railFollow: { mode: "range", ...(clampRailRange(scaled, frames) ?? scaled) } };
+}
+
+/** The shot on a new range: its camera keys and its rail clip keep their place in the shot, so a move still spans it. */
 function retimed(shot, startFrame, endFrame) {
 	if (shot.startFrame === startFrame && shot.endFrame === endFrame) return shot;
 	const span = shot.endFrame - shot.startFrame, scale = span > 0 ? (endFrame - startFrame) / span : 0;
 	const keys = new Map();
 	// two keys squeezed onto one frame: the later one stands, as cuts.js keeps a key written twice
 	for (const key of shot.cameraKeys ?? []) keys.set(startFrame + Math.round((key.frame - shot.startFrame) * scale), key);
-	return { ...shot, startFrame, endFrame, cameraKeys: [...keys].sort(([a], [b]) => a - b).map(([frame, key]) => ({ ...key, frame })) };
+	return { ...shot, startFrame, endFrame, camera: retimedRail(shot.camera, scale, endFrame - startFrame + 1), cameraKeys: [...keys].sort(([a], [b]) => a - b).map(([frame, key]) => ({ ...key, frame })) };
 }
 
 /**

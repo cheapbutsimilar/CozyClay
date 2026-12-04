@@ -351,9 +351,9 @@ export const steppedFrame = (f, hold) => Math.floor(f / hold) * hold;   // 포�
     - **보류**: §6-14 서비스 프리셋(서비스 FBX/GLB도 `heuristic`으로 간다), 비루트 관절의 스케일 애니메이션(무시한다), 워커 파싱, 블렌드·루프, 발 IK.
 21. **MCP로 "한 문장 → 샷 팩"**(#33): 샷 팩(A4)·시네마틱 프리셋(A2)·스텝(A5)은 스튜디오 UI에서만 닿았다(`shot.replace`는 ui-only, 스텝은 스토어). 에이전트가 닿는 문을 네 개 냈다. MCP 툴은 `apply_camera_preset`, `add_shot`, `plan_sequence`, `export_shot_pack`이고(27 → 31개), 에디터 명령은 `shot.applyPreset`, `shot.add`, `shot.planSequence`, `view.setStepMode`다(120 → 124개).
     - **한 구현**: 샷 배치와 프리셋 적용은 `src/shot-sequence.js`(순수) 하나다. 에디터 명령(`src/commands/shot-sequence.js`)과 MCP 메모리 모드(`mcp/shot-tools.mjs`)가 같은 함수를 부른다. 프리셋 자체는 카드가 쓰는 `cinemaPresetPlan` 그대로다. 카드(`CinemaPresetsPanel.jsx`)는 건드리지 않았다.
-    - **`plan_sequence`의 뜻**: 0프레임부터 빈틈없이 다시 깐다. 이름(또는 id)이 같은 기존 샷은 지우지 않고 새 구간으로 옮기며, 카메라 키는 샷 안의 비율 위치를 유지한다(오빗이 여전히 샷 전체에 걸친다). 목록에 없는 샷은 지운다. 타임라인 길이는 시퀀스 길이가 된다.
+    - **`plan_sequence`의 뜻**: 0프레임부터 빈틈없이 다시 깐다. 이름(또는 id)이 같은 기존 샷은 지우지 않고 새 구간으로 옮기며, 카메라 키는 샷 안의 비율 위치를 유지한다(오빗이 여전히 샷 전체에 걸친다). 레일 샷의 클립 범위(`camera.railFollow`, 샷 첫 프레임 기준)도 같은 비율로 옮긴다. 그대로 두면 늘어난 뒷부분에 레일이 없다. 녹화된 조준 테이크(`aimTake`)는 프레임 단위라 그대로 둔다. 목록에 없는 샷은 지운다. 타임라인 길이는 시퀀스 길이가 된다.
     - **샷 없는 타임라인의 프리셋**: `apply_camera_preset`은 프리셋을 실을 2초 샷을 먼저 만든다. "프리셋 → 샷 추가" 순서와 "샷 추가 → 프리셋" 순서가 둘 다 된다.
-    - **렌더는 에디터만 한다**: `export_shot_pack`은 `capture_frame`과 같은 라이브 허브 길로 에디터에 샷마다 `export_shot_pack` 명령(LIVE-PROTOCOL.md)을 보내고, base64로 받은 ZIP을 검사한 뒤 프로젝트 루트 아래에 쓴다. 에디터가 없으면 빈 팩을 쓰지 않고 이유를 말한다. Export 메뉴 항목은 같은 `renderSeedancePack`을 부르고 동작은 그대로다.
+    - **렌더는 에디터만 한다**: `export_shot_pack`은 `capture_frame`과 같은 라이브 허브 길로 에디터에 샷마다 `export_shot_pack` 명령(LIVE-PROTOCOL.md)을 보내고, base64로 받은 ZIP을 검사한 뒤 프로젝트 루트 아래에 쓴다. `out_dir`은 폴더를 만들기 전에, 이미 있는 조상 경로를 `realpath`로 풀어 루트 안인지 본다. 루트 밖을 가리키는 링크는 아무것도 만들지 않고 거부한다. 에디터가 없으면 빈 팩을 쓰지 않고 이유를 말한다. Export 메뉴 항목은 같은 `renderSeedancePack`을 부르고 동작은 그대로다.
     - **정할 것**: ① 스텝은 여전히 브라우저별 뷰어 설정(§6-16)이라 메모리 모드에서 저장되지 않는다. `plan_sequence { step }`은 에디터가 있을 때만 적용되고, 없으면 `export_shot_pack { step }`으로 넘기라고 답한다. ② 샷 하나는 영상 내보내기 세 번쯤 걸려서 허브 상한 300초에 묶인다. 긴 샷은 실패로 보고된다(3–5초 샷 권장). ③ 팩 한 개가 WebSocket 프레임 하나(기본 100 MiB)로 온다. 그보다 크면 조각 전송이 필요하다.
 
 ---

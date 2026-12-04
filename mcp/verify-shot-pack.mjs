@@ -16,7 +16,7 @@
  */
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { mkdtemp, readFile, readdir, realpath, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, realpath, rm, symlink } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -37,6 +37,7 @@ const SERVER = fileURLToPath(new URL("./server.mjs", import.meta.url));
 const CLI = fileURLToPath(new URL("../bin/cozyclay.mjs", import.meta.url));
 const NEW_TOOLS = ["apply_camera_preset", "add_shot", "plan_sequence", "export_shot_pack"];
 const projectRoot = await realpath(await mkdtemp(join(tmpdir(), "cozyclay-shot-pack-")));
+const outsideRoot = await realpath(await mkdtemp(join(tmpdir(), "cozyclay-shot-pack-outside-")));
 const livePort = await new Promise((resolve, reject) => {
 	const probe = createServer();
 	probe.once("error", reject);
@@ -161,6 +162,17 @@ try {
 
 	const outside = await raw("export_shot_pack", { out_dir: "../elsewhere" });
 	assert.equal(outside.isError, true); assert.match(outside.content[0].text, /written under the project root .*; "\.\.\/elsewhere" is outside it/);
+	// A link out of the project root is refused before anything is made: nothing appears on its far side.
+	await mkdir(join(outsideRoot, "kept"));
+	await symlink(outsideRoot, join(projectRoot, "escape"));
+	await symlink(join(outsideRoot, "gone"), join(projectRoot, "dangling"));
+	for (const out_dir of ["escape", "escape/new/deeper", "escape/kept/new", "dangling", "dangling/new"]) {
+		const escaped = await raw("export_shot_pack", { out_dir });
+		assert.equal(escaped.isError, true, `out_dir ${out_dir} was not refused: ${escaped.content[0].text}`);
+		assert.match(escaped.content[0].text, /leads outside the project root/, out_dir);
+		assert.deepEqual([await readdir(outsideRoot), await readdir(join(outsideRoot, "kept"))], [["kept"], []], `out_dir ${out_dir} left something outside the project root`);
+	}
+	assert.equal(rendered.length, 0, "a refused folder renders nothing");
 	const report = JSON.parse(await call("export_shot_pack", { out_dir: "packs" }));
 	assert.equal(report.exported, 3); assert.equal(report.outDir, join(projectRoot, "packs")); assert.equal(report.failed, undefined);
 	assert.deepEqual((await readdir(report.outDir)).sort(), ["cozyclay-seedance-1-orbit.zip", "cozyclay-seedance-2-hero.zip", "cozyclay-seedance-3-push.zip"]);
@@ -197,4 +209,5 @@ try {
 	fixture?.dispose();
 	await client.close().catch(() => {});
 	await rm(projectRoot, { recursive: true, force: true });
+	await rm(outsideRoot, { recursive: true, force: true });
 }

@@ -6,6 +6,7 @@ import { shotsFixture } from './shots-fixture.mjs';
 import { declarations } from '../../src/commands/shot-sequence.js';
 import { cinemaPresetPlan } from '../../src/camera-presets-cinema.js';
 import { setStepMode, stepMode } from '../../src/stepping-store.js';
+import { activeAt, resolveRailSchedule } from '../../src/camera-rail-schedule.js';
 
 const origins = ['ui', 'agent', 'mcp', 'cli'];
 const inputs = {
@@ -72,6 +73,23 @@ test('4: shot.planSequence keeps named shots on their new range, adds the rest a
     assert.match(refused.message, /at least two frames/);
     assert.deepEqual(rows(f.live.current.shots).map(row => row[0]), ['Close', 'Hero', 'Shot 3'], 'a plan one preset refuses is not half applied');
     assert.equal(f.run('shot.planSequence', { shots: [] }, 'mcp').code, 'INVALID_ARGUMENT');
+  } finally { f.dispose(); }
+});
+
+test('4b: shot.planSequence scales a kept rail shot\'s clip, so the longer shot rides its rail to the end', () => {
+  const f = shotsFixture();
+  try {
+    // Hero [0, 24) on a rail whose clip the user set to the whole shot, as the timeline's ribbon stores it
+    assert.equal(f.run('shot.setCameraRail', { shotId: 'shot-a', points: [{ x: -2, z: 4 }, { x: 2, z: 4 }] }, 'mcp').ok, true);
+    assert.equal(f.run('shot.setCamera', { shotId: 'shot-a', patch: { railFollow: { mode: 'range', startFrame: 0, endFrame: 23 } } }, 'ui').ok, true);
+    const onRail = (shot, local) => activeAt(resolveRailSchedule({ ...shot.camera, frameCount: shot.endFrame - shot.startFrame + 1 }), local);
+    assert.equal(f.run('shot.planSequence', { shots: [{ name: 'Hero', frames: 72 }] }, 'mcp').ok, true);
+    const hero = f.live.current.shots[0];
+    assert.deepEqual([hero.startFrame, hero.endFrame, hero.camera.mode, hero.camera.railFollow], [0, 71, 'rail', { mode: 'range', startFrame: 0, endFrame: 71 }]);
+    assert.deepEqual([onRail(hero, 0), onRail(hero, 24), onRail(hero, 71)], [true, true, true], 'every frame of the longer shot is on the rail');
+    assert.equal(f.run('shot.planSequence', { shots: [{ frames: 12 }, { name: 'Hero', frames: 36 }] }, 'mcp').ok, true);
+    const later = f.live.current.shots[1];
+    assert.deepEqual([later.startFrame, later.endFrame, later.camera.railFollow], [12, 47, { mode: 'range', startFrame: 0, endFrame: 35 }], 'moved and shortened: the clip is the shot again');
   } finally { f.dispose(); }
 });
 
