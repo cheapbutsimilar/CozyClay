@@ -22,7 +22,7 @@ export const declarations = Object.freeze([
   declaration('stage.setEnvironment', Object.fromEntries(['environment', 'environmentImage', 'hasEnvSheet'].map(key => [key, input.properties[key]]))),
   declaration('stage.setStyle', { style: input.properties.style }),
   declaration('stage.setFilmback', Object.fromEntries(['shotAspect', 'cameraPresetId', 'sensorId'].filter(key => input.properties[key]).map(key => [key, input.properties[key]]))),
-  applyLighting, setBlocking,
+  setBlocking, applyLighting,
 ]);
 export function register(registry, ports) {
   for (const declaration of declarations.filter(entry => entry !== applyLighting && entry !== setBlocking)) registerElementSet(registry, ports, declaration);
