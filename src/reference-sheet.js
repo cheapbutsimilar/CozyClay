@@ -1,7 +1,9 @@
 // Reference sheets: the user's own reference pictures and a line of style text, bound to a slot. A slot is a cast member
 // (`character.sheets`) or a scene object (`object.sheets`). Pure data: no three.js, no React, no DOM and no import of
 // scenes.js or scene-objects.js (which import this), so the panels, the commands, the shot pack, the MCP sidecar and the
-// node tests read one source.
+// node tests read one source. The one import is object-hidden.js (itself free of imports): a shot's default slots use
+// the same effective visibility as the renderer, so a prop hidden by its parent group or its carrying character is out
+// of the pack with the prop that is not drawn.
 //
 //   sheet     { images: [{ assetId, tag, role, note? }], styleNote? }
 //   assetId   a stored picture id (`img-<32 hex>`, scene-assets.js). The scene document keeps ids, never bytes.
@@ -12,6 +14,8 @@
 // Absent means no sheet, and an empty sheet is stored as absent: a record saved before the field existed and a record
 // with no sheet are the same bytes. A bound id the store does not hold is kept (the picture can arrive later); the panel
 // shows it as missing and the pack leaves its file out with a warning.
+
+import { isEffectivelyHidden } from "./object-hidden.js";
 
 /** The roles, in the order the role select lists them. */
 export const SHEET_ROLES = Object.freeze(["turnaround", "outfit", "prop", "expression", "style"]);
@@ -53,6 +57,32 @@ export function freshSheetTag(base, taken = []) {
 		const suffix = n === 1 ? "" : `-${n}`, tag = `${root.slice(0, SHEET_TAG_MAX - suffix.length).replace(/-+$/, "")}${suffix}`;
 		if (!held.has(tag)) return tag;
 	}
+}
+
+/**
+ * The sheet with pictures that were just imported appended to it, worked out from the sheet as it stands when they
+ * arrive rather than from the one the import started with: a tag or note edited, a picture removed or another import
+ * that ran meanwhile is kept, and these pictures follow them. The first picture of a character reads as its turnaround
+ * and a later one as an outfit; a prop's as the prop. No tag already on the sheet, or taken by an earlier picture of this
+ * call, is used twice.
+ * @param {object|null} sheet  the slot's sheet as it is now (null without one)
+ * @param {string[]} assetIds  stored picture ids, in the order they were imported
+ * @param {{ kind?: "character"|"object", name?: string }} [slot]
+ * @returns {{ sheet: { images: object[], styleNote?: string }, added: number, dropped: number }}  `dropped`: pictures
+ *   that did not fit the sheet or were not stored picture ids
+ */
+export function appendSheetImages(sheet, assetIds, { kind = "character", name = "" } = {}) {
+	const base = normalizeSheet(sheet), images = [...(base?.images ?? [])], taken = images.map((image) => image.tag);
+	let added = 0, dropped = 0;
+	for (const assetId of assetIds) {
+		if (!isSheetAssetId(assetId) || images.length >= SHEET_IMAGES_MAX) { dropped += 1; continue; }
+		const role = kind === "object" ? "prop" : images.some((image) => image.role === "turnaround") ? "outfit" : "turnaround";
+		const tag = freshSheetTag(sheetTagFrom(name) || kind, taken);
+		taken.push(tag);
+		images.push({ assetId, tag, role });
+		added += 1;
+	}
+	return { sheet: { images, ...(base?.styleNote ? { styleNote: base.styleNote } : {}) }, added, dropped };
 }
 
 /**
@@ -121,18 +151,22 @@ export const sheetReadback = (sheet) => (sheet ? { sheet: { tags: sheetTags(shee
 /**
  * The slots one shot uses, cast first, each with its sheet (null without one). The shot's `subjectIds` when it names
  * any, with the props a named character carries; otherwise the shown cast and the shown props. A prop carried by a
- * character rides with that character: it is in the shot only while its character is.
+ * character rides with that character: it is in the shot only while its character is. Shown means effectively shown,
+ * as the renderer reads it (object-hidden.js): a record whose parent group or carrying character is hidden is out, so
+ * the pack never carries a reference for something its clips do not draw. A slot the shot names is used whether or not
+ * it is shown: the shot asked for it.
  * @param {{ shot?: { subjectIds?: string[] }, characters?: object[], objects?: object[], nameOf?: (character: object) => string }} input
  * @returns {Array<{ id: string, kind: "character"|"object", name: string, sheet: object|null }>}
  */
 export function shotSheetSlots({ shot = null, characters = [], objects = [], nameOf = (character) => character.subject || character.id }) {
 	const named = (shot?.subjectIds ?? []).filter((id) => [...characters, ...objects].some((row) => row.id === id));
-	const cast = named.length ? characters.filter((row) => named.includes(row.id)) : characters.filter((row) => row.hidden !== true);
+	const shown = (row) => !isEffectivelyHidden(row, objects, characters);
+	const cast = named.length ? characters.filter((row) => named.includes(row.id)) : characters.filter(shown);
 	const castIds = new Set(cast.map((row) => row.id));
 	const carried = (row) => (row.attach?.characterId ? castIds.has(row.attach.characterId) : null);
 	const props = named.length
 		? objects.filter((row) => named.includes(row.id) || carried(row) === true)
-		: objects.filter((row) => row.hidden !== true && carried(row) !== false);
+		: objects.filter((row) => shown(row) && carried(row) !== false);
 	return [
 		...cast.map((row) => ({ id: row.id, kind: "character", name: nameOf(row), sheet: normalizeSheet(row.sheets) })),
 		...props.map((row) => ({ id: row.id, kind: "object", name: row.name || row.id, sheet: normalizeSheet(row.sheets) })),

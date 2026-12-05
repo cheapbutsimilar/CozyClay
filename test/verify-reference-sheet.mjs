@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import {
 	SHEETS_SCHEMA, SHEET_IMAGES_MAX, SHEET_NOTE_MAX, SHEET_PACK_MAX_DIMENSION, SHEET_ROLES, SHEET_ROLE_LABELS, SHEET_STYLE_NOTE_MAX, SHEET_TAG_MAX,
-	buildSheetRefs, freshSheetTag, imageHeader, isSheetAssetId, isSheetTag, normalizeSheet, sheetAssetIds, sheetField, sheetFileExtension, sheetLine,
+	appendSheetImages, buildSheetRefs, freshSheetTag, imageHeader, isSheetAssetId, isSheetTag, normalizeSheet, sheetAssetIds, sheetField, sheetFileExtension, sheetLine,
 	sheetProblems, sheetReadback, sheetSlotCount, sheetTagFrom, sheetTags, shotSheetSlots,
 } from "../src/reference-sheet.js";
 import { createCharacterEntry } from "../src/scenes.js";
@@ -122,6 +122,37 @@ assert.deepEqual(ids(shotSheetSlots({ shot: {}, characters: [hero, { ...villain,
 const [heroSlot, , chairSlot, , cubeSlot] = shotSheetSlots({ shot: {}, ...world });
 assert.deepEqual([heroSlot.name, heroSlot.sheet, chairSlot.name, cubeSlot.sheet], ["Hero", sheet, "Chair", null]);
 console.log("PASS slots: subjectIds when the shot names any (with carried props), otherwise the shown cast and props");
+
+/* ---- the slots a shot uses: the visibility the renderer reads, not the record's own flag (#40 review) ---- */
+const group = normalizeSceneObject({ ...cube, id: "crew", name: "Crew", hidden: true });
+const inGroup = normalizeSceneObject({ ...cube, id: "stool", name: "Stool", parent: "crew", sheets: { images: [{ assetId: img(9), tag: "stool", role: "prop" }] } });
+const shelf = normalizeSceneObject({ ...cube, id: "shelf", name: "Shelf", parent: "crew" });
+const mug = normalizeSceneObject({ ...cube, id: "mug", name: "Mug", parent: "shelf", sheets: { images: [{ assetId: img(9), tag: "mug", role: "prop" }] } });
+const held = normalizeSceneObject({ ...cube, id: "torch", name: "Torch", attach: { characterId: "hero" }, parent: "crew", sheets: { images: [{ assetId: img(9), tag: "torch", role: "prop" }] } });
+const shownGroup = normalizeSceneObject({ ...cube, id: "floor", name: "Floor" });
+const rug = normalizeSceneObject({ ...cube, id: "rug", name: "Rug", parent: "floor", sheets: { images: [{ assetId: img(9), tag: "rug", role: "prop" }] } });
+assert.deepEqual(ids(shotSheetSlots({ shot: {}, characters: [hero], objects: [group, inGroup, shelf, mug, held, shownGroup, rug] })),
+	["character:hero", "object:floor", "object:rug"], "a prop under a hidden group, or under one two levels up, is out of the default slots");
+assert.deepEqual(ids(shotSheetSlots({ shot: { subjectIds: ["mug", "hero"] }, characters: [hero], objects: [group, shelf, mug] })), ["character:hero", "object:mug"],
+	"a slot the shot names is used whether or not it is shown");
+assert.deepEqual(ids(shotSheetSlots({ shot: {}, characters: [hero], objects: [group, held] })), ["character:hero"], "a prop hidden by its parent is out even while its character is shown");
+console.log("PASS slots: the pack follows effective visibility — a prop hidden by its group or carrying character is out");
+
+/* ---- pictures imported into the sheet as it stands ---- */
+const plainHeroSheet = { images: [{ assetId: img(1), tag: "hero-face", role: "outfit" }], styleNote: "flat cel" };
+const imported = appendSheetImages(plainHeroSheet, [img(8), img(9)], { kind: "character", name: "Hero" });
+assert.deepEqual(imported.sheet, { images: [{ assetId: img(1), tag: "hero-face", role: "outfit" }, { assetId: img(8), tag: "hero", role: "turnaround" }, { assetId: img(9), tag: "hero-2", role: "outfit" }], styleNote: "flat cel" },
+	"appended after the pictures the sheet holds now, its style note kept, the first picture a turnaround and the next an outfit");
+assert.deepEqual([imported.added, imported.dropped], [2, 0]);
+const intoProp = appendSheetImages({ images: [{ assetId: img(1), tag: "chair", role: "prop" }] }, [img(8)], { kind: "object", name: "Chair" });
+assert.deepEqual(intoProp.sheet, { images: [{ assetId: img(1), tag: "chair", role: "prop" }, { assetId: img(8), tag: "chair-2", role: "prop" }] }, "a prop's picture reads as the prop, on a tag the sheet does not hold");
+assert.deepEqual(appendSheetImages(null, [img(7)], { kind: "character", name: "" }), { sheet: { images: [{ assetId: img(7), tag: "character", role: "turnaround" }] }, added: 1, dropped: 0 },
+	"no sheet yet: one picture on the slot kind's tag, a note left out");
+const full = { images: Array.from({ length: SHEET_IMAGES_MAX }, (_, at) => ({ assetId: img(at + 1), tag: `ref-${at + 1}`, role: "turnaround" })) };
+assert.deepEqual(appendSheetImages(full, [img(8)], {}), { sheet: full, added: 0, dropped: 1 }, "a full sheet drops the picture instead of writing a 13th");
+assert.deepEqual(appendSheetImages(null, ["not-a-picture", img(2), img(2)]).added, 2, "only stored picture ids are appended");
+assert.equal(appendSheetImages(null, ["nope"]).dropped, 1);
+console.log("PASS import merge: pictures appended to the sheet as it stands, its tags, note and room respected");
 
 /* ---- the mapping table and its files ---- */
 const png = (n) => Uint8Array.from({ length: 16 }, (_, index) => (index * n) % 251);
