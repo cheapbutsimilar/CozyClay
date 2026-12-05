@@ -17,16 +17,6 @@
   <a href="https://github.com/HaD0Yun/CozyClay"><img alt="Fork of CozyClay" src="https://img.shields.io/badge/fork%20of-CozyClay-8a6d3b"></a>
 </p>
 
-<p align="center">
-  <img src="docs/media/director/action.gif" alt="X Bot 的动作预演剪辑：十一个镜头摄像机切镜里，依次是双手撑墙翻越、从低杆下滑铲、肩滚翻、猴式跳跃越过方块、前空翻落成格斗站姿" width="1100">
-</p>
-<p align="center"><sub>五个动作段落从镜头摄像机剪在一起：翻墙、杆下滑铲、肩滚翻、猴式跳跃、前空翻接格斗站姿。每段都是在工作室里编译的动作规格（QA 通过），用十一个带低角度和甩镜的切镜来看。规格和摄像机：<a href="docs/media/director/action/"><code>docs/media/director/action/</code></a>。</sub></p>
-
-<p align="center">
-  <img src="docs/media/director/hero.gif" alt="X Bot 上的 BVH 走路动捕，通过 2.39:1 的镜头摄像机观看，「环绕」预设绕人物旋转，画面里有电影感预设卡片和时间轴" width="1000">
-</p>
-<p align="center"><sub>把 80 帧的 BVH 动捕放到 X Bot 上，再从镜头摄像机看出去。「环绕」预设在 2.39:1 的镜头里绕人物转 180°，动作、三个摄像机关键帧和写出它们的预设都在同一个画面里。</sub></p>
-
 CozyClay2-Director 是 [CozyClay](https://github.com/HaD0Yun/CozyClay)（Doyun，NomaDamas）的分支。它完整保留 CozyClay
 工作室，并在「场景已经走位」和「AI 视频模型开始渲染」之间加入导演需要的工具。在修改成本很低的 3D 里把镜头定一次，
 再导出模型照着做所需要的内容。
@@ -73,10 +63,6 @@ flowchart LR
 
 ## 电影感摄像机预设
 
-<p align="center">
-  <img src="docs/media/director/camera.gif" alt="先给镜头套用滑动变焦，再换成环绕：视口里的镜头摄像机动起来，电影感预设卡片显示是哪个预设写入了关键帧" width="960">
-</p>
-
 预设不是滤镜，而是一套「机位」：先定高度、方向和镜头，再叠上运镜。应用后它就是一串可以继续编辑的摄像机关键帧，
 所以预设只是起点，撤销一次就能回到原来的构图。**滑动变焦**一边推进一边放宽镜头（人物大小保持，空间被压扭）；
 **环绕**以固定半径绕人物转 90°、180° 或 360°；**手持**在任何运镜之上叠加固定种子的晃动。卡片会说明应用了什么、
@@ -86,19 +72,11 @@ flowchart LR
 
 ## 节奏：一拍一、一拍二、一拍三
 
-<p align="center">
-  <img src="docs/media/director/stepping.gif" alt="同一段走路动作依次按一拍一、一拍二、一拍三播放，播放控制的节奏菜单处于打开状态" width="960">
-</p>
-
 像手绘动画那样定节奏。播放控制里的节奏按钮把动作切成一拍一（每秒 24 个姿势）、一拍二（12）、一拍三（8），或者
 关键姿势定格（每个关键姿势保持到下一个）。摄像机和 24 fps 输出保持连续，所以角色一顿一顿的同时运镜仍然顺滑，
 所有导出也都遵循这个节奏。
 
 ## 导入动捕：BVH、FBX、GLB
-
-<p align="center">
-  <img src="docs/media/director/mocap.gif" alt="在动作模式下把 walk.bvh 读进导入动捕卡片，显示帧数、对应骨骼和脚步滑动，再添加到 X Bot 并在时间轴上播放" width="960">
-</p>
 
 把文件放到卡片上，它会先按这个角色算给你看：源帧率、换成 24 fps 后的长度、多少个骨骼按什么规则对应（这里是
 mixamo，22 个全部对应）、为了让动作贴上地面移动了多少、以及每帧最严重的脚步滑动。点**添加到此角色**就成为它的动作，

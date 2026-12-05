@@ -17,16 +17,6 @@
   <a href="https://github.com/HaD0Yun/CozyClay"><img alt="Fork of CozyClay" src="https://img.shields.io/badge/fork%20of-CozyClay-8a6d3b"></a>
 </p>
 
-<p align="center">
-  <img src="docs/media/director/action.gif" alt="An action previs montage on the X Bot through eleven shot-camera cuts: a two-hand wall vault, a speed slide under a low bar, a shoulder roll, a kong vault over a block, and a front tuck that lands in a fighting stance" width="1100">
-</p>
-<p align="center"><sub>Five action beats cut together from the shot camera: wall vault, slide under a bar, shoulder roll, kong vault, front tuck into a fighting stance. Each beat is a motion spec compiled in the studio (QA clean), seen through eleven camera cuts with low angles and whip pans. Specs and cameras: <a href="docs/media/director/action/"><code>docs/media/director/action/</code></a>.</sub></p>
-
-<p align="center">
-  <img src="docs/media/director/hero.gif" alt="A BVH walk take on an X Bot, seen through a 2.39:1 shot camera while the Orbit preset circles the subject, with the Cinematic presets card and the timeline around it" width="1000">
-</p>
-<p align="center"><sub>An 80-frame BVH mocap take on the X Bot, seen through the shot camera. The Orbit preset circles it 180° in a 2.39:1 shot; the take, the three camera keys and the presets that wrote them are all in the frame.</sub></p>
-
 CozyClay2-Director is a fork of [CozyClay](https://github.com/HaD0Yun/CozyClay) (Doyun, NomaDamas). It keeps the
 whole CozyClay studio and adds the pieces a director needs between "the scene is blocked" and "the AI video model
 renders it". You decide the shot once, in 3D, where changes are cheap. Then you export what the model needs to
@@ -109,11 +99,8 @@ scene changes, not on every frame.
 - **Saving.** Cut cameras and notes are stored per scene in a new optional `stage.blocking` field. The file version
   did not change: a project saved before this opens as it was, with an empty cut board.
 
-Not in this version: cut cameras are not drawn as objects in the 3D view (they are edited in the top view or with
-*From view*); the top view shows where the cast is placed and its waypoints, not the pose at the playhead; one frame
-aspect and sensor apply to all cameras of a scene; the split is fixed at half the stage; and the plan is not exported
-as an image. While a rail, a route or waypoints are being drawn, the Studio's own plan board takes the stage and the
-top view hides until the drawing ends.
+Cut cameras are edited in the top view (or with *From view*), not as objects in the 3D view; the plan shows placement
+and waypoints, not the pose at the playhead, and it is not exported as an image.
 
 ## Blockout detail level
 
@@ -141,10 +128,7 @@ three.
 - **Agents.** The MCP tool `set_detail_level { level: 1 | 2 | 3 }` (or `"mass"`, `"low"`, `"detail"`, `"lv2"`) runs the
   same action, and `describe_scene` reports `detailLevel`.
 
-Not in this version: set props keep their own geometry at every level; an imported character's stand-in stands in the
-default pose and does not play the file's take until Lv.3; the capsule proxy figure is drawn the same at every level;
-and at Lv.2 the outline of a prop behind a character can show across the character, because the character is left out
-of the outline pass.
+Set props keep their own geometry at every level, and the capsule proxy is drawn the same at all three.
 
 ## Reference sheets
 
@@ -174,14 +158,9 @@ reference sheet binds that to a slot once, so it does not have to be remembered 
   (`cast.setReferenceSheet`, `object.setReferenceSheet`), `describe_scene` lists each slot's tags and `export_shot_pack`
   answers `refs: { files, slots }`.
 
-Not in this version: the card has no crop or matte tool, pictures are not sent to any model from here, and tags are
-unique per slot only (two slots of one shot that share a tag get numbered files, with a warning in the manifest).
+The card has no crop or matte tool and sends no picture to a model by itself; a tag is unique per slot.
 
 ## Cinematic camera presets
-
-<p align="center">
-  <img src="docs/media/director/camera.gif" alt="Dolly zoom applied to the shot, then Orbit: the shot camera moves in the viewport while the Cinematic presets card shows which preset wrote the keys" width="960">
-</p>
 
 A preset is a setup, not a filter: height, side and glass, then the move. Applying one writes plain camera keys you
 can edit, so a preset is a starting point and one undo away from the framing you had. **Dolly zoom** pushes in while
@@ -193,19 +172,11 @@ Every preset frames the shot's subjects wherever they stand, so it works on a ne
 
 ## Pose rhythm: 1s, 2s, 3s
 
-<p align="center">
-  <img src="docs/media/director/stepping.gif" alt="The same walk take played on 1s, then 2s, then 3s, with the transport's pose rhythm menu open" width="960">
-</p>
-
 Animation on ones, twos or threes, the way hand-drawn action is timed. The transport's rhythm button switches the
 take to 1s (24 poses a second), 2s (12), 3s (8) or a key-pose hold that keeps each key until the next. The camera and
 the 24 fps output stay continuous, so a move glides while the character steps, and every export follows the rhythm.
 
 ## Mocap import: BVH, FBX, GLB
-
-<p align="center">
-  <img src="docs/media/director/mocap.gif" alt="Motion mode: walk.bvh read into the Mocap import card with its frame count, mapped bones and foot slide, installed on the X Bot, then played back on the timeline" width="960">
-</p>
 
 Drop a file on the card and it is fitted to this character before you commit: source frame rate, the take at 24 fps,
 how many bones mapped and by what rule (mixamo here, 22 of 22), how far the clip was moved to sit on the floor, and

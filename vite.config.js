@@ -13,6 +13,42 @@ const oauthPort = process.env.COZYCLAY_OAUTH_PORT?.trim();
 const oauthUrl = oauthPort ? `http://127.0.0.1:${oauthPort}` : null;
 const agentUrl = oauthUrl;
 
+// A base always starts and ends with "/" so URL concatenation (import.meta.env.BASE_URL)
+// and Vite's own joining behave the same.
+//
+// The site ships to three places from one tree: the apex domain (root), npm
+// (root), and the GitHub Pages demo, which GitHub serves from the repository
+// subpath /CozyClay2-Director/. COZYCLAY_BASE overrides the base outright; a
+// Pages build takes the repository name as its prefix. The Pages workflow is the
+// only one whose deploy job builds ("build"); its test shards build the same
+// tree with the root base, exactly like a local build.
+function pagesBase() {
+	const raw = (process.env.COZYCLAY_BASE ?? "").trim();
+	if (raw) return `/${raw.replace(/^\/+|\/+$/g, "")}/`;
+	if (process.env.GITHUB_ACTIONS === "true" && process.env.GITHUB_JOB === "build") {
+		const repository = process.env.GITHUB_REPOSITORY?.split("/")[1];
+		if (repository) return `/${repository}/`;
+	}
+	return "/";
+}
+
+const base = pagesBase();
+
+// Vite rebases the asset URLs it resolves (scripts, styles, media, icons) onto the
+// base, but a plain <a href> between pages is left as written. Under a subpath
+// those links would leave the site (github.io/app/), so the page routes are
+// prefixed here. Source files keep root-absolute hrefs, which is what the apex
+// domain, the dev server and the tests expect.
+const PAGE_ROUTES = ["app", "workflow", "privacy", "ai-camera-control", "greybox-to-video", "previs-software", "seedance-camera-control"];
+
+function basePageLinks(html) {
+	if (base === "/") return html;
+	const routes = PAGE_ROUTES.map((route) => route.replace(/[/-]/g, "\\$&")).join("|");
+	return html
+		.replace(new RegExp(`href="/(?=(?:${routes})/)`, "g"), `href="${base}`)
+		.replace(/href="\/"/g, `href="${base}"`);
+}
+
 export default defineConfig({
 	define: {
 		"import.meta.env.VITE_COZYCLAY_LIVE_PORT": JSON.stringify(livePort),
@@ -22,8 +58,9 @@ export default defineConfig({
 	},
 	// Root-absolute on purpose: the site has its own apex domain, and the studio
 	// is served from "/app/" while its public assets stay at the root. A relative
-	// base would resolve those to "/app/models/..." and 404.
-	base: "/",
+	// base would resolve those to "/app/models/..." and 404. GitHub Pages adds the
+	// repository prefix instead (pagesBase).
+	base: pagesBase(),
 	build: {
 		rollupOptions: {
 			input: {
@@ -45,6 +82,8 @@ export default defineConfig({
 	plugins: [
 		react(),
 		poserModelFlag(),
+		// Page-to-page links follow the build's base (see basePageLinks).
+		{ name: "cozyclay-base-page-links", transformIndexHtml: { order: "pre", handler: basePageLinks } },
 		// app:error `where`: the chunk → area table from hidden source maps (#1427).
 		errorAreasTable(),
 		// The landing shows the release it was built from (#903).

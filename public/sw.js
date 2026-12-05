@@ -14,11 +14,20 @@ const CACHE_PREFIX = "cozyclay-pwa-";
 // v10: the City Block starter and its thumbnails are removed.
 // v11: the rig character model is made in the page; its two model files are gone.
 const CACHE_NAME = `${CACHE_PREFIX}v11`;
+// The site can sit at the root (cozyclay.org) or under a repository subpath
+// (GitHub Pages: /CozyClay2-Director/). The worker's own scope is that base, so
+// every path below is built from it instead of from the origin root.
+const BASE = (() => {
+	try {
+		if (self.registration?.scope) return new URL(self.registration.scope).pathname;
+	} catch { /* fall through to the worker's own directory */ }
+	return new URL("./", self.location.href).pathname;
+})();
 // The installable app is the studio, not the landing page.
-const APP_SHELL = "/app/";
+const APP_SHELL = `${BASE}app/`;
 const CORE_ASSETS = [
 	APP_SHELL,
-	"/app/index.html",
+	`${APP_SHELL}index.html`,
 	"./manifest.webmanifest",
 	"./icons/icon-192.png",
 	"./icons/icon-512.png",
@@ -79,7 +88,7 @@ self.addEventListener("fetch", (event) => {
 	const url = new URL(request.url);
 	// Landing-page playground presets are edited in place (a cache-first hit would pin the first version a visitor saw).
 	// Model weights have their own hash-checked cache; a copy here doubles the storage and turns a 404 into "offline".
-	if (url.pathname.startsWith("/scenes/") || url.pathname.endsWith(".onnx")) return;
+	if (url.pathname.startsWith(`${BASE}scenes/`) || url.pathname.endsWith(".onnx")) return;
 	if (request.method !== "GET") return;
 	if (url.origin !== self.location.origin) return;
 	// Media elements ask for byte ranges; answer them from the network, or slice the cached copy offline.
@@ -117,7 +126,7 @@ self.addEventListener("fetch", (event) => {
 			try {
 				return await cacheRequired(cache, request, await fetch(request));
 			} catch {
-				return (await cache.match(request)) || (await cache.match(APP_SHELL)) || (await cache.match("/app/index.html"));
+				return (await cache.match(request)) || (await cache.match(APP_SHELL)) || (await cache.match(`${APP_SHELL}index.html`));
 			}
 		})());
 		return;

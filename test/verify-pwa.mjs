@@ -96,6 +96,10 @@ await assert.doesNotReject(simulateWorkerInstall());
 await assert.rejects(simulateWorkerInstall("fonts/inter-latin.woff2"), /Required offline asset failed/);
 pass("installation fails fast when a required offline asset is missing");
 const vite = readFileSync("vite.config.js", "utf8");
-assert.match(vite, /base:\s*"\/"/);
-pass("root Vite base keeps studio assets reachable from /app/");
+// The base stays "/" by default (studio assets reachable from /app/ on the apex
+// domain); the Pages workflow passes its /<repo>/ subpath in COZYCLAY_BASE.
+assert.match(vite, /function pagesBase\(\)[\s\S]*?if \(raw\) return `\/\$\{raw\.replace[\s\S]*?return "\/";/);
+assert.match(vite, /GITHUB_JOB === "build"/);
+assert.match(vite, /base: pagesBase\(\)/);
+pass("root Vite base by default, the repository prefix in a Pages build");
 console.log("all Cozy Clay PWA checks PASS");
