@@ -12,6 +12,10 @@ import {
 import { publishScenePlayback } from "./scene-asset-sync.js";
 import "./cozy-scene-node.css";
 
+// The embedded studio sits at the build's base ("/" on the apex domain,
+// "/CozyClay2-Director/" on GitHub Pages).
+const BASE = import.meta.env.BASE_URL;
+
 /**
  * ReactFlow-compatible node UI without a ReactFlow dependency.
  *
@@ -29,7 +33,7 @@ function statusLabel(status) {
 }
 
 function SceneViewport() {
-	return <iframe className="cozy-scene-live-frame nodrag nopan" src="/app/?embed=playview" title="CozyClay Studio PlayView preview" aria-label="CozyClay Studio PlayView preview" />;
+	return <iframe className="cozy-scene-live-frame nodrag nopan" src={`${BASE}app/?embed=playview`} title="CozyClay Studio PlayView preview" aria-label="CozyClay Studio PlayView preview" />;
 }
 
 function callbackFrom(data, prop) {

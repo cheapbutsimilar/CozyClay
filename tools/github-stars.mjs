@@ -1,13 +1,15 @@
 // Writes the repo's GitHub star count into dist/index.html after `vite build`,
-// rounded down to the hundred ("1.4k"). The Pages workflow also runs once a
-// day, so the number on cozyclay.org is at most a day old. Any failure (no
+// rounded down to the hundred ("1.4k"). The repo is this fork, not upstream
+// CozyClay: the landing is CozyClay2-Director's page. The Pages workflow also
+// runs once a day, so the number is at most a day old. Any failure (no
 // network, rate limit, missing dist) leaves the badge hidden and the build green.
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const REPO = "HaD0Yun/CozyClay";
+const REPO = "cheapbutsimilar/CozyClay2-Director";
 const BADGE = '<span class="gh-stars" hidden></span>';
+const LINK_LABEL = 'aria-label="CozyClay2-Director on GitHub"';
 
 export function formatStars(count) {
 	if (!Number.isInteger(count) || count < 0) return null;
@@ -21,7 +23,7 @@ export function fillStars(html, label) {
 	if (!label || !html.includes(BADGE)) return html;
 	return html
 		.replace(BADGE, `<span class="gh-stars">${label}</span>`)
-		.replace('aria-label="CozyClay on GitHub"', `aria-label="CozyClay on GitHub, ${label} stars"`);
+		.replace(LINK_LABEL, `aria-label="CozyClay2-Director on GitHub, ${label} stars"`);
 }
 
 async function fetchStars() {

@@ -24,7 +24,7 @@ const html = readFileSync(resolve(import.meta.dirname, "..", "index.html"), "utf
 assert.ok(html.includes('<span class="gh-stars" hidden></span>'), "index.html has the hidden star badge");
 const filled = fillStars(html, "1.4k");
 assert.ok(filled.includes('<span class="gh-stars">1.4k</span>'), "badge filled");
-assert.ok(filled.includes('aria-label="CozyClay on GitHub, 1.4k stars"'), "link label names the count");
+assert.ok(filled.includes('aria-label="CozyClay2-Director on GitHub, 1.4k stars"'), "link label names the count");
 assert.equal(fillStars(html, null), html, "no count leaves the page unchanged");
 
 console.log(`verify-github-stars: ${cases.length} format cases, fill ok`);
