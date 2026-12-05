@@ -3,7 +3,8 @@
 // way and hands the ZIP to the MCP server instead (seedance-pack-live.js, #33). Nothing here renders on its own:
 // - the keyframe pack (App buildShotKeyframePack) gives the beauty clip, the first and last frames and camera.json;
 // - exportShotVideo (runShotExport) with passKind "depth" / "normal" gives the passes, frame for frame through the same rig;
-// - the A7 prompt record and the A8 recipe come from the shot as it is.
+// - the A7 prompt record and the A8 recipe come from the shot as it is;
+// - the reference sheets of the slots the shot uses come from the asset store (sheet-pack-files.js), as refs/.
 // Each render takes the shared export lock and shows its own progress in the status bar; the A5 pose rhythm and the A2
 // handheld drift apply to all three, because they live where every frame is sampled.
 import { ko } from "../locale.js";
@@ -13,6 +14,7 @@ import { buildSeedancePack } from "../seedance-pack.js";
 import { captureRecipe } from "../shot-recipe.js";
 import { stepMode } from "../stepping-store.js";
 import { shotCameraPromptRecord } from "./camera-prompt-export.js";
+import { shotSheetFiles } from "./sheet-pack-files.js";
 
 const bytesOf = async (blob) => new Uint8Array(await blob.arrayBuffer());
 const extOf = (mimeType) => (mimeType === "video/webm" ? "webm" : "mp4");
@@ -63,6 +65,7 @@ export async function renderSeedancePack(shell, { shotId = null, onStage = () =>
 		normal: { data: await bytesOf(normal.blob), ext: extOf(normal.mimeType) },
 		camera: cameraEntry ? JSON.parse(typeof cameraEntry.data === "string" ? cameraEntry.data : new TextDecoder().decode(cameraEntry.data)) : {},
 		promptRecord, recipe, stepMode: stepMode(),
+		sheets: await shotSheetFiles({ shot, characters: shell.characters, objects: shell.sceneObjects }),
 	});
 }
 

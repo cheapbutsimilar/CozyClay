@@ -21,6 +21,7 @@ import { isHdrAssetId, normalizeHdrAsset } from "./stage-hdr.js";
 import { isSculptAssetId, normalizeSculptAsset } from "./sculpt-shelf-file.js";
 // A `made-` id is a card of an object the agent made (made-card-file.js): kept like a sculpt card, and the ids its records point at are held (asset-holders.js).
 import { isMadeAssetId, normalizeMadeAsset } from "./made-card-file.js"; import { heldAssetIds } from "./asset-holders.js";
+import { sheetAssetIds } from "./reference-sheet.js";
 
 export const ASSET_ID_PREFIX = "img-";
 export const MESH_ID_PREFIX = "mesh-";
@@ -296,6 +297,8 @@ export function referencedAssetIds(scenes) {
 	for (const scene of Array.isArray(scenes) ? scenes : []) {
 		// and an imported character's file by the character (character-rig.js rigImport.assetId)
 		if (isHdrAssetId(scene?.stage?.lighting?.hdr)) ids.add(scene.stage.lighting.hdr); for (const c of Array.isArray(scene?.stage?.characters) ? scene.stage.characters : []) if (isMeshAssetId(c?.rigImport?.assetId)) ids.add(c.rigImport.assetId);
+		// and the pictures of a reference sheet by the cast member or the prop it is bound to (reference-sheet.js)
+		for (const row of [...(Array.isArray(scene?.stage?.characters) ? scene.stage.characters : []), ...(Array.isArray(scene?.objects) ? scene.objects : [])]) for (const id of sheetAssetIds(row)) ids.add(id);
 	}
 	return ids;
 }

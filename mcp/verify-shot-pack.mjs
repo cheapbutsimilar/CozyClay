@@ -65,14 +65,14 @@ let fixture, control;
 try {
 	/* ------------------------------ the surface ------------------------------ */
 	const { tools } = await client.listTools();
-	assert.equal(tools.length, 32, `tools/list returned ${tools.length} tools`);
-	// the four sequence tools, then set_detail_level (#37, verified in verify-detail-level.mjs)
-	assert.deepEqual(tools.slice(-5).map((tool) => tool.name), [...NEW_TOOLS, "set_detail_level"]);
-	for (const tool of tools.slice(-5, -1)) {
+	assert.equal(tools.length, 33, `tools/list returned ${tools.length} tools`);
+	// the four sequence tools, then set_detail_level (#37, verified in verify-detail-level.mjs) and set_reference_sheet (#39, verify-reference-sheet.mjs)
+	assert.deepEqual(tools.slice(-6).map((tool) => tool.name), [...NEW_TOOLS, "set_detail_level", "set_reference_sheet"]);
+	for (const tool of tools.slice(-6, -2)) {
 		assert.ok(tool.title && tool.description.length > 80 && tool.annotations, `${tool.name} is missing its title, description or annotations`);
 		assert.ok(tool.inputSchema.properties.workspace_handle, `${tool.name} does not take workspace_handle`);
 	}
-	console.log("PASS tools/list: 32 tools, the four sequence tools with titles, annotations and workspace_handle");
+	console.log("PASS tools/list: 33 tools, the four sequence tools with titles, annotations and workspace_handle");
 
 	/* ------------------- 1. one sentence, with no editor --------------------- */
 	assert.match(await call("live_status"), /No live editor connected/);
@@ -176,6 +176,7 @@ try {
 	assert.equal(rendered.length, 0, "a refused folder renders nothing");
 	const report = JSON.parse(await call("export_shot_pack", { out_dir: "packs" }));
 	assert.equal(report.exported, 3); assert.equal(report.outDir, join(projectRoot, "packs")); assert.equal(report.failed, undefined);
+	assert.deepEqual([report.refs, ...report.packs.map((pack) => pack.refs)], Array(4).fill({ files: 0, slots: 0 }), "no slot of these shots carries a reference sheet: the answer counts none");
 	assert.deepEqual((await readdir(report.outDir)).sort(), ["cozyclay-seedance-1-orbit.zip", "cozyclay-seedance-2-hero.zip", "cozyclay-seedance-3-push.zip"]);
 	assert.deepEqual(rendered, live.shots.flatMap((shot) => [`${shot.id}:depth`, `${shot.id}:normal`]), "each shot's passes were rendered once, by shot id");
 	for (const [index, pack] of report.packs.entries()) {

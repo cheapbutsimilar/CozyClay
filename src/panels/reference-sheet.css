@@ -1,0 +1,17 @@
+/* The reference sheet card (ReferenceSheetPanel.jsx) and the row badge (SheetBadge.jsx). */
+.sheet-card { display: flex; flex-direction: column; gap: 8px; border-radius: 6px; }
+.sheet-card[data-drop="true"] { outline: 1px dashed var(--accent, #6aa9ff); outline-offset: 2px; }
+.sheet-card .sheet-rows { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.sheet-card .sheet-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 6px; align-items: start; }
+.sheet-card .sheet-thumb { width: 44px; height: 44px; border-radius: 4px; overflow: hidden; display: grid; place-items: center; background: rgba(var(--lg-ink-rgb, 255,255,255), .06); color: var(--text-2, #9b9ba1); font-size: 9px; text-align: center; line-height: 1.1; }
+.sheet-card .sheet-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sheet-card .sheet-thumb[data-missing="true"] { outline: 1px solid var(--warn, #d9a441); color: var(--warn, #d9a441); }
+.sheet-card .sheet-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; min-width: 0; }
+.sheet-card .sheet-fields input, .sheet-card .sheet-fields select, .sheet-card textarea { width: 100%; min-width: 0; box-sizing: border-box; font: inherit; font-size: 11px; padding: 3px 5px; border-radius: 4px; border: 1px solid rgba(var(--lg-ink-rgb, 255,255,255), .12); background: rgba(var(--lg-ink-rgb, 255,255,255), .04); color: inherit; }
+.sheet-card .sheet-fields .sheet-tag { font-family: var(--font-mono, ui-monospace, monospace); }
+.sheet-card .sheet-row-actions { display: flex; flex-direction: column; gap: 2px; }
+.sheet-card .sheet-row-actions button { width: 20px; height: 14px; padding: 0; border: 0; border-radius: 3px; background: rgba(var(--lg-ink-rgb, 255,255,255), .07); color: inherit; font-size: 9px; line-height: 1; cursor: pointer; }
+.sheet-card .sheet-row-actions button:disabled { opacity: .3; cursor: default; }
+.sheet-card textarea { min-height: 52px; resize: vertical; }
+.sheet-card .sheet-style-label { font-size: 11px; color: var(--text-2, #9b9ba1); }
+.sheet-badge { flex: none; min-width: 14px; height: 14px; padding: 0 3px; margin-left: 4px; border-radius: 3px; box-sizing: border-box; display: inline-grid; place-items: center; background: var(--accent, #6aa9ff); color: #0b0d12; font-size: 9px; font-weight: 600; line-height: 1; }

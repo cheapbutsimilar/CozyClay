@@ -69,6 +69,7 @@ frames, the shot recipe and a manifest that says what each file is for.
 | 🕺 | **Mocap import (BVH, FBX, GLB).** Load or drop a `.bvh`, `.fbx` or `.glb` animation (pick the clip when a file has several). It is retargeted onto the X Bot / Y Bot rig, resampled to 24 fps and snapped to the floor once for the whole clip, so a jump stays a jump. Before you install, the card shows a summary and how much the feet slide. Mixamo names map exactly; CMU, Rokoko and similar names go through a heuristic. A-pose files land on the T-pose rig, and cm or m units and either facing give the same take. | Motion mode › select a character › Mocap import (.bvh .fbx .glb) |
 | 🗺️ | **2D top view and cut board.** A grid-based plan of the scene, drawn as SVG beside (or over) the 3D view: the cast with facing arrows and travel paths, prop footprints, every camera with its coverage wedge, note pins and distance measures. Markers can be dragged and turned, and the 3D scene follows. The cut board keeps the scene's cut cameras as cards (lens, FOV, frame); one click switches the viewport to that camera, and "All to sequence" lays them in as shots so the exports reach them. | Show › Top view (2D blocking) |
 | 🧱 | **Blockout detail level.** One button switches the whole cast between Lv.1 mass (block figures in one grey), Lv.2 low (the doll mannequin in one flat tone, no outline) and Lv.3 detail (each character's own look). Placement, poses, cameras and shots are untouched; captures and exports draw the level the scene is at. | Viewport toolbar › `Lv.1 / Lv.2 / Lv.3`, Show › Blockout detail level, MCP `set_detail_level` |
+| 🖼️ | **Reference sheets.** Bind your own reference pictures (a character turnaround, an outfit, a prop detail) and a style note to a cast member or a prop. Each picture has a prompt tag and a role. The Seedance shot pack then carries the sheets of the slots a shot uses under `refs/`, with a table of which file and tag belong to which slot. | Select a character or a prop › Details › Reference sheet, MCP `set_reference_sheet` |
 
 It also adds **lens and frame presets** (18 / 35 / 85 mm, clamped to the editor range with the applied value shown) and a
 rule-of-thirds overlay (Camera › Details › Lens & frame).
@@ -144,6 +145,37 @@ Not in this version: set props keep their own geometry at every level; an import
 default pose and does not play the file's take until Lv.3; the capsule proxy figure is drawn the same at every level;
 and at Lv.2 the outline of a prop behind a character can show across the character, because the character is left out
 of the outline pass.
+
+## Reference sheets
+
+<p align="center">
+  <img src="docs/media/director/reference-sheet.png" alt="The Studio with a character selected. The Details column shows the Reference sheet card: two picture rows with a prompt tag, a role and a note each, an Add reference images button and a style note. The character's Outliner row wears a badge with the number 2." width="900">
+</p>
+
+A greybox carries geometry, timing and a camera. It does not carry who a character is or what a prop is made of. A
+reference sheet binds that to a slot once, so it does not have to be remembered for every shot.
+
+- **A slot** is a cast member or a prop. Select one and open **Details › Reference sheet**: add pictures from the file
+  picker or drop them on the card, then set each picture's **prompt tag** (`hero`, `hero-outfit`, `chair-oak`: a-z,
+  0-9 and `-`, at most 32 characters, one per picture), its **role** (turnaround, outfit, prop, expression, style) and
+  an optional note. One **style note** per slot holds free prompt text ("flat cel shading, warm key, no rim light").
+- **A badge** on the slot's Outliner row counts its pictures, so you can see who is described without opening each one.
+- **Stored by id.** A picture goes into the browser's asset store (longest edge 2048) and the scene keeps only its id
+  (`character.sheets` / `object.sheets`), never bytes. A saved project embeds the pictures its sheets name. Every edit
+  is one undo step. A character's identity image is a separate field and is not touched.
+- **In the shot pack.** Export › Seedance shot pack adds, for the slots the shot uses (its subjects when it names any,
+  with the props they carry; otherwise the shown cast and props): `refs/<tag>.<ext>` (longest edge 1024),
+  `refs/sheets.json` (`cozyclay.sheets.v1`: slot, tag, prompt tag, role, file, note, and each slot's style note) and
+  `refs/assemble.md` (one line per picture: the file to attach, the tag to write, the style text to paste). The other
+  entries of the pack keep their names and order.
+- **A missing picture is not an error.** A sheet may name a picture this browser does not hold (the card marks it
+  missing); the pack leaves that file out and says so in `manifest.json` `warnings`.
+- **Agents.** The MCP tool `set_reference_sheet { target: { kind, id }, images?, styleNote? }` runs the same actions
+  (`cast.setReferenceSheet`, `object.setReferenceSheet`), `describe_scene` lists each slot's tags and `export_shot_pack`
+  answers `refs: { files, slots }`.
+
+Not in this version: the card has no crop or matte tool, pictures are not sent to any model from here, and tags are
+unique per slot only (two slots of one shot that share a tag get numbered files, with a warning in the manifest).
 
 ## Cinematic camera presets
 

@@ -5,6 +5,8 @@
 // filed under the node that owns them — the generation prompt under the
 // scene, the lens under the camera, and motion (capture, motion3, prompt
 // blocks, root path) under the character it animates.
+import { sheetLine } from "./reference-sheet.js";
+
 /**
  * One character row's rig subtree, every node id namespaced under the row id
  * (#76): `character:<id>.rig`, `character:<id>.rig.leftArm`…
@@ -110,6 +112,9 @@ function characterRows(characters) {
 	return rows;
 }
 
+/** A row's reference sheet mark (panels/SheetBadge.jsx): the slot id, how many pictures, and the line its title reads. */
+const sheetMark = (record) => (record.sheets ? { sheet: { id: record.id, count: record.sheets.images?.length ?? 0, line: sheetLine(record.sheets) } } : {});
+
 function objectRow(object, label) {
 	return {
 		id: `object:${object.id}`,
@@ -118,6 +123,7 @@ function objectRow(object, label) {
 		hidden: object.hidden === true,
 		// The record's kind, so a row can say it is a node with nothing to draw.
 		...(object.renderer === "empty" || object.renderer === "light" ? { renderer: object.renderer } : {}),
+		...sheetMark(object),
 	};
 }
 
@@ -171,6 +177,7 @@ export function buildHierarchyNodes(sceneObjects = [], characters = []) {
 				kind: "character",
 				hidden: entry.hidden === true,
 				...(parent ? { grouped: true } : {}),
+				...sheetMark(entry),
 				...(children.length ? { children } : {}),
 			};
 			if (!parent) castRows.push(row);

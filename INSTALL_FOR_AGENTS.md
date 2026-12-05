@@ -91,10 +91,15 @@ For Claude Code: `claude mcp add cozyclay -- npx -y cozyclay mcp`.
 - With an editor tab connected, the tools move the visible viewport. `live_status` tells you if
   a tab is connected. `capture_frame`, `export_shot_pack`, `apply_batch`, `import_mesh`,
   `studio_commands` and `studio_run` need a connected tab.
-- Tool list (32 tools) and protocol: [`mcp/README.md`](mcp/README.md).
+- Tool list (33 tools) and protocol: [`mcp/README.md`](mcp/README.md).
 - `set_detail_level { level: 1 | 2 | 3 }` switches how the whole cast is drawn: 1 mass (block figures, one grey),
   2 low (flat mannequins), 3 detail (the default). Block the shot at 1, check silhouettes at 2, then go back to 3;
   a capture or an export draws the level the scene is at. `describe_scene` reports `detailLevel`.
+- `set_reference_sheet { target: { kind: "character" | "object", id }, images?, styleNote? }` binds the user's own
+  reference pictures and a style note to a cast member or a prop. Each image is `{ assetId or dataUrl, tag?, role?, note? }`:
+  `tag` is the prompt tag (a-z, 0-9, `-`), `role` one of turnaround, outfit, prop, expression, style. An omitted field
+  keeps what the slot has; `images: []` and `styleNote: null` remove. `describe_scene` lists each slot's tags, and
+  `export_shot_pack` packs the sheets of the slots a shot uses under `refs/` and answers `refs: { files, slots }`.
 
 ### c. Recipe: one sentence to a Seedance shot pack (MCP)
 

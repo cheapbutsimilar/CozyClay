@@ -26,6 +26,7 @@ import { GREY_BOX } from "./object-colors.js";
 import { isEffectivelyHidden } from "./object-hidden.js";
 import { retireObjectKind } from "./retired-kinds.js";
 import { freshObjectId, madeFields } from "./object-made.js";
+import { sheetField } from "./reference-sheet.js";
 import { objectSize } from "./object-size.js";
 import { EFFECT_ENTRY, effectFields } from "./effects/effect-record.js";
 import { TEXT_ENTRY, TEXT_KIND, textFields, textPatch } from "./text/text-record.js";
@@ -1067,6 +1068,8 @@ export function normalizeSceneObject(record) {
 		...textFields(record),
 		// Who made it, in which turn, for which motion, and what its maker said it is for (object-made.js).
 		...madeFields(record),
+		// The reference sheet bound to this prop (reference-sheet.js): absent without one.
+		...sheetField(record.sheets),
 	};
 }
 

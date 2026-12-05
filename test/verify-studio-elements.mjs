@@ -102,6 +102,7 @@ function makeCase(entry) {
 		const field = entry.path.slice("character.".length);
 		if (field === "tint") input.tint = "#a1b2c3";
 		if (field === "identityImage") input.identityImage = "data:image/png;base64,AAAA";
+		if (field === "sheets") input.sheets = { images: [{ assetId: `img-${"a".repeat(32)}`, tag: "hero", role: "turnaround", note: "front and back" }, { assetId: "not-an-id", tag: "lost", role: "outfit" }], styleNote: "flat cel shading" };
 		if (field === "pose") input.pose = { id: "pose-authored", label: "Authored", bones: { hips: [0, 0, 0, 1] } };
 		if (field === "position") Object.assign(input, { x: 1.25, y: 2.5, z: -3.75 });
 		if (field === "rot") input.rot = 15;
@@ -153,6 +154,7 @@ function makeCase(entry) {
 		if (field === "cutout") Object.assign(input, { renderer: "cutout", assetId: "image-authored", aspect: 1.5, height: 2 });
 		if (field === "light") Object.assign(input, { renderer: "light", light: { type: "spot", color: "#FFAA00", intensity: 40, range: 12, angle: 35, softness: 0.5, shadow: true, flicker: 0.2, aim: { x: 0, y: 0, z: 1 } } });
 		if (field === "glow") input.glow = { color: "#ff5a1f", intensity: 6, halo: 2 };
+		if (field === "sheets") input.sheets = { images: [{ assetId: `img-${"b".repeat(32)}`, tag: "Chair Oak", role: "poster" }] };
 		if (field === "grasp") input.grasp = { grip: { at: [0, 0.1, 0], axis: [0, 2, 0], thumb: [0, 1, 0] } };
 		if (field === "effect") Object.assign(input, { renderer: "effect", effect: { preset: "fire", rate: 12 } });
 		if (field === "text") Object.assign(input, { renderer: "text", text: { value: "Authored words", size: 0.5, depth: 0.04, align: "left" } });
@@ -189,6 +191,7 @@ const expected = new Map([
 	["character.tint", "#a1b2c3"],
 	["character.identityImage", "data:image/png;base64,AAAA"],
 	["character.pose", "pose-authored"],
+	["character.sheets", { images: [{ assetId: `img-${"a".repeat(32)}`, tag: "hero", role: "turnaround", note: "front and back" }], styleNote: "flat cel shading" }],
 	["stage.camera", "9:16"],
 	["stage.cameraPresetId", "wide"],
 	["stage.sensorId", "super35"],
@@ -239,6 +242,7 @@ const expected = new Map([
 	["object.cutout", "image-authored"],
 	["object.light", { type: "spot", color: "#ffaa00", intensity: 40, range: 12, angle: 35, softness: 0.5, shadow: true, flicker: 0.2, aim: { x: 0, y: 0, z: 1 } }],
 	["object.glow", { color: "#ff5a1f", intensity: 6, halo: 2 }],
+	["object.sheets", { images: [{ assetId: `img-${"b".repeat(32)}`, tag: "chair-oak", role: "turnaround" }] }],
 	["object.grasp", { grip: { at: [0, 0.1, 0], axis: [0, 1, 0], thumb: [0, 1, 0] } }],
 	["object.effect", ["fire", 12, true]],
 	["object.text", { value: "Authored words", size: 0.5, depth: 0.04, align: "left" }],

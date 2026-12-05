@@ -7,10 +7,13 @@
 //   <n>-<shot>/camera_prompt.txt + .json                   the A7 prompt, text-only and reference-clip modes
 //   <n>-<shot>/shot.recipe.json                            the A8 recipe: camera keys, lens, frame, lights
 //   <n>-<shot>/camera.json, manifest.json, README.md
+//   <n>-<shot>/refs/<tag>.<ext>, refs/sheets.json, refs/assemble.md   the reference sheets of the slots the shot uses
+//                                                         (reference-sheet.js), after the entries above; none without a sheet
 
 import { buildZip } from "./zip-store.js";
 import { cameraPromptsText } from "./camera-prompt.js";
 import { serializeRecipe } from "./shot-recipe.js";
+import { buildSheetRefs } from "./reference-sheet.js";
 
 export const SEEDANCE_PACK_SCHEMA = "cozyclay.seedance-pack.v1";
 // Past this many frames a pack is heavy to upload and a reference clip drifts (seedance-camera-control/index.html).
@@ -28,7 +31,7 @@ export function seedancePackName(shot, index) {
 
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 
-function readme({ manifest, promptRecord, hasLast }) {
+function readme({ manifest, promptRecord, hasLast, refs }) {
 	const frames = manifest.frames;
 	const lines = [
 		`# CozyClay Seedance shot pack — ${manifest.shot.name}`,
@@ -67,6 +70,13 @@ function readme({ manifest, promptRecord, hasLast }) {
 		"",
 		promptRecord.prompts.reference,
 	];
+	if (refs.table) {
+		lines.push("", "## Reference sheets", "",
+			`\`refs/\` holds ${refs.count.files} reference picture${refs.count.files === 1 ? "" : "s"} for ${refs.count.slots} of this shot's slots (cast members and props), longest edge 1024.`,
+			"- `refs/sheets.json`: which file and which prompt tag belong to which slot, and each slot's style note.",
+			"- `refs/assemble.md`: the same as one line per picture: the file to attach, the tag to write, the style text to paste.",
+			...refs.table.sheets.map((row) => `- \`${row.file}\`: ${row.slot.name}, ${row.role}, prompt tag \`${row.promptTag}\`.`));
+	}
 	if (manifest.warnings.length) lines.push("", "## Warnings", "", ...manifest.warnings.map((warning) => `- ${warning.message}`));
 	return `${lines.join("\n")}\n`;
 }
@@ -86,9 +96,10 @@ function readme({ manifest, promptRecord, hasLast }) {
  * @param {object} input.promptRecord     cameraPromptRecord() of the shot (camera-prompt.js)
  * @param {object} input.recipe           captureRecipe() of the shot (shot-recipe.js)
  * @param {string} [input.stepMode]       the A5 pose rhythm the clips were made on
+ * @param {{ slots: object[], files?: Map<string, object> }} [input.sheets]  the slots the shot uses and their picture bytes (reference-sheet.js buildSheetRefs)
  * @returns {{ entries: Array<{ name: string, data: Uint8Array|string }>, manifest: object }}
  */
-function seedancePackEntries({ shot, index, fps = 24, aspect, size, rgb, depth, normal, camera, promptRecord, recipe, stepMode = "1" }) {
+function seedancePackEntries({ shot, index, fps = 24, aspect, size, rgb, depth, normal, camera, promptRecord, recipe, stepMode = "1", sheets = null }) {
 	const folder = `${index + 1}-${slug(shot.name)}`;
 	const count = shot.endFrame - shot.startFrame + 1;
 	const files = [
@@ -103,6 +114,8 @@ function seedancePackEntries({ shot, index, fps = 24, aspect, size, rgb, depth, 
 	for (const warning of promptRecord.warnings ?? []) {
 		if (warning.code === "reference-length") warnings.push({ ...warning, message: `As a reference clip ${warning.durationS.toFixed(1)} s is outside the ${warning.min}-${warning.max} s that hold best.` });
 	}
+	const refs = buildSheetRefs(sheets ?? {});
+	warnings.push(...refs.warnings);
 	const manifest = {
 		schema: SEEDANCE_PACK_SCHEMA,
 		target: "seedance-2.5",
@@ -114,7 +127,8 @@ function seedancePackEntries({ shot, index, fps = 24, aspect, size, rgb, depth, 
 		size: { width: size.width, height: size.height },
 		stepMode,
 		handheld: Boolean(shot.camera?.handheld),
-		files: [...files.map(([name]) => name), "camera_prompt.txt", "camera_prompt.json", "shot.recipe.json", "camera.json", "README.md"],
+		files: [...files.map(([name]) => name), "camera_prompt.txt", "camera_prompt.json", "shot.recipe.json", "camera.json", "README.md", ...refs.entries.map((entry) => entry.name)],
+		refs: refs.count,
 		warnings: warnings.map(({ message, ...rest }) => ({ ...rest, message })),
 	};
 	const entries = [
@@ -124,7 +138,8 @@ function seedancePackEntries({ shot, index, fps = 24, aspect, size, rgb, depth, 
 		{ name: `${folder}/shot.recipe.json`, data: serializeRecipe(recipe) },
 		{ name: `${folder}/camera.json`, data: json({ ...camera, fps, startFrame: shot.startFrame, endFrame: shot.endFrame }) },
 		{ name: `${folder}/manifest.json`, data: json(manifest) },
-		{ name: `${folder}/README.md`, data: readme({ manifest, promptRecord, hasLast: Boolean(rgb.last) }) },
+		{ name: `${folder}/README.md`, data: readme({ manifest, promptRecord, hasLast: Boolean(rgb.last), refs }) },
+		...refs.entries.map((entry) => ({ name: `${folder}/${entry.name}`, data: entry.data })),
 	];
 	return { entries, manifest };
 }

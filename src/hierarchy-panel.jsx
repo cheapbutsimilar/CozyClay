@@ -1,4 +1,4 @@
-import AddSceneEntries from "./shell/AddSceneEntries.jsx"; import { useEffect, useMemo, useRef, useState } from "react";
+import AddSceneEntries from "./shell/AddSceneEntries.jsx"; import SheetBadge from "./panels/SheetBadge.jsx"; import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ko } from "./locale.js";
 import { buildHierarchyNodes } from "./hierarchy-model.js";
@@ -511,7 +511,7 @@ function TreeRow({
 					<OutlinerChip type={outlinerType.key} />
 					{showLabel && <span className="hierarchy-label">{label}</span>}
 					{status && <span className="hierarchy-status">{status}</span>}
-					{badge !== null && badge !== undefined && badge !== 0 && <span className="hierarchy-badge">{badge}</span>}
+					{badge !== null && badge !== undefined && badge !== 0 && <span className="hierarchy-badge">{badge}</span>}<SheetBadge sheet={node.sheet} />
 					<span className="v2-outliner-type">{outlinerType.label}</span>
 				</button>
 			)}

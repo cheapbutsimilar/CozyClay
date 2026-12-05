@@ -15,6 +15,7 @@
 		"verify:capture": "node verify-live-capture.mjs",
 		"verify:shot-pack": "node verify-shot-pack.mjs",
 		"verify:detail-level": "node verify-detail-level.mjs",
+		"verify:reference-sheet": "node verify-reference-sheet.mjs",
 		"verify:shot-pack:live": "node verify-live-shot-pack.mjs"
 	},
 	"engines": {

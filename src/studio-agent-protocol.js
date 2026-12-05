@@ -217,7 +217,7 @@ const entity = object({ id, kind: choices(["object", "character", "rig"]), token
 	capabilities: object({ rigReady: bool, ik: bool, measuredFeet: bool }),
 	// `kind` above already names the entity class ("character"); a character's own
 	// kind is `characterKind`: a rigged model, or a rig-free capsule figure.
-	characterKind: choices(["rig", "proxy"]), posture: choices(POSTURES),
+	characterKind: choices(["rig", "proxy"]), posture: choices(POSTURES), sheet: object({ tags: array(text(32), 12, 0), styleNote: bool }), // the slot's reference sheet (reference-sheet.js sheetReadback)
 });
 // One compact row per entity, so the model sees the whole scene even when
 // only 24 rows carry full detail.

@@ -9,6 +9,7 @@ import ViewportToolbar from "./shell/ViewportToolbar.jsx";
 import CompositionGuideButton from "./shell/CompositionGuideButton.jsx";
 import { StudioShellContext } from "./shell/studio-shell-context.js";
 import { liveSeedancePack } from "./shell/seedance-pack-live.js";
+import { liveImportSheetImage } from "./shell/sheet-live.js";
 
 import {
 	useCallback,
@@ -2387,6 +2388,8 @@ export default function App() {
 			capture_plan_png: (args = {}) => appContext.live.state.capturePlanPng(requestedCaptureOutput(args) ?? undefined),
 			// One shot's Seedance pack as base64 for the MCP server to write (seedance-pack-live.js).
 			export_shot_pack: (args = {}) => liveSeedancePack(appContext.actionPorts.shell, args),
+			// A reference sheet picture sent as a data URL, stored and answered by its id (sheet-live.js).
+			import_sheet_image: (args = {}) => liveImportSheetImage(args),
 	};
 	liveQueries.describe = withTops(liveQueries.describe, () => mcpCaptureRef.current?.scene); // describe { tops: true }: the flat heights of each solid object (tops.js)
 	liveQueries.contact_gaps = contactGaps(() => mcpCaptureRef.current?.scene); // how far points are from what the stage draws of an object (gaps.js)

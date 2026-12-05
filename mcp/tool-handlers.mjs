@@ -74,7 +74,7 @@ import { classifyMove, captureFraming, moveSlate } from "../src/camera-move.js";
 import { readProjectDocument } from "../src/project.js";
 import { characterName, promptDescription } from "../src/character-name.js";
 import { serializeSavedProject, splitSavedCamera } from "./project-camera.mjs";
-import { createShotTools } from "./shot-tools.mjs"; import { createDetailLevelTool, detailLevelLine, writeDetailLevel } from "./detail-tool.mjs";
+import { createShotTools } from "./shot-tools.mjs"; import { createDetailLevelTool, detailLevelLine, writeDetailLevel } from "./detail-tool.mjs"; import { createSheetTool, memoryAssets, sheetReportLine } from "./sheet-tool.mjs";
 
 /** The authoring state. One scene document, one camera, one project name. */
 export const state = {
@@ -109,7 +109,7 @@ const liveWorkspaceTools = new Set([
 	"set_camera", "frame_shot", "add_character", "place_character", "remove_character",
 	"focus_character", "place_object", "import_mesh", "sculpt_object", "compare_sculpt", "group_objects", "update_object",
 	"remove_object", "apply_batch", "add_scene", "switch_scene", "open_project", "capture_frame",
-	"studio_commands", "studio_run", "apply_camera_preset", "add_shot", "plan_sequence", "export_shot_pack", "set_detail_level",
+	"studio_commands", "studio_run", "apply_camera_preset", "add_shot", "plan_sequence", "export_shot_pack", "set_detail_level", "set_reference_sheet",
 ]);
 const MAX_CAPTURE_BYTES = 1_000_000;
 const CAPTURE_ARTIFACT_TTL_MS = 10 * 60_000;
@@ -486,7 +486,7 @@ function sceneReport({ characterCursor = 0, objectCursor = 0, limit = 50 } = {})
 			`  ${label} ${c.id}  "${characterName(c)}"  at x ${round(c.x)}, z ${round(c.z)}, ` +
 				`facing ${round(c.rot, 1)}deg  [${c.model}]` +
 				`${c.pose ? " posed" : ""}${c.hidden ? " hidden" : ""}` +
-				`${c === framed ? "  <- framed" : ""}`,
+				`${c === framed ? "  <- framed" : ""}${sheetReportLine(c)}`,
 			`    model: ${c.model}  kind: ${isProxyFigure(c) ? "proxy" : "rig"}${isProxyFigure(c) ? `  posture: ${c.posture ?? "stand"}` : ""}  pose: ${JSON.stringify(c.pose ?? null)}  tint: ${c.tint ?? null}  scale: ${c.scale ?? 1}`,
 						`    layer: ${JSON.stringify({ waypoints: c.layer?.waypoints ?? [] })}`,
 		);
@@ -501,7 +501,7 @@ function sceneReport({ characterCursor = 0, objectCursor = 0, limit = 50 } = {})
 			lines.push(
 				`  ${object.id}  ${object.name}  at x ${round(object.x)}, y ${round(object.y)}, z ${round(object.z)}` +
 					`  yaw ${round(object.rot ?? 0, 1)}deg  size ${round(size.width)}x${round(size.height)}x${round(size.depth)}m` +
-					`${object.hidden ? " hidden" : ""}`,
+					`${object.hidden ? " hidden" : ""}${sheetReportLine(object)}`,
 				`    rotX: ${round(object.rotX ?? 0, 1)}  rotZ: ${round(object.rotZ ?? 0, 1)}  color: ${object.color ?? null}${object.opacity < 1 ? `  opacity: ${round(object.opacity, 2)}` : ""}  parent: ${object.parent ?? null}`,
 			);
 			if (object.path?.points?.length >= 2) {
@@ -1683,7 +1683,7 @@ export const createToolHandlers = ({ projectRootPromise } = {}) => {
 				state.doc = nextDocument;
 				Object.assign(state.camera, savedCamera);
 				state.name = result.project.name;
-				Object.assign(state, { focus: null, focusLocked: false, markedFraming: null });
+				Object.assign(state, { focus: null, focusLocked: false, markedFraming: null, sheetAssets: new Map(result.project.assets.map((asset) => [asset.id, asset])) });
 				return text(`Opened ${full}.\n\n${sceneReport()}`);
 			},
 		),
@@ -1720,7 +1720,7 @@ export const createToolHandlers = ({ projectRootPromise } = {}) => {
 				}
 				const project = serializeSavedProject({
 					document: state.doc, camera: state.camera,
-					name: state.name,
+					name: state.name, assets: memoryAssets(state),
 				});
 				try {
 					if (overwrite) {
@@ -1817,6 +1817,6 @@ export const createToolHandlers = ({ projectRootPromise } = {}) => {
 				}
 			},
 		),
-		...createShotTools({ state, scene, cast, findCharacter, filmback, subject, text, liveError, noLiveEditor, sceneReport, refreshLiveDescription, executeStudioCommand, studioResult, liveWorkspace, projectRootPromise, admission: studioAdmissionSchema, hub: () => liveHub }), ...createDetailLevelTool({ state, scene, text, liveError, sceneReport, refreshLiveDescription, executeStudioCommand, studioResult, admission: studioAdmissionSchema, hub: () => liveHub }),
+		...createShotTools({ state, scene, cast, findCharacter, filmback, subject, text, liveError, noLiveEditor, sceneReport, refreshLiveDescription, executeStudioCommand, studioResult, liveWorkspace, projectRootPromise, admission: studioAdmissionSchema, hub: () => liveHub }), ...createDetailLevelTool({ state, scene, text, liveError, sceneReport, refreshLiveDescription, executeStudioCommand, studioResult, admission: studioAdmissionSchema, hub: () => liveHub }), ...createSheetTool({ state, scene, text, liveError, sceneReport, refreshLiveDescription, executeStudioCommand, studioResult, liveWorkspace, admission: studioAdmissionSchema, hub: () => liveHub }),
 	];
 };

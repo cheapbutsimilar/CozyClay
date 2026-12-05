@@ -1414,13 +1414,14 @@ const { mcpToolCategory, mcpToolName, startWorkflowExecution } = await import(".
 	// tool_name is the live tool list plus "other"; the two lists cannot drift.
 	const handlers = readFileSync(new URL("../mcp/tool-handlers.mjs", import.meta.url), "utf8");
 	const liveTools = [...handlers.match(/const liveWorkspaceTools = new Set\(\[([\s\S]*?)\]\)/)[1].matchAll(/"([a-z_]+)"/g)].map(([, name]) => name);
-	assert.equal(liveTools.length, 31);
+	assert.equal(liveTools.length, 32);
 	assert.deepEqual([...analytics.MCP_TOOL_NAMES].sort(), [...liveTools, "other"].sort());
 	for (const name of liveTools) assert.equal(mcpToolName(name), name);
 	for (const name of ["private_unlisted_tool", "live_status", "", null, undefined, 42]) assert.equal(mcpToolName(name), "other");
 	assert.equal(mcpToolCategory("studio_commands"), "read");
 	assert.deepEqual(["apply_camera_preset", "add_shot", "plan_sequence", "export_shot_pack"].map(mcpToolCategory), ["camera", "scene_write", "scene_write", "frame_capture"]);
 	assert.equal(mcpToolCategory("set_detail_level"), "scene_write");
+	assert.equal(mcpToolCategory("set_reference_sheet"), "scene_write");
 	assert.equal(mcpToolCategory("studio_run"), "other");
 }
 {

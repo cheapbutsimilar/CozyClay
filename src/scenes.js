@@ -8,7 +8,7 @@ import { normalizeStableItems } from "./stable-items.js"; import { noteLayerFiel
 import { elementByPath } from "./studio-elements.js";
 import { wrapAngle } from "./scene-objects.js"; import { retireObjectKind } from "./retired-kinds.js";
 import { normalizeTakeSource } from "./domains/motion/take-source.js"; import { importedRigOf, isImportedCharacter } from "./character-rig.js";
-import { createKeyLight, normalizeLighting } from "./stage-lighting.js"; import { stageBlocking } from "./blocking/blocking-model.js"; import { stageDetailLevel } from "./blockout-detail.js";
+import { createKeyLight, normalizeLighting } from "./stage-lighting.js"; import { stageBlocking } from "./blocking/blocking-model.js"; import { stageDetailLevel } from "./blockout-detail.js"; import { sheetField } from "./reference-sheet.js";
 // The timeline clock lives in timeline-fps.js (three-free, so the agent
 // sidecar can import it); re-exported here for every scene-side caller.
 import { TIMELINE_FRAME_FPS, toTimelineFrame } from "./timeline-fps.js"; import { carriedOver, lookBody, scaleRoom } from "./lowvis/studio/figure.js";
@@ -164,7 +164,7 @@ export function createCharacterEntry(source = null, index = 0) {
 		// is open; this is what the saved scene carries so a reload keeps them.
 		ikEdits: normalizeIkEdits(s.ikEdits),
 		// A compiled take v3 saves its source; the motion layer compiles it again on load.
-		motionTake: normalizeTakeSource(s.motionTake), ...importedRigOf(s),
+		motionTake: normalizeTakeSource(s.motionTake), ...importedRigOf(s), ...sheetField(s.sheets), // the reference sheet (reference-sheet.js): absent without one
 	};
 }
 
