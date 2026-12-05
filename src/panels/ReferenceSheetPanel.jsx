@@ -1,12 +1,13 @@
-import { useContext, useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AppContext } from "../app-context.js";
 import { useStudioShell } from "../shell/studio-shell-context.js";
 import Foldout from "./Foldout.jsx";
 import { ko } from "../locale.js";
 import { characterName } from "../character-name.js";
-import { imageFilesFrom, importImageFile } from "../scene-assets.js";
-import { assetRecord, rememberAsset } from "../scene-asset-cache.js";
-import { SHEET_IMAGES_MAX, SHEET_NOTE_MAX, SHEET_ROLES, SHEET_ROLE_LABELS, SHEET_STYLE_NOTE_MAX, SHEET_TAG_MAX, freshSheetTag, isSheetTag, sheetTagFrom } from "../reference-sheet.js";
+import { imageFilesFrom } from "../scene-assets.js";
+import { assetRecord } from "../scene-asset-cache.js";
+import { importSheetPictures } from "../shell/sheet-import.js";
+import { SHEET_IMAGES_MAX, SHEET_NOTE_MAX, SHEET_ROLES, SHEET_ROLE_LABELS, SHEET_STYLE_NOTE_MAX, SHEET_TAG_MAX, isSheetTag } from "../reference-sheet.js";
 import "./reference-sheet.css";
 
 const roleLabel = (role) => ko(SHEET_ROLE_LABELS[role].en, SHEET_ROLE_LABELS[role].ko, SHEET_ROLE_LABELS[role].zh);
@@ -38,43 +39,42 @@ function useSheetThumbs(ids) {
 function SheetCard({ slot }) {
 	const app = useContext(AppContext), inputRef = useRef(null);
 	const [dropping, setDropping] = useState(false);
-	const images = slot.sheet?.images ?? [], styleNote = slot.sheet?.styleNote ?? "";
+	const images = useMemo(() => slot.sheet?.images ?? [], [slot.sheet]), styleNote = slot.sheet?.styleNote ?? "";
 	const thumbs = useSheetThumbs(images.map((image) => image.assetId));
+	// The sheet as the store last answered and as this card last wrote it. Every edit is worked out from this, not from the
+	// `images` of the render it started in: a picture import decodes for a while, and an edit made meanwhile stays. It
+	// follows the store in a layout effect, so a change from an undo or another writer is in it before any handler runs.
+	const currentSheet = useRef({ images, styleNote });
+	useLayoutEffect(() => { currentSheet.current = { images, styleNote }; }, [images, styleNote]);
+	const sheetNow = () => currentSheet.current;
 	const write = (next) => {
 		const receipt = slot.kind === "character"
 			? app.bus.run("cast.setReferenceSheet", { characterId: slot.id, sheet: next })
 			: app.bus.run("object.setReferenceSheet", { objectId: slot.id, sheet: next });
-		if (receipt && !receipt.ok) app.notify(receipt.message);
+		if (receipt && !receipt.ok) { app.notify(receipt.message); return receipt; }
+		currentSheet.current = next;
 		return receipt;
 	};
-	const withImages = (next) => write({ images: next, styleNote: styleNote || null });
-	const patch = (index, change) => withImages(images.map((image, at) => (at === index ? { ...image, ...change } : image)));
+	const withImages = (next) => write({ images: next, styleNote: sheetNow().styleNote || null });
+	const patch = (index, change) => withImages(sheetNow().images.map((image, at) => (at === index ? { ...image, ...change } : image)));
 	async function add(files) {
-		const room = SHEET_IMAGES_MAX - images.length, next = [...images];
-		if (files.length > room) app.notify(ko(`A sheet holds at most ${SHEET_IMAGES_MAX} images`, `시트에는 이미지를 최대 ${SHEET_IMAGES_MAX}장까지 담을 수 있어요`, `一份设定最多包含 ${SHEET_IMAGES_MAX} 张图片`));
-		for (const file of files.slice(0, Math.max(0, room))) {
-			try {
-				const asset = await rememberAsset(await importImageFile(file));
-				// the first picture of a character reads as its turnaround, a later one as an outfit; a prop's as the prop
-				const role = slot.kind === "object" ? "prop" : next.some((image) => image.role === "turnaround") ? "outfit" : "turnaround";
-				next.push({ assetId: asset.id, tag: freshSheetTag(sheetTagFrom(slot.name) || slot.kind, next.map((image) => image.tag)), role });
-			} catch (failure) {
-				app.notify(ko(`Could not read that image — ${failure.message}`, `이미지를 읽지 못했어요 — ${failure.message}`, `无法读取该图片 — ${failure.message}`));
-			}
-		}
-		if (next.length > images.length) withImages(next);
+		const result = await importSheetPictures(files, { sheet: sheetNow, slot });
+		if (files.length > result.room) app.notify(ko(`A sheet holds at most ${SHEET_IMAGES_MAX} images`, `시트에는 이미지를 최대 ${SHEET_IMAGES_MAX}장까지 담을 수 있어요`, `一份设定最多包含 ${SHEET_IMAGES_MAX} 张图片`));
+		for (const failure of result.failures) app.notify(ko(`Could not read that image — ${failure.message}`, `이미지를 읽지 못했어요 — ${failure.message}`, `无法读取该图片 — ${failure.message}`));
+		if (result.dropped) app.notify(ko(`A sheet holds at most ${SHEET_IMAGES_MAX} images; ${result.dropped} picture(s) did not fit`, `시트에는 이미지를 최대 ${SHEET_IMAGES_MAX}장까지 담을 수 있어요; ${result.dropped}장은 들어가지 않았어요`, `一份设定最多包含 ${SHEET_IMAGES_MAX} 张图片；有 ${result.dropped} 张未能放入`));
+		if (result.sheet) write(result.sheet);
 	}
 	function commitTag(index, input) {
-		const value = input.value.trim();
-		if (value === images[index].tag) return;
-		const duplicate = images.some((image, at) => at !== index && image.tag === value);
+		const current = sheetNow().images, value = input.value.trim();
+		if (!current[index] || value === current[index].tag) return;
+		const duplicate = current.some((image, at) => at !== index && image.tag === value);
 		if (isSheetTag(value) && !duplicate) return void patch(index, { tag: value });
-		input.value = images[index].tag;
+		input.value = current[index].tag;
 		app.notify(duplicate
 			? ko(`The tag "${value}" is already used on this sheet`, `"${value}" 태그는 이 시트에서 이미 쓰고 있어요`, `标签“${value}”已在此设定中使用`)
 			: ko(`A tag is 1 to ${SHEET_TAG_MAX} characters of a-z, 0-9 and "-"`, `태그는 a-z, 0-9, "-"로 1~${SHEET_TAG_MAX}자여야 해요`, `标签须为 1 到 ${SHEET_TAG_MAX} 个字符，仅限 a-z、0-9 和“-”`));
 	}
-	const move = (index, by) => { const next = [...images]; next.splice(index + by, 0, ...next.splice(index, 1)); withImages(next); };
+	const move = (index, by) => { const next = [...sheetNow().images]; next.splice(index + by, 0, ...next.splice(index, 1)); withImages(next); };
 	const blurOnEnter = (event) => { if (event.key === "Enter") event.currentTarget.blur(); };
 	return (
 		<div
@@ -108,7 +108,7 @@ function SheetCard({ slot }) {
 						<span className="sheet-row-actions">
 							<button type="button" data-testid={`sheet-up-${index}`} disabled={index === 0} aria-label={ko("Move up", "위로", "上移")} onClick={() => move(index, -1)}>▲</button>
 							<button type="button" data-testid={`sheet-down-${index}`} disabled={index === images.length - 1} aria-label={ko("Move down", "아래로", "下移")} onClick={() => move(index, 1)}>▼</button>
-							<button type="button" data-testid={`sheet-remove-${index}`} aria-label={ko("Remove from the sheet", "시트에서 빼기", "从设定中移除")} onClick={() => withImages(images.filter((_, at) => at !== index))}>✕</button>
+							<button type="button" data-testid={`sheet-remove-${index}`} aria-label={ko("Remove from the sheet", "시트에서 빼기", "从设定中移除")} onClick={() => withImages(sheetNow().images.filter((_, at) => at !== index))}>✕</button>
 						</span>
 					</li>
 				))}
@@ -121,7 +121,7 @@ function SheetCard({ slot }) {
 			<label className="sheet-style-label" htmlFor={`sheet-style-${slot.id}`}>{ko("Style note", "스타일 메모", "风格说明")}</label>
 			<textarea id={`sheet-style-${slot.id}`} key={styleNote} data-testid="sheet-style-note" defaultValue={styleNote} maxLength={SHEET_STYLE_NOTE_MAX}
 				placeholder={ko("flat cel shading, warm key, no rim light", "플랫 셀 셰이딩, 따뜻한 키 라이트, 림 라이트 없음", "平涂赛璐珞，暖色主光，无轮廓光")}
-				onBlur={(event) => { if (event.currentTarget.value !== styleNote) write({ images, styleNote: event.currentTarget.value || null }); }} />
+				onBlur={(event) => { if (event.currentTarget.value !== sheetNow().styleNote) write({ images: sheetNow().images, styleNote: event.currentTarget.value || null }); }} />
 		</div>
 	);
 }
